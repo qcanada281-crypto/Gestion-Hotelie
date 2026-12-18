@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#11264a">
+  <title>MIA HOTELS — Accueil opérations</title>
+  <link rel="stylesheet" href="assets/css/app.css?v=20261216">
+  <link rel="stylesheet" href="assets/css/home.css?v=20261226">
+  <link rel="stylesheet" href="assets/css/admin-profiles.css?v=1">
+</head>
+<body>
+<div class="app-shell mia-home">
+  <aside class="sidebar" id="sidebar" aria-label="Navigation principale">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span>MIA</span></div>
+      <div><strong>MIA HOTELS</strong><span data-i18n="brandSub">Service Technique</span></div>
+      <button class="sidebar-close icon-button" id="sidebarClose" type="button" aria-label="Fermer">×</button>
+    </div>
+
+    <nav class="side-nav" aria-label="Sections">
+      <a class="nav-item active" href="home.html"><svg viewBox="0 0 24 24"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z"/></svg><span data-i18n="overview">Vue générale</span></a>
+      <a class="nav-item" href="#urgent"><svg viewBox="0 0 24 24"><path d="M9 5h6M7 5H5v16h14V5h-2M9 3h6v4H9V3Zm-2 8h10M7 15h6"/></svg><span data-i18n="orders">Ordres de travail</span><b id="navOpenCount">18</b></a>
+      <a class="nav-item" href="lots.html"><svg viewBox="0 0 24 24"><path d="M4 7h16v13H4V7Zm4-3h8l2 3H6l2-3ZM8 11h8M8 15h5"/></svg><span data-i18n="lots">Lots techniques</span></a>
+      <a class="nav-item" href="equipment.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 15l2 1-2 4-2-1a8 8 0 0 1-3 2l-1 2H9l-1-2a8 8 0 0 1-3-2l-2 1-2-4 2-1a8 8 0 0 1 0-3L1 11l2-4 2 1a8 8 0 0 1 3-2l1-2h4l1 2a8 8 0 0 1 3 2l2-1 2 4-2 1a8 8 0 0 1 0 3Z"/></svg><span data-i18n="equipment">Équipements</span></a>
+      <a class="nav-item" href="electricity-meters.html"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-13h-7l1-7Z"/></svg><span>Compteurs électriques</span></a>
+      <a class="nav-item" href="employees.html"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-6a5 5 0 0 1 5 5v1"/></svg><span data-i18n="employees">Employés</span></a>
+      <a class="nav-item" href="planning.html"><svg viewBox="0 0 24 24"><path d="M7 3v3m10-3v3M4 8h16M5 5h14v15H5V5Zm3 7h3m3 0h3m-9 4h3m3 0h3"/></svg><span data-i18n="planning">Planning</span></a>
+      <a class="nav-item" href="audit.html"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-9 9m9-9v9l6 4M3 6h6M3 10h4"/></svg><span data-i18n="audit">Audit & activité</span></a>
+      <a class="nav-item" href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/></svg><span data-i18n="settings">Paramètres</span></a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="profile-switcher" id="profileButton" type="button" aria-expanded="false">
+        <span class="avatar">—</span><span><strong>Administration</strong><small>Chargement du profil…</small></span><span>⌄</span>
+      </button>
+      <div class="profile-menu" id="profileMenu" hidden><button type="button" data-i18n="profile">Mon profil</button><button type="button" data-i18n="logout">Se déconnecter</button></div>
+    </div>
+  </aside>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Fermer le menu" hidden></button>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-button menu-button" id="menuButton" type="button" aria-label="Ouvrir le menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div class="estate-wrap">
+        <span class="estate-icon" aria-hidden="true">MZ</span>
+        <div><small data-i18n="establishment">Établissement</small><button id="estateButton" type="button" aria-expanded="false">MIA Mazagan <b>⌄</b></button></div>
+        <div class="estate-menu" id="estateMenu" hidden><button type="button" data-estate="MIA Mazagan">MIA Mazagan</button><button type="button" data-estate="MIA Marrakech">MIA Marrakech</button><button type="button" data-estate="MIA Essaouira">MIA Essaouira</button></div>
+      </div>
+
+      <form class="search" id="searchForm" role="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+        <label class="sr-only" for="globalSearch">Recherche globale</label>
+        <input id="globalSearch" type="search" autocomplete="off" placeholder="OT, équipement, chambre…">
+        <kbd>⌘ K</kbd>
+        <div class="search-results" id="searchResults" hidden></div>
+      </form>
+
+      <div class="topbar-actions">
+        <button class="lang-button" id="langButton" type="button" aria-label="Changer la langue">FR</button>
+        <button class="icon-button notification-button" id="notificationButton" type="button" aria-label="Notifications" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg><span class="notification-dot"></span></button>
+      </div>
+      <div class="notification-menu" id="notificationMenu" hidden>
+        <div class="popover-head"><strong data-i18n="notifications">Notifications</strong><button id="markRead" type="button" data-i18n="markRead">Tout marquer lu</button></div>
+        <div class="notice"><span class="notice-icon critical">!</span><div><strong>Fuite d’eau — P1</strong><small>Chambre 412 · il y a 8 min</small></div></div>
+        <div class="notice"><span class="notice-icon info">i</span><div><strong>Diagnostic VRV ajouté</strong><small>Suite 308 · il y a 41 min</small></div></div>
+      </div>
+    </header>
+
+    <div class="dashboard-content">
+      <section class="hero-card" aria-labelledby="welcomeTitle">
+        <div class="hero-copy">
+          <p class="hero-date" id="todayLabel">Samedi, 12 décembre</p>
+          <h1 id="welcomeTitle">Bonjour</h1>
+          <p class="hero-ar" data-i18n="heroAr">خدمة الصيانة جاهزة — كل شيء تحت السيطرة.</p>
+          <div class="priority-badges" aria-label="Priorités opérationnelles">
+            <span><i class="badge-dot critical"></i><b id="heroP1">3</b> <span data-i18n="critical">critiques</span></span>
+            <span><i class="badge-dot warning"></i><b>7</b> <span data-i18n="high">élevées</span></span>
+            <span><i class="badge-dot ok"></i><b>18</b> <span data-i18n="openLabel">interventions ouvertes</span></span>
+          </div>
+          <div class="hero-actions">
+            <button class="primary-button" id="createButton" type="button"><span>＋</span><span data-i18n="create">Créer une intervention</span></button>
+            <button class="secondary-button" id="viewOrdersButton" type="button" data-i18n="viewOrders">Voir les ordres</button>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <svg viewBox="0 0 440 230" role="img">
+            <rect x="22" y="38" width="396" height="160" rx="12" fill="#eef3f1"/>
+            <path d="M22 158h396v40H22z" fill="#dfe8e4"/>
+            <rect x="58" y="76" width="94" height="82" rx="6" fill="#fff" stroke="#cbd8d4"/><rect x="72" y="90" width="66" height="44" rx="4" fill="#dfe9e6"/>
+            <path d="M105 90v44M72 112h66" stroke="#afc1bc"/>
+            <circle cx="186" cy="104" r="28" fill="#087f73"/><path d="M186 86v36M168 104h36" stroke="#fff" stroke-width="5"/><circle cx="186" cy="104" r="40" fill="none" stroke="#b9d7d1" stroke-width="5" stroke-dasharray="8 8"/>
+            <circle cx="290" cy="98" r="23" fill="#11264a"/><path d="M290 82v32M274 98h32" stroke="#fff" stroke-width="4"/>
+            <path d="M290 121v48m-18 0h36" stroke="#11264a" stroke-width="10" stroke-linecap="round"/>
+            <circle cx="350" cy="100" r="19" fill="#e6b65b"/><path d="M350 88v24M338 100h24" stroke="#11264a" stroke-width="4"/><path d="M350 119v50m-15 0h30" stroke="#11264a" stroke-width="9" stroke-linecap="round"/>
+            <path d="M258 68h64" stroke="#087f73" stroke-width="3"/><path d="m320 68-8-8m8 8-8 8" stroke="#087f73" stroke-width="3"/>
+            <rect x="140" y="178" width="238" height="8" rx="4" fill="#9db2ac"/><circle cx="236" cy="182" r="12" fill="#fff" stroke="#087f73" stroke-width="4"/>
+          </svg>
+        </div>
+      </section>
+
+      <section class="kpi-grid" aria-label="Indicateurs clés">
+        <article class="kpi-card"><div class="kpi-icon navy">OT</div><div><span data-i18n="openLabel">Interventions ouvertes</span><strong id="openCount">18</strong></div><small class="trend up">+4 <span data-i18n="todayLower">aujourd’hui</span></small></article>
+        <article class="kpi-card"><div class="kpi-icon coral">P1</div><div><span data-i18n="criticalLabel">P1 critiques</span><strong id="p1Count">3</strong></div><small class="trend urgent" data-i18n="immediate">À traiter immédiatement</small></article>
+        <article class="kpi-card"><div class="kpi-icon amber">P2</div><div><span data-i18n="highLabel">P2 élevées</span><strong>7</strong></div><small class="trend" data-i18n="shiftToReview">À valider dans le poste</small></article>
+        <article class="kpi-card"><div class="kpi-icon emerald">TE</div><div><span data-i18n="available">Techniciens disponibles</span><strong id="availableCount">6</strong></div><small class="trend ok" data-i18n="of">sur 9 techniciens</small></article>
+      </section>
+
+      <section class="quick-section" aria-labelledby="quickTitle">
+        <div class="section-title"><div><p class="eyebrow" data-i18n="shortcut">Raccourcis</p><h2 id="quickTitle" data-i18n="quickActions">Actions rapides</h2></div></div>
+        <div class="quick-grid">
+          <button class="quick-card" id="quickCreate" type="button"><span class="quick-icon emerald-bg">＋</span><span><strong data-i18n="create">Créer une intervention</strong><small data-i18n="createDesc">Déclarer un problème</small></span><b>›</b></button>
+          <a class="quick-card" href="employees.html"><span class="quick-icon navy-bg">+</span><span><strong data-i18n="addEmployee">Ajouter un employé</strong><small data-i18n="addEmployeeDesc">Compte et affectation</small></span><b>›</b></a>
+          <a class="quick-card" href="electricity-meters.html"><span class="quick-icon emerald-bg">ϟ</span><span><strong>Compteurs électriques</strong><small>Relevés et consommation</small></span><b>›</b></a>
+          <button class="quick-card" id="equipmentQr" type="button"><span class="quick-icon amber-bg">▦</span><span><strong data-i18n="equipmentQr">QR équipement</strong><small data-i18n="equipmentQrDesc">Scanner ou rechercher</small></span><b>›</b></button>
+          <button class="quick-card" id="planningButton" type="button"><span class="quick-icon coral-bg">◷</span><span><strong data-i18n="preventive">Planification préventive</strong><small data-i18n="preventiveDesc">Tâches programmées</small></span><b>›</b></button>
+        </div>
+      </section>
+
+      <section class="operational-grid">
+        <article class="panel shifts-panel" id="shifts">
+          <div class="panel-head"><div><p class="panel-kicker" data-i18n="today">Aujourd’hui</p><h2 data-i18n="shifts">Postes en cours</h2></div><button class="text-button" type="button" data-i18n="viewPlanning">Voir planning →</button></div>
+          <div class="shift-list">
+            <div class="shift-row"><span class="shift-time">06:00<br><small>14:00</small></span><div class="shift-info"><strong data-i18n="morningShift">Poste matin</strong><small>H. Amrani · S. Benali · M. Tahiri</small></div><div class="avatars"><span>HA</span><span>SB</span><span>MT</span></div><span class="status-tag progress" data-i18n="active">En cours</span></div>
+            <div class="shift-row"><span class="shift-time">14:00<br><small>22:00</small></span><div class="shift-info"><strong data-i18n="afternoonShift">Poste après-midi</strong><small>A. Idrissi · R. El Mansouri · 2 autres</small></div><div class="avatars"><span>AI</span><span>RM</span><span>+2</span></div><span class="status-tag" data-i18n="startsLater">Commence plus tard</span></div>
+          </div>
+        </article>
+
+        <article class="panel urgent-panel" id="urgent">
+          <div class="panel-head"><div><p class="panel-kicker" data-i18n="attention">À surveiller</p><h2 data-i18n="urgentOrders">Ordres urgents récents</h2></div><button class="text-button" id="panelViewOrders" type="button" data-i18n="viewAll">Tout voir →</button></div>
+          <div class="urgent-list" id="urgentList"></div>
+        </article>
+      </section>
+
+      <div class="sr-only" id="activity"></div>
+      <div class="sr-only" id="lots"></div>
+      <div class="sr-only" id="equipment"></div>
+      <div class="sr-only" id="settings"></div>
+    </div>
+  </main>
+
+  <nav class="mobile-nav" aria-label="Navigation mobile">
+    <a class="active" href="home.html"><svg viewBox="0 0 24 24"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z"/></svg><span data-i18n="home">Accueil</span></a>
+    <a href="#urgent"><svg viewBox="0 0 24 24"><path d="M9 5h6M7 5H5v16h14V5h-2M9 3h6v4H9V3"/></svg><span data-i18n="ordersShort">OT</span></a>
+    <button class="mobile-create" id="mobileCreate" type="button" aria-label="Créer une intervention">＋</button>
+    <a href="#shifts"><svg viewBox="0 0 24 24"><path d="M7 3v3m10-3v3M4 8h16M5 5h14v15H5V5Zm3 7h3m3 0h3"/></svg><span data-i18n="planningShort">Planning</span></a>
+    <button id="mobileMenuButton" type="button"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span data-i18n="more">Plus</span></button>
+  </nav>
+
+  <dialog class="modal" id="createDialog">
+    <form class="create-form" id="createForm">
+      <div class="dialog-head"><div><p class="panel-kicker" data-i18n="newRequest">Nouvelle demande</p><h2 data-i18n="create">Créer une intervention</h2></div><button class="modal-close" type="button" data-close="createDialog" aria-label="Fermer">×</button></div>
+      <label><span data-i18n="titleLabel">Titre</span><input name="title" required minlength="3" placeholder="Ex. Climatisation en panne"></label>
+      <div class="dialog-grid"><label><span data-i18n="priorityLabel">Priorité</span><select name="priority"><option>P1 — Critique</option><option selected>P2 — Élevée</option><option>P3 — Standard</option></select></label><label><span data-i18n="locationLabel">Localisation</span><select name="location" required><option value="" selected disabled>Sélectionner une zone</option><optgroup label="Hôtel"><option>Chambres</option><option>Réception</option><option>Salle de conférence</option><option>Pergola</option><option>Restaurant</option><option>Bar</option><option>Terrasse de piscine</option><option>Jardin intérieur</option><option>Jardin extérieur</option><option>Vestiaire homme</option><option>Vestiaire femme</option><option>Cantine</option><option>Bureau directeur</option><option>Bureau contrôleur</option><option>Bureau des chefs</option><option>Bureau économe</option><option>Zone ingénierie</option></optgroup><optgroup label="Locaux techniques" data-i18n-label="technicalSpaces"><option>Poste transformateur</option><option>Local TGBT</option><option>Local groupe électrogène</option><option>Local chaufferie</option><option>Local piscine</option><option>Local systèmes incendie</option><option>Local caméras de surveillance — Hôtel</option><option>Local caméras — Thé Jardin</option><option>Local technique CFA — 1er étage</option><option>Local technique CFA — 2e étage</option><option>Local technique CFA — 3e étage</option><option>Local caméra — Salle de conférence</option><option>Sonorisation — Salle de conférence</option><option>Chambre froide positive — Hôtel</option><option>Chambre froide négative — Hôtel</option><option>Chambre froide positive — Thé Jardin</option><option>Chambre froide négative — Thé Jardin</option><option>Zone gaz — Hôtel</option><option>Zone gaz — Thé Jardin</option><option>Local poubelle</option><option>Bâche à eaux usées et réseau d’assainissement</option></optgroup><optgroup label="Mia Thé Jardin"><option>Restaurant Thé Jardin</option><option>Pâtisserie</option><option>Café comptoir</option><option>Café extérieur</option><option>Jardin extérieur — Mia Thé Jardin</option></optgroup></select></label></div>
+      <label class="manual-location"><span>Autre localisation (facultatif)</span><input name="custom_location" list="locationOptions" placeholder="Choisir dans la liste ou saisir un nouveau local"></label>
+      <label><span data-i18n="descriptionLabel">Description</span><textarea name="description" rows="4" placeholder="Décrire le problème"></textarea></label>
+      <div class="dialog-grid report-fields">
+        <label><span>Nom de la personne qui envoie le relevé</span><input name="reporter_name" required placeholder="Nom complet"></label>
+        <label><span>Matériel utilisé</span><input name="equipment_used" list="usedEquipmentOptions" placeholder="Ex. clé, pompe, câble, pièce remplacée"></label>
+      </div>
+      <label><span>Emplacement précis</span><input name="exact_location" required placeholder="Ex. Chambre 412, salle de bain, sous évier"></label>
+      <label><span>Compte rendu de l’intervention</span><textarea name="report_note" rows="3" placeholder="Cause constatée et action effectuée"></textarea></label>
+      <div class="dialog-grid report-fields">
+        <label><span>Photo avant l’intervention</span><input name="before_photo" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+        <label><span>Photo après l’intervention</span><input name="after_photo" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+      </div>
+      <div class="form-actions"><button class="secondary-button" type="button" data-close="createDialog" data-i18n="cancel">Annuler</button><button class="primary-button" type="submit" data-i18n="create">Créer l’intervention</button></div>
+    </form>
+  </dialog>
+
+  <datalist id="locationOptions">
+    <option value="Chambres"><option value="Réception"><option value="Salle de conférence"><option value="Pergola"><option value="Restaurant"><option value="Bar"><option value="Terrasse de piscine"><option value="Jardin intérieur"><option value="Jardin extérieur"><option value="Vestiaire homme"><option value="Vestiaire femme"><option value="Cantine"><option value="Bureau directeur"><option value="Bureau contrôleur"><option value="Bureau des chefs"><option value="Bureau économe"><option value="Zone ingénierie"><option value="Poste transformateur"><option value="Local TGBT"><option value="Local groupe électrogène"><option value="Local chaufferie"><option value="Local piscine"><option value="Local systèmes incendie"><option value="Local caméras de surveillance — Hôtel"><option value="Local caméras — Thé Jardin"><option value="Local technique CFA — 1er étage"><option value="Local technique CFA — 2e étage"><option value="Local technique CFA — 3e étage"><option value="Local caméra — Salle de conférence"><option value="Sonorisation — Salle de conférence"><option value="Chambre froide positive — Hôtel"><option value="Chambre froide négative — Hôtel"><option value="Chambre froide positive — Thé Jardin"><option value="Chambre froide négative — Thé Jardin"><option value="Zone gaz — Hôtel"><option value="Zone gaz — Thé Jardin"><option value="Local poubelle"><option value="Bâche à eaux usées et réseau d’assainissement"><option value="Restaurant Thé Jardin"><option value="Pâtisserie"><option value="Café comptoir"><option value="Café extérieur"><option value="Jardin extérieur — Mia Thé Jardin">
+  </datalist>
+  <datalist id="usedEquipmentOptions"><option value="Clé à molette"><option value="Tournevis"><option value="Pompe"><option value="Câble électrique"><option value="Filtre"><option value="Joint"><option value="Robinet"><option value="Ampoule LED"><option value="Pièce de rechange"><option value="Produit de traitement"></datalist>
+
+  <dialog class="modal" id="detailDialog"><div class="modal-shell"><div class="dialog-head"><div><p class="panel-kicker" data-i18n="workOrder">Ordre de travail</p><h2 id="detailNumber">MIA-2026-000018</h2></div><button class="modal-close" type="button" data-close="detailDialog" aria-label="Fermer">×</button></div><div id="detailContent"></div></div></dialog>
+</div>
+<script src="assets/js/mia-session.js?v=2" defer></script><script src="assets/js/home.js?v=20261227" defer></script>
+</body>
+</html>

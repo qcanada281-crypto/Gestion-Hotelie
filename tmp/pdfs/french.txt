@@ -1,0 +1,633 @@
+MIA HOTELS – CDC / TEC / 001                                                                                  Application de gestion de la maintenance
+
+
+
+
+                                                                                                                   DOCUMENT INTERNE
+
+                                                                   MIA
+                                                         H     O      T    E     L     S
+
+                                 CAHIER DES CHARGES FONCTIONNEL
+                      Application de gestion de la maintenance hôtelière – Service Technique
+
+ Document                     CAHIER DES CHARGES FONCTIONNEL                                 Référence                      CDC / TEC / 001
+
+ Section                      TECHNIQUE – MAINTENANCE                                        Date                           11 / 12 / 2026
+
+ Établissement pilote         MIA MAZAGAN                                                    Version                        V1
+
+ Procédure de                 PR / TEC / 001 – Procédure de gestion de la maintenance. L'application doit en être la traduction
+ référence                    informatique : aucune règle nouvelle, aucune règle perdue.
+
+ Rédigé par                   Alaoui Mohammed – Responsable Technique, MIA Hôtel Mazagan
+
+ Approuvé par                 Direction Générale – MIA HOTELS
+
+
+ Objet du document — ce que l'application doit apporter
+Les demandes d'intervention transitent aujourd'hui par un groupe WhatsApp. Le canal est rapide, mais il ne conserve aucun
+historique exploitable : il est impossible de mesurer un délai, de rattacher une pièce consommée à une intervention, de savoir
+combien de fois la même chambre est tombée en panne, ni de justifier un achat. L'application doit conserver la rapidité du
+canal actuel et y ajouter la mémoire, la mesure et la traçabilité, pour un déploiement en exploitation définitive à partir de
+janvier, d'abord au MIA Mazagan puis sur les autres établissements du groupe.
+
+
+                8                              5 / 15 min                                  12                              Janvier
+                                               Délais à mesurer
+  Modules fonctionnels attendus                                                Lots techniques à structurer             Exploitation définitive
+                                               automatiquement
+
+
+ Les huit modules attendus
+
+   1 Demandes et ordres de             2 Maintenance                        3 Patrimoine et                        4 Magasin et stocks
+  travail                             préventive                           équipements                            Articles, seuils, bons de sortie
+  Réception, qualification,           Plan annuel par équipement,          Arborescence établissement,            rattachés aux ordres de travail,
+  affectation, suivi des délais,      génération automatique des           lot, zone, équipement ; QR             inventaire mensuel et stock
+  clôture et historique de chaque     ordres de travail et suivi du        code et historique complet par         dormant.
+  intervention.                       taux de réalisation.                 équipement.
+
+
+   5 Achats et avoirs                  6 Rondes et relevés                  7 Prestataires et                      8 Reporting et tableaux
+  Demandes d'achat, circuit de        Saisie mobile des compteurs et       échéances                              de bord
+  validation, réceptions et           paramètres, contrôle                 Contrats, visites, contrôles           Indicateurs du service,
+  registre des avoirs                 automatique des valeurs de           réglementaires, réserves et            consommations, coûts,
+  fournisseurs.                       consigne, registres                  alertes d'échéance.                    consolidation multi-
+                                      réglementaires.                                                             établissements pour la
+                                                                                                                  Direction.
+
+
+
+   EXIGENCE 1 – MESURER                             EXIGENCE 2 – RATTACHER                            EXIGENCE 3 – DUPLIQUER
+   Tout délai est calculé par l'application,        Aucune pièce ne sort du magasin sans              Le paramétrage doit être reproductible sur
+   jamais saisi : horodatage automatique de         être rattachée à un ordre de travail, à une       les autres hôtels du groupe sans
+   la demande, de la prise en charge, de la         chambre ou à un équipement identifié.             redéveloppement : un référentiel commun,
+   résolution et de la clôture.                                                                       des données séparées.
+
+
+
+
+Document interne – V1 – 11/12/2026                                                                                                          Page 1 / 11
+MIA HOTELS – CDC / TEC / 001                                                                              Application de gestion de la maintenance
+
+
+
+
+I. Contexte et objectifs
+
+1.1 Situation actuelle
+   Réception des demandes par groupe WhatsApp réunissant la réception, le housekeeping, les chefs de service et
+   le service technique.
+   Suivi des interventions et des relevés sur registres papier.
+   Gestion du magasin sur fiches de stock manuelles, inventaire mensuel manuel.
+   Effectif du service : un Responsable Technique, deux techniciens polyvalents en garde du matin et du soir, un
+   jardinier, un peintre.
+
+1.2 Limites constatées
+   Aucune mesure fiable des délais de prise en charge et de résolution.
+   Aucun historique par chambre ni par équipement : les pannes récurrentes ne sont pas détectées.
+   Consommation de pièces non rattachée aux interventions : les écarts d'inventaire restent inexpliqués.
+   Demandes perdues dans le fil de discussion ; aucune preuve de traitement en cas de litige client.
+   Préventif réalisé de mémoire et reporté sans trace.
+   Pas de consolidation possible entre les établissements du groupe.
+
+1.3 Objectifs de l'application
+
+ Objectif                                            Résultat attendu, mesurable
+
+ Fiabiliser la réception des demandes                100 % des interventions enregistrées, aucune demande traitée hors application
+                                                     (hors alerte P1 immédiate).
+
+ Mesurer la réactivité                               Calcul automatique du taux de prise en charge sous 5 minutes et du taux de
+                                                     résolution sous 15 minutes.
+
+ Basculer vers le préventif                          Suivi du taux de réalisation du plan préventif et de la part du correctif dans l'activité
+                                                     totale.
+
+ Maîtriser le magasin                                Stock théorique à jour en permanence, écarts d'inventaire expliqués, valeur du
+                                                     stock dormant suivie.
+
+ Récupérer les avoirs fournisseurs                   Aucun avoir perdu : alerte automatique avant la date limite d'utilisation.
+
+ Sécuriser la conformité                             Alerte sur chaque échéance réglementaire un mois avant, avec suivi des réserves
+                                                     jusqu'à clôture.
+
+ Préparer le déploiement groupe                      Paramétrage d'un nouvel établissement réalisable par le Responsable Technique,
+                                                     sans développement.
+
+
+II. Utilisateurs et droits d'accès
+L'application distingue les profils suivants. Un même utilisateur peut cumuler plusieurs profils sur décision de la
+Direction.
+
+ Profil                       Ce qu'il peut faire                                       Ce qu'il ne peut pas faire
+
+ Direction Générale           Consultation de tous les établissements, tableaux         Ne saisit ni n'exécute les interventions.
+                              de bord consolidés, exports, validation des
+                              demandes d'achat au-delà des seuils.
+
+ Responsable                  Paramétrage de l'établissement, référentiel des           Ne modifie pas les horodatages calculés par
+ Technique                    équipements, plan préventif, affectation des              l'application ; ne supprime aucun enregistrement
+ administrateur de            interventions, gestion du magasin, demandes               clôturé.
+ l'établissement              d'achat, réceptions, avoirs, inventaire, reporting.
+
+
+
+
+Document interne – V1 – 11/12/2026                                                                                                    Page 2 / 11
+MIA HOTELS – CDC / TEC / 001                                                                         Application de gestion de la maintenance
+
+
+
+
+Technicien                   Consultation de ses interventions, prise en charge,   Ne crée pas de demande d'achat, ne modifie pas
+                             saisie des rondes et relevés, bons de sortie          les seuils de stock, ne clôture pas l'intervention
+                             magasin, photos, clôture avec cause et pièces         d'un autre technicien.
+                             consommées.
+
+Services demandeurs          Création d'une demande avec photo, suivi de           N'attribue pas la priorité définitive, n'accède ni au
+réception,                   l'avancement de ses propres demandes,                 magasin ni aux coûts.
+housekeeping, cuisine,       notification à la clôture, confirmation du service
+F&B, sécurité                rendu.
+
+Comptabilité et achats       Consultation des demandes d'achat, des                Ne modifie pas les stocks ni les interventions.
+                             réceptions, des factures rattachées et du registre
+                             des avoirs.
+
+Prestataire externe          Consultation des interventions qui lui sont           N'accède à aucune autre donnée de
+accès optionnel, en          affectées, dépôt du rapport d'intervention.           l'établissement.
+lecture
+
+
+ Règle d'intégrité : aucun enregistrement n'est supprimable. Une erreur se corrige par une annulation motivée ou une
+ écriture inverse, toutes deux tracées avec leur auteur et leur horodatage. C'est la condition pour que les données servent de
+ preuve en cas de litige ou de contrôle.
+
+
+
+
+Document interne – V1 – 11/12/2026                                                                                               Page 3 / 11
+MIA HOTELS – CDC / TEC / 001                                                                              Application de gestion de la maintenance
+
+
+
+
+III. Module 1 – Demandes d'intervention et ordres de travail
+
+3.1 Création d'une demande
+La demande peut être créée par un service demandeur ou directement par un technicien lors d'un constat en ronde.
+Champs attendus :
+
+ Champ                                 Obligatoire          Règle
+
+ Numéro d'ordre de travail             Automatique          Séquence annuelle par établissement, non modifiable.
+
+ Date et heure de la demande           Automatique          Horodatage serveur, base de tous les calculs de délai.
+
+ Demandeur et service                  Oui                  Issu du compte connecté.
+
+ Localisation                          Oui                  Choix dans l'arborescence : chambre, local technique, zone, point de vente.
+                                                            Saisie libre interdite.
+
+ Lot technique                         Oui                  Liste des douze lots ; proposé automatiquement si un équipement est
+                                                            sélectionné.
+
+ Équipement concerné                   Si applicable        Sélection directe ou par lecture du QR code apposé sur l'équipement.
+
+ Description                           Oui                  Texte libre ; saisie vocale souhaitée pour les techniciens.
+
+ Photo                                 Facultative à la     Jusqu'à trois photos ; prise directe depuis l'appareil.
+                                       création
+
+ Client présent en chambre             Oui si chambre       Oui / Non : conditionne l'accord préalable de la réception.
+
+ Priorité proposée                     Oui                  P1, P2 ou P3 ; la priorité définitive est arbitrée par le Responsable
+                                                            Technique ou le technicien de garde, toute modification étant tracée.
+
+
+3.2 Cycle de vie et statuts
+
+ Statut                   Déclencheur                                  Horodatage et effet
+
+ Nouveau                  Création de la demande                       Départ du compteur de prise en charge ; notification au technicien
+                                                                       de garde.
+
+ Affecté                  Attribution à un technicien                  Affectation automatique au technicien de la garde en cours,
+                                                                       modifiable par le Responsable Technique.
+
+ Pris en charge           Action du technicien sur son mobile          Arrête le compteur des 5 minutes et démarre celui de la
+                                                                       résolution.
+
+ En cours                 Début de l'intervention                      Permet la saisie des pièces et des photos.
+
+ En attente               Motif obligatoire                            Trois motifs seulement : attente de pièce, attente de prestataire,
+                                                                       attente d'accès à la chambre. Le compteur de résolution est
+                                                                       suspendu et le motif apparaît dans les statistiques.
+
+ Résolu                   Fin de l'intervention                        Arrête le compteur de résolution ; impose la saisie de la cause, de
+                                                                       l'action réalisée et des pièces consommées.
+
+ Clôturé                  Validation                                   Notification au demandeur ; l'enregistrement devient non
+                                                                       modifiable.
+
+ Annulé                   Motif obligatoire                            Conservé dans l'historique et compté dans les statistiques
+                                                                       d'annulation.
+
+3.3 Délais, alertes et escalade
+
+ Priorité         Délais contractuels                     Alerte intermédiaire                      Escalade en cas de dépassement
+
+ P1               Prise en charge immédiate               Notification simultanée au technicien     Sans prise en charge sous 3 minutes :
+                                                          de garde et au Responsable                relance automatique et notification à la
+                                                          Technique dès la création.                Direction Générale.
+
+
+
+Document interne – V1 – 11/12/2026                                                                                                    Page 4 / 11
+MIA HOTELS – CDC / TEC / 001                                                                Application de gestion de la maintenance
+
+
+
+
+ P2              Prise en charge ≤ 5 min         Rappel au technicien à 4 minutes,     Au-delà : notification au Responsable
+                 Résolution 10 à 15 min          puis à 12 minutes de résolution.      Technique et à la réception, pour
+                                                                                       information du client.
+
+ P3              Traitement sous 24 à 48 h       Rappel à 24 heures.                   Au-delà de 48 heures : inscription
+                                                                                       automatique au planning hebdomadaire
+                                                                                       et signalement au Responsable
+                                                                                       Technique.
+
+
+  Exigence non négociable : les délais sont calculés par l'application à partir des horodatages, jamais saisis par
+  l'utilisateur. Un indicateur que l'on peut saisir à la main n'est pas un indicateur.
+
+
+3.4 Clôture
+La clôture impose la saisie des éléments suivants, sans lesquels le statut « Résolu » est refusé :
+  Cause de la panne, choisie dans une liste paramétrable par lot (usure, défaut d'utilisation, défaut d'entretien, fin de
+  vie, cause externe, inconnue).
+  Action réalisée : texte, et case « réparation définitive » ou « réparation provisoire » – une réparation provisoire
+  génère automatiquement un ordre de travail de suite.
+  Pièces consommées : sélection dans le magasin, qui génère le bon de sortie et décrémente le stock.
+  Photo après intervention pour les interventions en zone client.
+  Zone nettoyée et remise en état : case à cocher obligatoire.
+  Remise en service de l'équipement ou de la chambre, avec mise à jour du statut OOO le cas échéant.
+
+3.5 Règles particulières
+  Panne récurrente : à partir de trois interventions sur la même chambre ou le même équipement en trois mois,
+  l'application signale automatiquement le cas au Responsable Technique et propose la création d'une action
+  préventive.
+  Accès en chambre occupée : l'intervention ne peut passer en « En cours » sans la mention de l'accord de la
+  réception.
+  Chambre hors service : le passage en OOO et le retour en service sont tracés avec leur durée, afin de mesurer la
+  perte d'exploitation.
+  Rappel des règles d'intervention : affichage, à la prise en charge d'une intervention en chambre, du rappel
+  « tenue et EPI, hygiène et parfum, caisse à outils propre, pièces sorties, protection du sol ».
+
+
+
+
+Document interne – V1 – 11/12/2026                                                                                      Page 5 / 11
+MIA HOTELS – CDC / TEC / 001                                                                         Application de gestion de la maintenance
+
+
+
+
+IV. Module 2 – Maintenance préventive
+   Plan annuel par équipement : pour chaque équipement du référentiel, définition des opérations, de leur
+   périodicité (quotidienne, 48 heures, hebdomadaire, quinzaine, mensuelle, trimestrielle, semestrielle, annuelle), de
+   l'exécutant (technicien ou prestataire), de la durée estimée et des pièces nécessaires.
+   Génération automatique des ordres de travail préventifs à l'échéance, avec affectation au technicien de garde
+   et apparition dans sa liste du jour.
+   Planning hebdomadaire nominatif consultable et imprimable : technicien du matin, technicien du soir, jardinier,
+   peintre.
+   Fiches de contrôle paramétrables par type d'opération : liste de points à cocher, valeurs à saisir, photos
+   obligatoires. La fiche de contrôle chambre couvre électricité, climatisation, sanitaires, menuiserie et serrurerie, TV,
+   Wi-Fi, minibar, bouilloire, rideaux et finitions.
+   Report tracé : une opération non réalisée doit être reportée à une date précise avec un motif ; elle ne peut pas être
+   supprimée. Le taux de report par motif est un indicateur.
+   Préventif par rotation : pour les chambres, l'application propose les chambres libres du jour et celles dont la
+   dernière visite est la plus ancienne.
+   Alertes spécifiques : campagne de remplacement des piles de serrures, lavage des filtres de piscine à quinze
+   jours, nettoyage des préfiltres à 48 heures, bascule saisonnière de la climatisation, aspiration du bassin selon la
+   saison.
+
+V. Module 3 – Patrimoine et équipements
+
+5.1 Arborescence
+Structure obligatoire, identique pour tous les établissements du groupe :
+                 Groupe → Établissement → Lot technique → Zone ou local → Équipement → Composant
+Les douze lots sont imposés par la procédure PR/TEC/001 : CFO, CFA, CVC, plomberie et traitement d'eau, groupe
+électrogène, sécurité incendie, piscine, ascenseurs, cuisine, restauration et thé-jardin, déchets, espaces verts et
+second œuvre.
+
+5.2 Fiche équipement
+   Code interne, désignation, marque, modèle, numéro de série, année de mise en service, localisation, lot, criticité
+   (critique, importante, courante).
+   Documents attachés : notice, schéma, rapport de contrôle, photo.
+   Contrat de maintenance et prestataire rattachés, avec échéances.
+   Plan préventif rattaché et pièces de rechange associées dans le magasin.
+   Historique complet : toutes les interventions, les pièces consommées, les coûts cumulés et le temps
+   d'immobilisation.
+   QR code généré et imprimable, apposé sur l'équipement et à l'entrée de chaque chambre et de chaque local
+   technique : sa lecture ouvre directement la fiche et permet de créer une demande ou de saisir un relevé.
+
+VI. Module 4 – Magasin, stocks et consommations
+
+ Fonction                            Exigence
+
+ Fiche article                       Code structuré zone-famille-numéro, désignation, unité, emplacement, fournisseur habituel, prix
+                                     unitaire, stock minimum, stock maximum, équipements concernés.
+
+ Mouvements                          Entrées sur bon de réception, sorties sur bon de sortie, retours, transferts entre établissements,
+                                     régularisations d'inventaire : chaque mouvement horodaté et nominatif.
+
+
+
+
+Document interne – V1 – 11/12/2026                                                                                               Page 6 / 11
+MIA HOTELS – CDC / TEC / 001                                                                            Application de gestion de la maintenance
+
+
+
+
+ Sortie rattachée                    Toute sortie est obligatoirement rattachée à un ordre de travail, à une chambre ou à un
+                                     équipement. Sortie libre impossible.
+
+ Retour de pièce                     Réintégration en stock des pièces sorties et non utilisées, avec motif ; relance automatique si une
+                                     pièce sortie n'est ni consommée ni retournée à la clôture.
+
+ Alerte de seuil                     Notification au Responsable Technique dès qu'un article atteint son stock minimum, avec
+                                     proposition de demande d'achat pré-remplie.
+
+ Inventaire mensuel                  Génération de la feuille de comptage par zone, saisie mobile, calcul automatique des écarts,
+                                     saisie obligatoire d'un motif par écart, édition du procès-verbal et de la valorisation.
+
+ Stock dormant                       Liste automatique des articles sans mouvement depuis six mois, avec leur valeur, et proposition
+                                     des quatre traitements : réemploi, transfert vers un autre établissement, retour fournisseur, mise
+                                     au rebut sur accord écrit.
+
+ Outillage                           Dotation nominative et registre de prêt de l'outillage spécifique, avec date de sortie et de retour.
+
+ Consommation par lot                Édition de la consommation de pièces par lot, par équipement et par chambre, sur une période
+                                     choisie.
+
+
+VII. Module 5 – Achats, fournisseurs et avoirs
+
+7.1 Demande d'achat
+   Contrôle bloquant avant création : l'application affiche le stock disponible de l'article et les avoirs disponibles
+   chez le fournisseur concerné. La demande ne peut être créée qu'après cet affichage.
+   Champs : article, quantité, usage prévu, lot, degré d'urgence, prix estimé, fournisseur proposé.
+   Circuit de validation paramétrable par seuils définis par la Direction, avec notification et historique des
+   validations.
+   Suivi du statut : demande, validation, commande, livraison attendue, réception, facture.
+   Relance automatique en cas de retard de livraison.
+   Marquage et motif obligatoire pour tout achat urgent, avec comptage mensuel de ces achats.
+
+7.2 Registre des avoirs
+
+ Fonction                                 Exigence
+
+ Création                                 À partir d'un bon de retour fournisseur : article, motif, quantité, valeur, facture d'origine.
+
+ Suivi                                    Numéro, fournisseur, date d'émission, montant initial, imputations successives avec dates,
+                                          solde restant, date limite d'utilisation.
+
+ Imputation                               Possibilité de passer une commande en imputation sur un avoir, sans demande d'achat,
+                                          dans la limite du solde ; au-delà, seule la différence suit le circuit d'achat normal.
+
+ Alerte                                   Notification automatique deux mois avant la date limite d'un avoir non consommé, puis
+                                          relance mensuelle.
+
+ Rapprochement                            État mensuel des avoirs, exportable, destiné au rapprochement avec la comptabilité.
+
+
+
+
+Document interne – V1 – 11/12/2026                                                                                                  Page 7 / 11
+MIA HOTELS – CDC / TEC / 001                                                                        Application de gestion de la maintenance
+
+
+
+
+VIII. Module 6 – Rondes, relevés et registres
+   Rondes paramétrables : ronde du matin et ronde du soir, composées d'une suite de points de contrôle ordonnés
+   par local, chacun ouvert par lecture du QR code du local.
+   Saisie des valeurs : compteurs électriques et d'eau, températures de chaudières et d'eau chaude sanitaire,
+   pressions, températures des pompes, températures des chambres froides positives et négatives, chlore et pH,
+   niveaux de gaz, niveau de la bâche incendie.
+   Valeurs de consigne et contrôle automatique : chaque point possède une plage de référence. Une valeur hors
+   plage déclenche immédiatement une alerte et la création automatique d'un ordre de travail de priorité adaptée.
+   Contrôle de cohérence : refus d'un index de compteur inférieur au précédent ; alerte sur toute variation anormale
+   par rapport à la veille, signe de fuite ou de dysfonctionnement.
+   Preuve de passage : la lecture du QR code sur place atteste du passage réel du technicien ; une ronde ne peut
+   pas être renseignée à distance.
+   Registres édités automatiquement : registre de ronde, registre piscine, registre des températures contresigné
+   avec la cuisine, registre de sécurité incendie, registre des essais du groupe électrogène.
+   Horloges et consignes d'exploitation : points de contrôle dédiés aux horaires d'éclairage (piscine et extérieur
+   18h00–01h00, logos 18h00–06h00), aux détecteurs de présence et à la coupure des zones fermées.
+   Cahier de passation de consignes numérique, renseigné en fin de garde et présenté obligatoirement à la prise
+   de garde suivante.
+
+IX. Module 7 – Prestataires et échéances réglementaires
+   Fiche prestataire : objet du contrat, périmètre, périodicité, montant, échéance, interlocuteur, délai d'intervention
+   contractuel en urgence.
+   Échéancier réglementaire : ascenseurs, sécurité incendie, installations électriques, gaz, fluides frigorigènes,
+   qualité de l'eau, avec alerte automatique un mois avant chaque échéance.
+   Planification des visites, avec contrainte horaire paramétrable : les interventions de dératisation et de lutte contre
+   les nuisibles ne peuvent être programmées qu'après 21h00 et nécessitent la validation préalable des chefs de
+   service concernés, enregistrée dans l'application.
+   Autorisation de travail dématérialisée pour les interventions à risque, signée avant le début des travaux.
+   Dépôt du rapport d'intervention, saisie des réserves, planification de leur levée et suivi jusqu'à clôture ; une
+   réserve non levée reste visible au tableau de bord.
+   Évaluation annuelle du prestataire : respect des délais, qualité, réactivité, tenue des rapports.
+
+X. Module 8 – Reporting et tableaux de bord
+
+10.1 Indicateurs calculés automatiquement
+
+ Indicateur                                                     Périodicité et destinataire
+
+ Taux de prise en charge sous 5 minutes                         Quotidien et mensuel – Responsable Technique et Direction
+
+ Taux de résolution sous 15 minutes                             Quotidien et mensuel
+
+ Nombre d'interventions par lot, par zone et par chambre        Mensuel
+
+ Chambres à pannes récurrentes                                  Mensuel, avec alerte au seuil de trois interventions en trois mois
+
+ Taux de réalisation du préventif et taux de report par motif   Hebdomadaire
+
+ Part du correctif dans l'activité totale                       Mensuel
+
+ Durée d'immobilisation des chambres hors service               Mensuel
+
+ Taux de rupture magasin et nombre d'achats urgents             Mensuel
+
+
+
+
+Document interne – V1 – 11/12/2026                                                                                              Page 8 / 11
+MIA HOTELS – CDC / TEC / 001                                                               Application de gestion de la maintenance
+
+
+
+
+ Valeur du stock, écarts d'inventaire, valeur du stock     Mensuel, après inventaire
+ dormant
+
+ Solde des avoirs non utilisés et avoirs proches de        Mensuel
+ l'échéance
+
+ Consommation d'électricité et d'eau par nuitée            Mensuel – Direction Générale
+
+ Coût de maintenance par chambre occupée et par lot        Mensuel – Direction Générale
+
+ Échéances réglementaires à venir et réserves non levées   Permanent, au tableau de bord
+
+
+10.2 Restitution
+   Tableau de bord temps réel pour le Responsable Technique : interventions en cours, délais en dépassement,
+   alertes de seuil, échéances.
+   Rapport hebdomadaire et rapport mensuel générés automatiquement et envoyés à la Direction, au format
+   PDF.
+   Consolidation multi-établissements pour la Direction Générale : comparaison des huit hôtels sur les mêmes
+   indicateurs.
+   Export des données en tableur pour toute analyse complémentaire.
+
+
+
+
+Document interne – V1 – 11/12/2026                                                                                     Page 9 / 11
+MIA HOTELS – CDC / TEC / 001                                                                             Application de gestion de la maintenance
+
+
+
+
+XI. Exigences techniques
+
+Exigence                               Niveau attendu
+
+Mobile d'abord                         Application mobile pour les techniciens et les services demandeurs ; interface web pour le
+                                       Responsable Technique et la Direction. Toute action de terrain doit se faire en moins de trois
+                                       appuis.
+
+Mode hors ligne                        Indispensable : les locaux techniques, le sous-sol et le local incendie sont mal couverts par le
+                                       réseau. Saisie en local puis synchronisation automatique au retour de connexion, sans perte ni
+                                       doublon.
+
+QR codes                               Génération, impression et lecture pour chaque chambre, local technique et équipement.
+
+Photos                                 Prise directe, compression automatique, horodatage, rattachement à l'ordre de travail.
+
+Notifications                          Notification mobile immédiate à la création d'une P1 et à chaque dépassement de délai, y
+                                       compris application fermée.
+
+Multi-établissements                   Référentiel commun au groupe, données cloisonnées par hôtel, consolidation pour la Direction
+                                       Générale. Création d'un nouvel établissement par paramétrage, sans développement.
+
+Langues                                Interface en français, avec version arabe pour les écrans utilisés par les techniciens et les
+                                       services demandeurs.
+
+Interface avec le PMS                  Souhaitée : récupération du statut des chambres (occupée, libre, hors service) et mise à jour du
+                                       statut OOO depuis l'application.
+
+Performance                            Création d'une demande en moins de 30 secondes ; ouverture d'un écran en moins de 2
+                                       secondes.
+
+Disponibilité et sauvegarde            Sauvegarde quotidienne automatique, restauration testée, conservation des données au
+                                       minimum cinq ans.
+
+Export et réversibilité                Export complet des données dans un format standard, à tout moment, sans frais : la propriété des
+                                       données reste à MIA HOTELS.
+
+
+XII. Sécurité et protection des données
+  Authentification nominative ; aucun compte partagé entre techniciens.
+  Droits par profil conformes au chapitre II ; modification des droits réservée à l'administrateur.
+  Journal d'audit : toute création, modification, annulation et validation est tracée avec son auteur et son
+  horodatage, et reste consultable.
+  Aucune suppression d'enregistrement : correction par annulation motivée ou écriture inverse.
+  Données personnelles limitées au strict nécessaire ; conformité à la réglementation nationale sur la protection des
+  données.
+  Hébergement, localisation des données et engagement de confidentialité précisés par le prestataire dans son offre.
+
+XIII. Déploiement et planning
+
+Phase                  Échéance                      Contenu
+
+Phase 0                Décembre                      Validation du présent cahier des charges, consultation et choix de la solution,
+Cadrage                                              validation du budget.
+
+Phase 1                Début janvier                 Création de l'établissement, des profils et des utilisateurs ; saisie du référentiel des
+Paramétrage                                          équipements par lot ; impression et pose des QR codes ; saisie du plan préventif et
+                                                     des valeurs de consigne.
+
+Phase 2                Début janvier                 Création des articles, saisie des stocks à partir de l'inventaire de fin décembre,
+Reprise du                                           définition des seuils, reprise du registre des avoirs en cours.
+magasin
+
+
+
+Document interne – V1 – 11/12/2026                                                                                                  Page 10 / 11
+ MIA HOTELS – CDC / TEC / 001                                                                    Application de gestion de la maintenance
+
+
+
+
+  Phase 3               Janvier                Formation des techniciens (une demi-journée), des services demandeurs (une
+  Formation                                    heure) et du Responsable Technique (administration).
+
+  Phase 4               Premier mois           Enregistrement simultané sur WhatsApp et sur l'application, le temps de fiabiliser
+  Double saisie         d'exploitation         les données et les usages.
+
+  Phase 5               Fin du premier mois    Application seul canal officiel ; WhatsApp conservé uniquement pour l'alerte
+  Bascule définitive                           immédiate des urgences P1.
+
+  Phase 6               À décider par la       Duplication du paramétrage sur les autres établissements, à partir du modèle MIA
+  Déploiement           Direction              Mazagan.
+  groupe
+
+
+XIV. Critères de recette
+L'application n'est réceptionnée qu'après validation de l'ensemble des tests suivants, réalisés en conditions réelles par
+le Responsable Technique :
+ 1. Création d'une demande par la réception, notification reçue par le technicien de garde en moins d'une minute.
+ 2. Prise en charge et clôture d'une intervention P2, avec calcul automatique correct des deux délais.
+ 3. Dépassement volontaire d'un délai P2 : déclenchement effectif de l'alerte au Responsable Technique.
+ 4. Consommation d'une pièce à la clôture : génération du bon de sortie et décrémentation du stock.
+ 5. Atteinte d'un stock minimum : déclenchement de l'alerte et proposition de demande d'achat.
+ 6. Création d'un avoir et passation d'une commande en imputation sur cet avoir, sans demande d'achat.
+ 7. Saisie d'une ronde complète en mode hors ligne, puis synchronisation sans perte.
+ 8. Saisie d'une valeur hors plage : alerte immédiate et création automatique de l'ordre de travail.
+ 9. Génération d'un ordre de travail préventif à l'échéance et report tracé avec motif.
+10. Réalisation d'un inventaire mensuel complet : feuille de comptage, écarts, motifs, procès-verbal et valorisation.
+11. Édition du rapport mensuel avec l'ensemble des indicateurs du chapitre X.
+12. Export complet des données et vérification de leur lisibilité hors de l'application.
+
+XV. Éléments attendus dans l'offre du prestataire
+   Réponse point par point au présent cahier des charges, en distinguant ce qui est standard, paramétrable ou à
+   développer.
+   Démonstration sur un cas réel de l'hôtel, et non sur une présentation générique.
+   Coût détaillé : licence ou abonnement par utilisateur et par établissement, paramétrage initial, reprise de données,
+   formation, maintenance annuelle, coût d'ajout d'un établissement.
+   Délai de mise en service compatible avec une exploitation en janvier.
+   Conditions de support : horaires, délai de réponse, langue, interlocuteur.
+   Modalités d'hébergement, de sauvegarde, de réversibilité et de restitution des données.
+   Références dans l'hôtellerie, avec possibilité de contacter un établissement utilisateur.
+
+
+  Rédigé par                                                      Approuvé par
+  Alaoui Mohammed                                                 Direction Générale – MIA HOTELS
+  Responsable Technique – MIA Hôtel Mazagan
+                                                                  Date et signature
+  Date et signature
+
+
+
+
+ Document interne – V1 – 11/12/2026                                                                                         Page 11 / 11
+

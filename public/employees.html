@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>MIA HOTELS — Gestion des employés</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261216">
+  <link rel="stylesheet" href="assets/css/employees.css?v=20261215">
+  <link rel="stylesheet" href="assets/css/admin-profiles.css?v=1">
+  <link rel="apple-touch-icon" href="assets/icon.svg">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar" aria-label="Navigation principale">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">MIA</div>
+      <div><strong>MIA HOTELS</strong><span data-i18n="department">Service Technique</span></div>
+      <button class="sidebar-close icon-button" id="sidebarClose" type="button" aria-label="Fermer le menu">×</button>
+    </div>
+    <nav class="side-nav">
+      <a class="nav-item" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z"/></svg><span data-i18n="overview">Vue générale</span></a>
+      <a class="nav-item" href="index.html#work-orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h6m-8 0H5v16h14V5h-2M9 3h6v4H9V3Zm-2 8h10M7 15h6"/></svg><span data-i18n="orders">Ordres de travail</span></a>
+      <a class="nav-item" href="lots.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v13H4V7Zm4-3h8l2 3H6l2-3ZM8 11h8M8 15h5"/></svg><span data-i18n="lots">Lots techniques</span></a>
+      <a class="nav-item" href="equipment.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 15l2 1-2 4-2-1a8 8 0 0 1-3 2l-1 2H9l-1-2a8 8 0 0 1-3-2l-2 1-2-4 2-1a8 8 0 0 1 0-3L1 11l2-4 2 1a8 8 0 0 1 3-2l1-2h4l1 2a8 8 0 0 1 3 2l2-1 2 4-2 1a8 8 0 0 1 0 3Z"/></svg><span data-i18n="equipment">Équipements</span></a>
+      <a class="nav-item active" href="employees.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-6a5 5 0 0 1 5 5v1"/></svg><span data-i18n="employees">Employés</span></a>
+      <a class="nav-item" href="planning.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v3m10-3v3M4 8h16M5 5h14v15H5V5Zm3 7h3m3 0h3m-9 4h3m3 0h3"/></svg><span data-i18n="planning">Planning</span></a>
+      <a class="nav-item" href="audit.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9m9-9v9l6 4M3 6h6M3 10h4"/></svg><span data-i18n="audit">Audit & activité</span></a>
+    </nav>
+    <div class="sidebar-footer">
+      <a class="nav-item" href="settings.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 15l2 1-2 4-2-1a8 8 0 0 1-3 2l-1 2H9l-1-2a8 8 0 0 1-3-2l-2 1-2-4 2-1a8 8 0 0 1 0-3L1 11l2-4 2 1a8 8 0 0 1 3-2l1-2h4l1 2a8 8 0 0 1 3 2l2-1 2 4-2 1a8 8 0 0 1 0 3Z"/></svg><span data-i18n="settings">Paramètres</span></a>
+      <button class="profile-switcher" id="profileButton" type="button" aria-expanded="false"><span class="avatar">—</span><span><strong>Chargement…</strong><small>Super Administrateur</small></span><span class="chevron">⌄</span></button>
+    </div>
+  </aside>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Fermer le menu" hidden></button>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-button menu-button" id="menuButton" type="button" aria-label="Ouvrir le menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div class="estate-wrap">
+        <span class="estate-icon" aria-hidden="true">MIA</span>
+        <div><small data-i18n="establishment">Établissement</small><span class="estate-scope" data-i18n="allEstablishments">Tous les établissements</span></div>
+      </div>
+      <form class="search" id="searchForm" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+        <label class="sr-only" for="employeeSearch">Recherche employés</label><input id="employeeSearch" type="search" autocomplete="off" placeholder="Nom, lot, téléphone…">
+      </form>
+      <div class="topbar-actions">
+        <button class="lang-button" id="langButton" type="button" aria-label="Changer la langue">FR</button>
+        <button class="icon-button notification-button" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg><span class="notification-dot"></span></button>
+      </div>
+    </header>
+
+    <div class="employees-content">
+      <section class="employee-hero" aria-labelledby="pageTitle">
+        <div class="hero-copy">
+          <p class="eyebrow" id="todayLabel">Samedi, 12 décembre</p>
+          <h1 id="pageTitle" data-i18n="title">Gestion des employés</h1>
+          <p data-i18n="subtitle">Centralisez les comptes, les rôles et les compétences des équipes techniques.</p>
+        </div>
+        <div class="hero-visual" aria-label="Illustration technique">
+          <svg viewBox="0 0 310 170" role="img" aria-label="Technicien MIA">
+            <defs><linearGradient id="g" x1="0" x2="1"><stop stop-color="#087f73"/><stop offset="1" stop-color="#63cbb6"/></linearGradient></defs>
+            <circle cx="238" cy="47" r="37" fill="#e1f1ed"/><circle cx="238" cy="47" r="21" fill="#fff" opacity=".9"/>
+            <path d="M38 145h234" stroke="#cfdad9" stroke-width="2"/><rect x="52" y="64" width="112" height="80" rx="8" fill="#fff" stroke="#dfe6e8"/><rect x="66" y="78" width="84" height="8" rx="4" fill="#edf2f0"/><rect x="66" y="96" width="52" height="6" rx="3" fill="#cddbd8"/><rect x="66" y="112" width="68" height="6" rx="3" fill="#cddbd8"/><path d="M196 66c19-12 43-5 51 12 7 15 1 36-14 43-20 9-43-5-47-25-3-12 1-23 10-30Z" fill="url(#g)"/><circle cx="209" cy="76" r="15" fill="#f1c89c"/><path d="M194 73c4-17 27-20 35-5-12 1-24 3-35 5Z" fill="#11264a"/><path d="M189 96c14-9 43-8 51 7l-6 43h-50l5-50Z" fill="#087f73"/><path d="M187 116l-22 20m85-20 21 15" stroke="#087f73" stroke-width="10" stroke-linecap="round"/><circle cx="164" cy="137" r="8" fill="#f1c89c"/><circle cx="273" cy="132" r="8" fill="#f1c89c"/><rect x="186" y="112" width="43" height="34" rx="5" fill="#fff" opacity=".9"/><path d="M195 128h25m-13-13v26" stroke="#087f73" stroke-width="3" stroke-linecap="round"/><path d="M221 18h35v6h-35zm7 6v20m21-20v20" stroke="#087f73" stroke-width="3" fill="none"/></svg>
+        </div>
+        <button class="primary-button hero-action" id="addEmployeeButton" type="button"><span aria-hidden="true">＋</span><span data-i18n="addEmployee">Nouvel employé</span></button>
+      </section>
+
+      <section class="summary-grid" aria-label="Résumé des employés">
+        <article class="summary-card"><span class="summary-icon navy" aria-hidden="true">◎</span><div><p data-i18n="employeesTotal">Employés actifs</p><strong id="totalCount">—</strong></div></article>
+        <article class="summary-card"><span class="summary-icon teal" aria-hidden="true">T</span><div><p data-i18n="technicians">Techniciens</p><strong id="technicianCount">—</strong></div></article>
+        <article class="summary-card"><span class="summary-icon sand" aria-hidden="true">E</span><div><p data-i18n="contractors">Prestataires</p><strong id="contractorCount">—</strong></div></article>
+        <article class="summary-card"><span class="summary-icon coral" aria-hidden="true">–</span><div><p data-i18n="inactive">Inactifs</p><strong id="inactiveCount">—</strong></div></article>
+      </section>
+
+      <a class="pending-banner" href="employee-requests.html"><span class="pending-symbol" aria-hidden="true">↗</span><span class="pending-copy"><strong data-i18n="pendingTitle">Demandes d’inscription</strong><small data-i18n="pendingDescription">Les nouvelles demandes attendent votre validation avant activation.</small></span><span class="pending-count" id="pendingCount">—</span><span aria-hidden="true">→</span></a>
+
+      <section class="employee-panel" aria-labelledby="directoryTitle">
+        <div class="panel-head employee-panel-head">
+          <div><h2 id="directoryTitle" data-i18n="employeeDirectory">Annuaire des employés</h2></div>
+          <button class="secondary-button export-button" id="exportButton" type="button" data-i18n="export">Exporter</button>
+        </div>
+        <div class="filters" aria-label="Filtres">
+          <label><span data-i18n="status">Statut</span><select id="statusFilter"><option value="all" data-i18n="allStatuses">Tous les statuts</option><option value="active">Actif</option><option value="inactive">Inactif</option></select></label>
+          <label><span data-i18n="role">Rôle</span><select id="roleFilter"><option value="all" data-i18n="allRoles">Tous les rôles</option><option value="Technicien">Technicien</option><option value="Responsable Technique">Responsable Technique</option><option value="Prestataire externe">Prestataire externe</option><option value="Service demandeur">Service demandeur</option></select></label>
+          <label><span data-i18n="specialty">Spécialité</span><select id="specialtyFilter"><option value="all" data-i18n="allSpecialties">Toutes les spécialités</option><option>Électricité</option><option>Plomberie</option><option>Climatisation</option><option>Piscine</option><option>Menuiserie</option></select></label>
+        </div>
+        <div class="table-wrap employee-table-wrap">
+          <table class="employee-table">
+            <thead><tr><th data-i18n="employee">Employé</th><th data-i18n="establishment">Établissement</th><th data-i18n="specialtyRole">Spécialité / rôle</th><th data-i18n="phone">Téléphone</th><th data-i18n="date">Date</th><th data-i18n="status">Statut</th><th data-i18n="actions">Actions</th></tr></thead>
+            <tbody id="employeeRows"></tbody>
+          </table>
+        </div>
+        <div class="employee-cards" id="employeeCards"></div>
+        <div class="empty-state" id="emptyState" hidden><strong data-i18n="noEmployees">Aucun employé trouvé</strong><span data-i18n="changeFilters">Modifiez les filtres de recherche.</span></div>
+        <p class="directory-status" id="directoryStatus" role="status" aria-live="polite">Chargement des employés…</p>
+      </section>
+    </div>
+  </main>
+
+  <nav class="mobile-nav" aria-label="Navigation mobile">
+    <a href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-4H4v4Zm10 0h6v-9h-6v9Zm0-16v4h6V4h-6Z"/></svg><span>Accueil</span></a>
+    <a href="index.html#work-orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h6m-8 0H5v16h14V5h-2M9 3h6v4H9V3"/></svg><span>OT</span></a>
+    <button id="mobileAddEmployee" type="button" aria-label="Ajouter un employé"><span>＋</span></button>
+    <a class="active" href="employees.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2"/></svg><span>Employés</span></a>
+    <button id="mobileMenuButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span>Plus</span></button>
+  </nav>
+
+  <dialog class="modal employee-modal" id="employeeDialog">
+    <form class="create-form" id="employeeForm">
+      <div class="dialog-head"><div><p class="panel-kicker" data-i18n="newAccount">Nouvel accès</p><h2 data-i18n="createEmployee">Créer un employé</h2></div><button class="modal-close" type="button" data-close="employeeDialog" aria-label="Fermer">×</button></div>
+      <p class="assignment-note" id="employeeAssignment"></p>
+      <div class="dialog-grid employee-dialog-grid">
+        <div class="employee-photo-field">
+          <span class="employee-photo-preview" id="employeePhotoPreview" aria-hidden="true">＋</span>
+          <label><span>Photo de profil <small>(facultatif)</small></span><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG ou WebP · 5 Mo maximum</small></label>
+        </div>
+        <label><span data-i18n="fullName">Nom complet</span><input name="name" required minlength="3" placeholder="Ex. Hassan Amrani"></label>
+        <label><span>Email</span><input name="email" type="email" required placeholder="h.amrani@miahotels.ma"></label>
+        <label><span data-i18n="phone">Téléphone</span><input name="phone" type="tel" required placeholder="+212 6 00 00 00 00"></label>
+        <label><span data-i18n="whatsapp">WhatsApp</span><input name="whatsapp" type="tel" placeholder="+212 6 00 00 00 00"></label>
+        <label><span data-i18n="city">Ville</span><input name="city" required placeholder="El Jadida"></label>
+        <label><span data-i18n="role">Rôle</span><select name="role" required><option>Technicien</option><option>Responsable Technique</option><option>Prestataire externe</option><option>Service demandeur</option><option>Super Administrateur</option><option>Administration Groupe</option><option>Achats &amp; Comptabilité</option></select></label>
+        <label><span data-i18n="specialty">Spécialité</span><input name="specialty" list="specialtyOptions" required placeholder="Choisir ou saisir une spécialité"></label>
+        <label><span data-i18n="language">Langue</span><select name="language"><option value="fr">Français</option><option value="ar">العربية</option></select></label>
+        <label class="password-field"><span data-i18n="temporaryPassword">Mot de passe temporaire</span><input name="password" type="password" minlength="8" required placeholder="••••••••"></label>
+        <label class="status-field"><span data-i18n="accountStatus">Statut du compte</span><select name="status"><option value="active">Actif</option><option value="inactive">Inactif</option><option value="locked">Verrouillé</option></select></label>
+      </div>
+      <div class="form-actions"><button class="secondary-button" type="button" data-close="employeeDialog" data-i18n="cancel">Annuler</button><button class="primary-button" type="submit" data-i18n="createAccount">Créer le compte</button></div>
+    </form>
+  </dialog>
+  <dialog class="modal employee-modal employee-detail-dialog" id="employeeDetailDialog" aria-labelledby="employeeDetailTitle">
+    <div class="employee-detail-shell"><div class="dialog-head"><div><p class="panel-kicker">DOSSIER EMPLOYÉ</p><h2 id="employeeDetailTitle">Profil</h2></div><button class="modal-close" type="button" data-close="employeeDetailDialog" aria-label="Fermer">×</button></div><div id="employeeDetailContent"></div><div class="form-actions"><button class="secondary-button" type="button" data-close="employeeDetailDialog">Fermer</button></div></div>
+  </dialog>
+  <datalist id="specialtyOptions">
+    <option value="Électricité"><option value="Plomberie"><option value="Climatisation"><option value="Chauffage et ventilation"><option value="Froid industriel et chambres froides"><option value="Piscine et traitement des eaux"><option value="Menuiserie"><option value="Peinture et finition"><option value="Systèmes incendie"><option value="Vidéosurveillance et caméras"><option value="Sonorisation et audiovisuel"><option value="Courant fort / TGBT"><option value="Courant faible / CFA"><option value="Groupe électrogène"><option value="Poste transformateur"><option value="Gaz"><option value="Assainissement et eaux usées"><option value="Cuisine et équipements de restauration"><option value="Maintenance générale">
+  </datalist>
+</div>
+<script src="assets/js/mia-session.js?v=2" defer></script><script src="assets/js/employees.js?v=20261219" defer></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demande de compte · MIA HOTELS</title><link rel="stylesheet" href="assets/css/employee-accounts.css"></head>
+<body><main class="account-shell"><header><a href="login.html">← Connexion</a><p class="eyebrow">MIA HOTELS · SERVICE TECHNIQUE</p><h1>Rejoindre l’équipe</h1><p>Créez votre demande de compte. L’accès sera disponible après validation par l’administration.</p></header>
+<form id="registration" class="account-card" enctype="multipart/form-data"><div class="account-grid">
+<label>Nom complet<input name="name" minlength="3" maxlength="120" required autocomplete="name"></label>
+<label>Adresse e-mail<input name="email" type="email" maxlength="190" required autocomplete="email"></label>
+<label>Téléphone<input name="phone" type="tel" maxlength="40" required autocomplete="tel"></label>
+<label>WhatsApp <small>facultatif</small><input name="whatsapp" type="tel" maxlength="40"></label>
+<label>Ville<input name="city" maxlength="100" required></label><label>Domaine / spécialité<input name="specialty" maxlength="100" required></label>
+<label>Établissement<select name="establishment_id" required><option value="">Chargement…</option></select></label>
+<label>Photo personnelle<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required><small>JPG, PNG ou WebP · 5 Mo maximum</small></label>
+<label>Mot de passe<input name="password" type="password" minlength="10" maxlength="72" required autocomplete="new-password"></label>
+<label>Confirmer le mot de passe<input name="confirm_password" type="password" minlength="10" maxlength="72" required autocomplete="new-password"></label>
+</div><p id="message" role="status" aria-live="polite"></p><button type="submit">Envoyer ma demande</button></form></main><script src="assets/js/employee-register.js" defer></script></body></html>

@@ -1,0 +1,20 @@
+{
+  "id":"./landing.html",
+  "name":"MIA HOTELS — Service Technique",
+  "short_name":"MIA Technique",
+  "description":"Centre opérationnel de maintenance hôtelière MIA HOTELS.",
+  "lang":"fr",
+  "dir":"ltr",
+  "start_url":"./landing.html",
+  "scope":"./",
+  "display":"standalone",
+  "background_color":"#081823",
+  "theme_color":"#102a43",
+  "orientation":"any",
+  "display_override":["window-controls-overlay","standalone"],
+  "icons":[
+    {"src":"assets/mia-app-icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"assets/mia-app-icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"assets/mia-app-icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
+}

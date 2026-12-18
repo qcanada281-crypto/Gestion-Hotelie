@@ -1,0 +1,10 @@
+/* Visual identity only: both profiles retain the same server-side role. */
+body[data-admin-profile="principal"]{--admin-accent:#087f73;--admin-accent-soft:#e1f1ed;--admin-accent-ring:rgba(8,127,115,.28)}
+body[data-admin-profile="secondary"]{--admin-accent:#635bba;--admin-accent-soft:#eceafd;--admin-accent-ring:rgba(99,91,186,.28)}
+body[data-admin-profile] .sidebar .profile-switcher .avatar{display:grid;place-items:center;text-align:center;line-height:1;background:var(--admin-accent-soft);color:var(--admin-accent);box-shadow:0 0 0 2px var(--admin-accent-ring)}
+body[data-admin-profile] .sidebar .profile-switcher small{color:color-mix(in srgb,var(--admin-accent-soft) 74%,white)}
+body[data-admin-profile] .sidebar::after{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--admin-accent)}
+.admin-profile-chip{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 9px;border:1px solid var(--admin-accent);border-radius:7px;background:var(--admin-accent-soft);color:var(--admin-accent);font-size:11px;font-weight:800;white-space:nowrap}
+.admin-profile-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+@media(max-width:860px){.admin-profile-chip{min-height:28px;padding-inline:7px;font-size:10px}.admin-profile-chip::before{width:6px;height:6px}}
+@media(max-width:460px){.admin-profile-chip{flex:none;max-width:132px;overflow:hidden;text-overflow:ellipsis}.admin-profile-chip::before{flex:none}}

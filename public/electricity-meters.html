@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#11264a">
+  <meta name="description" content="Suivi des compteurs électriques MIA HOTELS">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="stylesheet" href="assets/css/app.css?v=20261216">
+  <link rel="stylesheet" href="assets/css/electricity-meters.css?v=20261216">
+  <link rel="stylesheet" href="assets/css/electricity-meters-fixes.css?v=20261216">
+  <link rel="stylesheet" href="assets/css/electricity-meters-phase2.css?v=20261216">
+  <link rel="stylesheet" href="assets/css/electricity-meters-report.css?v=20261216">
+  <link rel="stylesheet" href="assets/css/admin-profiles.css?v=1">
+  <title>Compteurs électriques · MIA HOTELS</title>
+  <script src="assets/js/mia-session.js?v=2" defer></script>
+  <script src="assets/js/electricity-meters.js?v=20261216" defer></script>
+  <script src="assets/js/electricity-meters-phase2.js?v=20261216" defer></script>
+</head>
+<body>
+<div class="app-shell meter-app">
+  <aside class="sidebar" id="sidebar" aria-label="Navigation principale">
+    <div class="brand"><div class="brand-mark" aria-hidden="true">MIA</div><div><strong>MIA HOTELS</strong><span>Service Technique</span></div><button class="sidebar-close icon-button" id="sidebarClose" type="button" aria-label="Fermer le menu">×</button></div>
+    <nav class="side-nav">
+      <a class="nav-item" href="home.html"><span class="nav-glyph" aria-hidden="true">▦</span><span>Vue générale</span></a>
+      <a class="nav-item active" href="electricity-meters.html"><span class="nav-glyph" aria-hidden="true">ϟ</span><span>Compteurs électriques</span></a>
+      <a class="nav-item" href="employees.html"><span class="nav-glyph" aria-hidden="true">◉</span><span>Employés</span></a>
+    </nav>
+    <div class="sidebar-footer"><button class="profile-switcher" id="profileButton" type="button"><span class="avatar">AD</span><span><strong id="profileName">Administration</strong><small>Super administrateur</small></span></button><button class="logout-link" id="logoutButton" type="button">Se déconnecter</button></div>
+  </aside>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Fermer le menu" hidden></button>
+
+  <main class="main">
+    <header class="topbar meter-topbar">
+      <button class="icon-button menu-button" id="menuButton" type="button" aria-label="Ouvrir le menu">☰</button>
+      <div class="page-context"><span class="context-mark">ϟ</span><div><small>Énergie &amp; exploitation</small><strong>Compteurs électriques</strong></div></div>
+      <div class="topbar-actions"><span class="secure-state">● Données sécurisées</span></div>
+    </header>
+
+    <div class="meter-content">
+      <section class="meter-hero" aria-labelledby="pageTitle">
+        <div><p class="eyebrow">SUIVI ÉNERGÉTIQUE</p><h1 id="pageTitle">Relevés électriques</h1><p>Les consommations sont calculées à partir des index enregistrés. Aucun relevé manquant n’est estimé.</p></div>
+        <div class="hero-actions"><button class="button secondary" id="manageMetersButton" type="button">Gérer les compteurs</button><button class="button report-pdf-button" id="printButton" type="button"><span aria-hidden="true">⎙</span> Imprimer / télécharger le PDF</button><button class="button secondary" id="addMeterButton" type="button">+ Ajouter un compteur</button><button class="button primary" id="addReadingButton" type="button">+ Enregistrer un relevé</button></div>
+      </section>
+
+      <section class="period-panel" aria-label="Période du rapport">
+        <div class="period-tabs" role="group" aria-label="Granularité"><button class="period-tab active" type="button" data-period="day">Jour</button><button class="period-tab" type="button" data-period="week">Semaine</button><button class="period-tab" type="button" data-period="month">Mois</button></div>
+        <label class="date-control"><span>Date de référence</span><input id="periodDate" type="date"></label>
+        <div class="period-label" id="periodLabel" aria-live="polite">Chargement de la période…</div>
+        <button class="button subtle" id="refreshButton" type="button">Actualiser</button>
+      </section>
+
+      <p class="status-message" id="statusMessage" role="status" aria-live="polite"></p>
+      <section class="pdf-masthead" aria-hidden="true"><div><p>MIA HOTELS · SERVICE TECHNIQUE</p><h2>Rapport de consommation électrique</h2></div><span>Document de suivi énergétique</span></section>
+      <section class="print-report-meta" aria-label="Informations du rapport"><span>Établissement<strong id="reportEstablishment">MIA HOTELS</strong></span><span>Période<strong id="reportPeriod">—</strong></span><span>Généré le<strong id="reportGeneratedAt">—</strong></span><span>Responsable<strong id="reportUser">—</strong></span><span>Filtres<strong id="reportFilters">Aucun</strong></span><span>Total affiché<strong id="reportFilteredTotal">—</strong></span></section>
+      <section class="summary-grid" aria-label="Synthèse de consommation">
+        <article class="summary-card major"><span class="summary-icon">ϟ</span><div><span>Consommation de la période</span><strong id="totalConsumption">—</strong><small>Somme des relevés exploitables</small></div></article>
+        <article class="summary-card"><span class="summary-icon muted">✓</span><div><span>Relevés reçus</span><strong id="recordedMeters">—</strong><small id="recordedCaption">compteurs renseignés</small></div></article>
+        <article class="summary-card warning"><span class="summary-icon amber">!</span><div><span>À compléter</span><strong id="missingMeters">—</strong><small>compteurs sans relevé</small></div></article>
+        <article class="summary-card"><span class="summary-icon muted">↑</span><div><span>Plus forte consommation</span><strong id="topMeter">—</strong><small id="topMeterCaption">Aucune donnée disponible</small></div></article>
+      </section>
+
+      <section class="insight-grid">
+        <article class="panel zone-panel"><div class="panel-heading"><div><p class="eyebrow">RÉPARTITION</p><h2>Consommation par zone</h2></div><span class="panel-note">kWh calculés</span></div><div class="zone-list" id="zoneList"><div class="loading-line"></div><div class="loading-line short"></div></div></article>
+        <article class="panel completeness-panel"><div class="panel-heading"><div><p class="eyebrow">CONTRÔLE</p><h2>État des relevés</h2></div></div><div id="missingList" class="missing-list"><p class="empty-copy">Chargement…</p></div></article>
+      </section>
+      <section class="phase2-grid" aria-label="Contrôle avancé"><article class="panel"><div class="panel-heading"><div><p class="eyebrow">COMPLÉTUDE QUOTIDIENNE</p><h2>Suivi des relevés attendus</h2></div></div><div id="completenessMatrix" class="matrix-wrap"><p class="empty-copy">Chargement…</p></div></article><article class="panel"><div class="panel-heading"><div><p class="eyebrow">COMPARAISON</p><h2>Écart avec la période précédente</h2></div></div><div id="comparisonPanel" class="comparison-panel"><p class="empty-copy">Chargement…</p></div><div id="alertsPanel" class="alerts-panel"></div></article></section>
+
+      <section class="panel readings-panel" aria-labelledby="readingsTitle">
+        <div class="panel-heading table-heading"><div><p class="eyebrow">HISTORIQUE VÉRIFIABLE</p><h2 id="readingsTitle">Relevés de la période</h2><p class="filtered-total" id="filteredTableSummary" aria-live="polite">Total affiché : —</p></div><div class="table-filters"><label><span class="sr-only">Filtrer par compteur</span><select id="meterFilter"><option value="">Tous les compteurs</option></select></label><label><span class="sr-only">Filtrer par zone</span><select id="zoneFilter"><option value="">Toutes les zones</option></select></label></div></div>
+        <div class="table-scroll"><table><thead><tr><th>Date</th><th>Compteur</th><th>Zone</th><th class="numeric">Index précédent</th><th class="numeric">Nouvel index</th><th class="numeric">Consommation</th><th>Photo</th><th>Saisi par</th><th>Action</th></tr></thead><tbody id="readingsBody"><tr><td colspan="9" class="table-state">Chargement des relevés…</td></tr></tbody></table></div>
+      </section>
+      <section class="pdf-signoff" aria-hidden="true"><div><span>Préparé par</span><strong id="pdfPreparedBy">Administration</strong><i>Date et signature</i></div><div><span>Vérifié par</span><strong>Responsable technique</strong><i>Date et signature</i></div></section>
+      <footer class="pdf-footer" aria-hidden="true"><span>Rapport généré depuis MIA HOTELS</span><span id="pdfFooterGeneratedAt">Généré le —</span></footer>
+    </div>
+  </main>
+</div>
+
+<dialog class="meter-dialog" id="manageMetersDialog"><form id="manageMetersForm"><header><div><p class="eyebrow">RÉFÉRENTIEL</p><h2>Gérer les compteurs</h2></div><button class="dialog-close" type="button" data-phase2-close="manageMetersDialog">×</button></header><div id="meterManagementList" class="management-list"></div><p class="form-message" id="managementMessage"></p><footer><button class="button secondary" type="button" data-phase2-close="manageMetersDialog">Fermer</button></footer></form></dialog>
+<dialog class="meter-dialog" id="correctionDialog"><form id="correctionForm"><header><div><p class="eyebrow">CORRECTION TRAÇABLE</p><h2>Corriger un relevé</h2></div><button class="dialog-close" type="button" data-phase2-close="correctionDialog">×</button></header><p id="correctionOriginal" class="dialog-intro"></p><p id="correctionHistory" class="dialog-intro" aria-live="polite"></p><input id="correctionId" name="id" type="hidden"><label><span>Nouvel index (kWh)</span><input name="reading_kwh" type="number" min="0" step="0.001" required></label><label><span>Motif de correction</span><textarea name="reason" required minlength="3" maxlength="500" rows="3"></textarea></label><p class="form-message" id="correctionMessage"></p><footer><button class="button secondary" type="button" data-phase2-close="correctionDialog">Annuler</button><button class="button primary" type="submit">Valider la correction</button></footer></form></dialog>
+
+<dialog class="meter-dialog" id="meterDialog" aria-labelledby="meterDialogTitle"><form id="meterForm" novalidate><header><div><p class="eyebrow">RÉFÉRENTIEL</p><h2 id="meterDialogTitle">Ajouter un compteur</h2></div><button class="dialog-close" type="button" data-close="meterDialog" aria-label="Fermer">×</button></header><p class="dialog-intro">Créez l’identifiant stable du compteur avant de saisir ses index quotidiens.</p><label><span>Code compteur</span><input name="code" required maxlength="40" pattern="[A-Za-z0-9._-]+" placeholder="Ex. C1"></label><label><span>Zone</span><input name="zone_name" required maxlength="160" placeholder="Ex. Restaurant"></label><label><span>Puissance nominale (kW) <em>Facultatif</em></span><input name="rated_power_kw" type="number" min="0.001" max="999999.99" step="0.01" placeholder="Ex. 10"></label><p class="form-message" id="meterFormMessage" role="alert"></p><footer><button class="button secondary" type="button" data-close="meterDialog">Annuler</button><button class="button primary" type="submit">Créer le compteur</button></footer></form></dialog>
+
+<dialog class="meter-dialog" id="readingDialog" aria-labelledby="readingDialogTitle"><form id="readingForm" enctype="multipart/form-data" novalidate><header><div><p class="eyebrow">RELEVÉ QUOTIDIEN</p><h2 id="readingDialogTitle">Enregistrer un index</h2></div><button class="dialog-close" type="button" data-close="readingDialog" aria-label="Fermer">×</button></header><p class="dialog-intro">Saisissez le nombre affiché par le compteur. La consommation est calculée automatiquement.</p><div class="form-grid"><label><span>Compteur</span><select id="readingMeter" name="meter_id" required></select></label><label><span>Date du relevé</span><input id="readingDate" name="reading_date" type="date" required></label></div><label><span>Index affiché (kWh)</span><input id="readingKwh" name="reading_kwh" type="number" min="0" step="0.001" required placeholder="Ex. 10000"></label><div class="calculation-preview" id="calculationPreview" aria-live="polite"><span>Index précédent</span><strong>Choisissez un compteur</strong><span>Consommation estimée</span><strong>—</strong></div><label class="file-input"><span>Photo du compteur <em>Facultatif · JPG, PNG ou WebP · 5 Mo max.</em></span><input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label><p class="form-message" id="readingFormMessage" role="alert"></p><footer><button class="button secondary" type="button" data-close="readingDialog">Annuler</button><button class="button primary" type="submit">Enregistrer le relevé</button></footer></form></dialog>
+</body>
+</html>

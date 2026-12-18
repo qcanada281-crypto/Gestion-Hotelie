@@ -1,0 +1,25 @@
+Options -Indexes
+ServerSignature Off
+
+# The application is currently hosted below the XAMPP document root. Keep
+# legacy /api routes available while denying direct access to private files.
+<FilesMatch "(?i)^(\.env(?:\..*)?|.*\.(?:log|sql|md))$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase "/Gestion hoteliers/"
+  RewriteRule ^(?:app|backups|config|database|scripts|storage|tests|tmp)(?:/|$) - [F,NC,L]
+  # Redirect to the public document directory so relative assets and APIs
+  # resolve correctly when the app is served from an XAMPP subdirectory.
+  RewriteRule ^$ public/ [R=302,L,NE]
+  RewriteRule ^(landing|login|home|dashboard|employees|employee-register|employee-requests|employee-profile|index)\.html$ public/$1.html [R=302,L,NE]
+</IfModule>
