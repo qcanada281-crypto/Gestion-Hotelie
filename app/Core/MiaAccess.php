@@ -4,6 +4,16 @@ declare(strict_types=1);
 /** Server-side checks for MIA sessions. Roles are always reloaded from the database. */
 final class MiaAccess
 {
+    public const ROLE_PERMISSIONS = [
+        'super_admin' => ['*'],
+        'general_manager' => ['reports.view', 'reports.export', 'reports.all_hotels', 'work_orders.manage', 'audit.view'],
+        'tech_manager' => ['work_orders.manage', 'equipment.manage', 'planning.manage', 'compliance.manage', 'reports.view', 'reports.export'],
+        'technician' => ['work_orders.execute', 'compliance.record', 'planning.execute'],
+        'requester' => ['work_orders.create', 'work_orders.reception_approve'],
+        'procurement' => ['inventory.manage', 'procurement.manage', 'reports.view'],
+        'contractor' => ['work_orders.execute', 'permits.view'],
+    ];
+
     public static function user(PDO $pdo): array
     {
         Auth::start();
@@ -25,6 +35,22 @@ final class MiaAccess
         $query->execute([(int) $session['id'], (int) $session['establishment_id']]);
         $user = $query->fetch();
         if (!$user) Response::error('Authentification requise', 401);
+        return $user;
+    }
+
+    public static function can(array $user, string $permission): bool
+    {
+        $role = (string) ($user['role'] ?? '');
+        $perms = self::ROLE_PERMISSIONS[$role] ?? [];
+        return in_array('*', $perms, true) || in_array($permission, $perms, true);
+    }
+
+    public static function requirePermission(PDO $pdo, string $permission): array
+    {
+        $user = self::user($pdo);
+        if (!self::can($user, $permission)) {
+            Response::error('Accès interdit', 403);
+        }
         return $user;
     }
 

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Rondes & Conformité · MIA HOTELS</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/ops-modules.css">
+</head>
+<body>
+  <main class="ops-page">
+    <header>
+      <a class="ops-brand" href="home.html">MIA HOTELS <small>Service Technique</small></a>
+      <nav>
+        <a href="home.html">Vue générale</a>
+        <a href="equipment.html">Équipements</a>
+        <a href="planning.html">Planning</a>
+        <a href="inventory.html">Stock & Achats</a>
+        <a class="active" href="compliance.html">Rondes & Conformité</a>
+      </nav>
+    </header>
+    <section class="ops-head">
+      <div>
+        <p>TERRAIN & CONFORMITÉ</p>
+        <h1>Rondes, Relevés & Contrats</h1>
+        <span id="offlineStatus">En ligne · 0 élément(s) en attente</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="syncBtn" type="button">Synchroniser</button>
+        <button id="newReadingBtn" type="button">Nouveau relevé</button>
+        <button id="newRoundBtn" type="button">Nouvelle ronde</button>
+      </div>
+    </section>
+    <section class="ops-filters">
+      <button type="button" class="tab-btn active" data-tab="readings">Relevés (Eau / T° / Pression / pH)</button>
+      <button type="button" class="tab-btn" data-tab="rounds">Rondes matin / soir</button>
+      <button type="button" class="tab-btn" data-tab="contracts">Contrats & Échéances légales</button>
+      <button type="button" class="tab-btn" data-tab="permits">Permis de travail</button>
+    </section>
+    <p id="message" role="status"></p>
+    <section id="tabContent" class="ops-list" aria-live="polite"></section>
+  </main>
+
+  <dialog id="roundDialog">
+    <form id="roundForm">
+      <h2>Démarrer une ronde</h2>
+      <label>Type
+        <select name="round_type">
+          <option value="morning">Ronde du matin</option>
+          <option value="evening">Ronde du soir</option>
+        </select>
+      </label>
+      <label>Date<input name="round_date" type="date" required></label>
+      <label>Notes<textarea name="notes"></textarea></label>
+      <menu><button type="button" data-close>Annuler</button><button type="submit">Enregistrer</button></menu>
+    </form>
+  </dialog>
+
+  <dialog id="readingDialog">
+    <form id="readingForm">
+      <h2>Relevé de mesure</h2>
+      <label>Paramètre
+        <select name="metric_type">
+          <option value="temperature_c">Température (°C)</option>
+          <option value="pressure_bar">Pression (bar)</option>
+          <option value="ph">pH</option>
+          <option value="chlorine_ppm">Chlore (ppm)</option>
+          <option value="water_m3">Compteur Eau (m³)</option>
+        </select>
+      </label>
+      <label>Valeur mesurée<input name="measured_value" type="number" step="0.001" required></label>
+      <label>Localisation<select name="location_id" id="readingLocation"><option value="">Aucune</option></select></label>
+      <menu><button type="button" data-close>Annuler</button><button type="submit">Enregistrer</button></menu>
+    </form>
+  </dialog>
+
+  <script src="assets/js/offline-queue.js"></script>
+  <script src="assets/js/compliance.js"></script>
+</body>
+</html>

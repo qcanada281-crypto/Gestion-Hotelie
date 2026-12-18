@@ -18,11 +18,16 @@ const demoLots=[['PLOM','Plomberie','Circuits eau',7],['ELEC','Électricité','R
 const demoAudit=[['YK','Ordre MIA-2026-000018 créé','Youssef Karim','il y a 8 min'],['HA','OT MIA-2026-000012 clôturé','Hassan Amrani','il y a 24 min'],['SB','Diagnostic VRV enregistré','Sara Benali','il y a 41 min'],['AI','Inspection piscine validée','Amine Idrissi','il y a 1 h']];
 const escapeHtml=value=>String(value??'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
 const guestPhotoUrl=path=>new URL(String(path||'').replace(/^\/+/,''),window.location.href).href;
-const statusLabel=status=>({waiting:tr('waiting'),progress:state.language==='ar'?'قيد التنفيذ':'En cours',planned:state.language==='ar'?'مجدول':'Planifié',closed:state.language==='ar'?'مغلق':'Clôturé',new:state.language==='ar'?'جديد':'Nouveau'}[status]||(state.language==='ar'?'جديد':'Nouveau'));
+const statusLabel=status=>({new:state.language==='ar'?'جديد':'Nouveau',assigned:state.language==='ar'?'مكلّف':'Assigné',accepted:state.language==='ar'?'تم الاستلام':'Accepté',in_progress:state.language==='ar'?'قيد التنفيذ':'En cours',progress:state.language==='ar'?'قيد التنفيذ':'En cours',waiting:tr('waiting'),resolved:state.language==='ar'?'تم الحل':'Résolu',closed:state.language==='ar'?'مغلق':'Clôturé',cancelled:state.language==='ar'?'ملغى':'Annulé',planned:state.language==='ar'?'مجدول':'Planifié'}[status]||(state.language==='ar'?'جديد':'Nouveau'));
 const priorityLabel=priority=>({P1:state.language==='ar'?'حرجة':'Critique',P2:state.language==='ar'?'مرتفعة':'Élevée',P3:state.language==='ar'?'عادية':'Standard'}[priority]||priority);
 function renderOrders(){
- const filtered=state.orders.filter(order=>(state.priority==='all'||order.priority===state.priority)&&(state.status==='all'||order.status===state.status));
- $('#workOrderRows').innerHTML=filtered.map(order=>`<tr data-id="${escapeHtml(order.id)}"><td><span class="priority-tag ${escapeHtml(order.priority)}">${escapeHtml(order.priority)}</span></td><td class="ot-cell"><strong>${escapeHtml(localize(order.title))}</strong><small>${escapeHtml(order.number)}</small></td><td>${escapeHtml(localize(order.location_name||'—'))}</td><td>${escapeHtml(localize(order.equipment_name||'—'))}</td><td><span class="status-tag ${order.status==='waiting'?'waiting':order.status==='progress'?'progress':''}">${escapeHtml(statusLabel(order.status))}</span></td><td>${escapeHtml(order.due==='Demain'?tr('tomorrow'):order.due==='Aujourd’hui'?tr('todayDue'):order.due||order.created_at||'—')}</td></tr>`).join('')||`<tr><td colspan="6">${state.language==='ar'?'لم يتم العثور على تدخلات.':'Aucune intervention trouvée.'}</td></tr>`;
+ const filtered=state.orders.filter(order=>(state.priority==='all'||order.priority===state.priority)&&(state.status==='all'||order.status===state.status||(state.status==='progress'&&(order.status==='in_progress'||order.status==='accepted'))));
+ $('#workOrderRows').innerHTML=filtered.map(order=>{
+  const dueText=order.resolution_due_at?String(order.resolution_due_at).slice(0,16).replace('T',' '):(order.due==='Demain'?tr('tomorrow'):order.due==='Aujourd’hui'?tr('todayDue'):order.due||order.created_at||'—');
+  const slaBadge=order.sla?.sla_state==='overdue'?' <span class="priority-tag P1" title="SLA dépassé">SLA!</span>':'';
+  const statusClass=order.status==='waiting'?'waiting':(order.status==='in_progress'||order.status==='progress'||order.status==='accepted')?'progress':'';
+  return `<tr data-id="${escapeHtml(order.id)}"><td><span class="priority-tag ${escapeHtml(order.priority)}">${escapeHtml(order.priority)}</span></td><td class="ot-cell"><strong>${escapeHtml(localize(order.title))}</strong><small>${escapeHtml(order.number)}${order.technician_name?' · '+escapeHtml(order.technician_name):''}</small></td><td>${escapeHtml(localize(order.location_name||'—'))}</td><td>${escapeHtml(localize(order.equipment_name||'—'))}</td><td><span class="status-tag ${statusClass}">${escapeHtml(statusLabel(order.status))}</span></td><td>${escapeHtml(dueText)}${slaBadge}</td></tr>`;
+ }).join('')||`<tr><td colspan="6">${state.language==='ar'?'لم يتم العثور على تدخلات.':'Aucune intervention trouvée.'}</td></tr>`;
 }
 function renderLots(lots){
  $('#lotList').innerHTML=(lots&&lots.length?lots:demoLots).map((lot,index)=>{const code=lot.code||lot[0],name=lot.name_fr||lot.name||lot[1],detail=lot.detail||lot[2]||'',count=Number(lot.open_count||lot[3]||0),pct=Math.min(100,25+count*11);return `<div class="lot-row"><span class="lot-code">${escapeHtml(code)}</span><div class="lot-name"><strong>${escapeHtml(localize(name))}</strong><small>${escapeHtml(localize(detail))}</small><div class="lot-bar"><i style="width:${pct}%"></i></div></div><span class="lot-count">${count||index+1}</span></div>`}).join('');
@@ -50,9 +55,101 @@ const searchable=[...demoOrders.map(order=>[`${order.number} ${order.title}`,ord
 document.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();$('#globalSearch').focus()}if(event.key==='Escape'){setSidebar(false);$('#searchResults').hidden=true;$$('dialog[open]').forEach(dialog=>dialog.close());}});
 $$('.priority-card').forEach(button=>button.addEventListener('click',()=>{state.priority=button.dataset.priority;$$('.priority-card').forEach(card=>card.classList.remove('selected'));button.classList.add('selected');renderOrders();$('#work-orders').scrollIntoView({behavior:'smooth',block:'start'});}));$$('.filter-button').forEach(button=>button.addEventListener('click',()=>{$$('.filter-button').forEach(filter=>filter.classList.remove('active'));button.classList.add('active');state.status=button.dataset.status;renderOrders();}));
 function openModal(id){const dialog=$('#'+id);if(dialog?.showModal)dialog.showModal()}$$('[data-close]').forEach(button=>button.addEventListener('click',()=>$('#'+button.dataset.close).close()));$('#createButton').addEventListener('click',()=>openModal('createDialog'));$('#mobileCreate').addEventListener('click',()=>openModal('createDialog'));
-$('#workOrderRows').addEventListener('click',event=>{const row=event.target.closest('tr[data-id]');if(!row)return;const order=state.orders.find(item=>String(item.id)===row.dataset.id)||demoOrders[0];$('#detailNumber').textContent=order.number||`MIA-2026-${String(order.id).padStart(6,'0')}`;$('#detailContent').innerHTML=`<div class="detail-grid"><div class="detail-block"><span>${tr('detailPriority')}</span><strong><span class="priority-tag ${escapeHtml(order.priority)}">${escapeHtml(order.priority)} — ${priorityLabel(order.priority)}</span></strong></div><div class="detail-block"><span>${tr('detailStatus')}</span><strong>${escapeHtml(statusLabel(order.status))}</strong></div><div class="detail-block"><span>${tr('detailLocation')}</span><strong>${escapeHtml(localize(order.location_name||'—'))}</strong></div><div class="detail-block"><span>${tr('detailEquipment')}</span><strong>${escapeHtml(localize(order.equipment_name||'—'))}</strong></div><div class="detail-block"><span>${tr('technician')}</span><strong>${escapeHtml(order.assignee||tr('notAssigned'))}</strong></div><div class="detail-block"><span>${tr('detailDue')}</span><strong>${escapeHtml(order.due==='Demain'?tr('tomorrow'):order.due||'—')}</strong></div></div><div class="detail-description"><strong>${escapeHtml(localize(order.title))}</strong><br>${escapeHtml(localize(order.description||tr('noDescription')))}</div>`;openModal('workOrderDialog');});
-$('#workOrderRows').addEventListener('click',event=>{const row=event.target.closest('tr[data-id]');const order=row&&state.orders.find(item=>String(item.id)===row.dataset.id);if(!order?.guest_photo_url)return;const link=document.createElement('a');link.href=guestPhotoUrl(order.guest_photo_url);link.target='_blank';link.rel='noopener';link.textContent=state.language==='ar'?'عرض صورة العميل':'Voir la photo du client';$('#detailContent').append(link);});
-$('#createForm').addEventListener('submit',async event=>{event.preventDefault();const form=new FormData(event.currentTarget),priority=(form.get('priority')||'P2').toString().charAt(0),location=form.get('location'),payload={establishment_id:state.establishment,title:form.get('title'),description:form.get('description'),priority,location};if(!location)return;try{await fetch('../api/mia_work_orders.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});}catch(error){}const order={id:Date.now(),number:`MIA-2026-${String(state.orders.length+1).padStart(6,'0')}`,title:payload.title,description:payload.description,priority,status:'waiting',location_name:location,equipment_name:'À définir',lot_code:'NOUV',due:'Aujourd’hui',assignee:'Non assigné'};state.orders.unshift(order);renderOrders();$('#createDialog').close();event.currentTarget.reset();});
+async function postWorkOrderAction(payload){
+ const response=await fetch('../api/mia_work_orders.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok||!result.success)throw new Error(result.error||'Action impossible');
+ return result.data;
+}
+function renderOrderDetailModal(order,events=[],technicians=[]){
+ const ar=state.language==='ar';
+ $('#detailNumber').textContent=order.number||`MIA-2026-${String(order.id).padStart(6,'0')}`;
+ const allowed=Array.isArray(order.allowed_transitions)?order.allowed_transitions:[];
+ const terminal=order.status==='closed'||order.status==='cancelled';
+ const techOptions=technicians.map(t=>`<option value="${escapeHtml(t.id)}" ${Number(order.assigned_technician_id)===Number(t.id)?'selected':''}>${escapeHtml(t.name)} (${escapeHtml(t.role)})</option>`).join('');
+ const dueDisplay=order.resolution_due_at?String(order.resolution_due_at).slice(0,16).replace('T',' '):(order.due||'—');
+ const slaTag=order.sla?.sla_state==='overdue'?(ar?'متأخر (SLA)':'SLA dépassé'):order.sla?.sla_state==='at_risk'?(ar?'قريب من الانتهاء':'SLA à risque'):(ar?'في الوقت':'Dans les délais');
+ const recurrenceHtml=Number(order.recurrence_count||0)>=2?`<div class="detail-description" style="border-inline-start:3px solid #d97706"><strong>${ar?'تنبيه: عطل متكرر':'Alerte : panne récurrente'}</strong> (${escapeHtml(order.recurrence_count)} ${ar?'مرات في آخر 30 يوم':'interventions sur 30 jours'})</div>`:'';
+ const actionsHtml=terminal?`<div class="detail-description"><strong>${ar?'أمر عمل مغلق/ملغى نهائياً':'Ordre verrouillé (statut final)'}</strong></div>`:`
+  <div class="detail-description" id="woLifecycleBox">
+   ${allowed.includes('assigned')?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><select id="woTechSelect" style="flex:1;min-width:160px"><option value="">${ar?'اختر فنياً':'Choisir un technicien'}</option>${techOptions}</select><button type="button" class="secondary-btn" data-wo-action="assign">${ar?'تعيين':'Assigner'}</button></div>`:''}
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+    ${allowed.includes('accepted')?`<button type="button" class="secondary-btn" data-wo-transition="accepted">${ar?'استلام':'Accepter'}</button>`:''}
+    ${allowed.includes('in_progress')?`<button type="button" class="primary-btn" data-wo-transition="in_progress">${ar?'بدء التنفيذ':'Démarrer'}</button>`:''}
+    ${allowed.includes('waiting')?`<button type="button" class="secondary-btn" data-wo-panel="waiting">${ar?'وضع في الانتظار':'Mettre en attente'}</button>`:''}
+    ${allowed.includes('resolved')?`<button type="button" class="primary-btn" data-wo-panel="resolved">${ar?'تم الحل':'Résoudre'}</button>`:''}
+    ${allowed.includes('closed')?`<button type="button" class="primary-btn" data-wo-transition="closed">${ar?'إغلاق نهائي':'Clôturer'}</button>`:''}
+    ${allowed.includes('cancelled')?`<button type="button" class="secondary-btn" data-wo-panel="cancelled">${ar?'إلغاء':'Annuler'}</button>`:''}
+   </div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+    ${!order.reception_approved_at?`<button type="button" class="secondary-btn" data-wo-action="reception_approve">${ar?'موافقة الاستقبال':'Accord réception'}</button>`:`<span>✓ ${ar?'موافقة الاستقبال':'Accord réception OK'}</span>`}
+    <button type="button" class="secondary-btn" data-wo-action="toggle_oos" data-oos="${order.room_out_of_service?0:1}">${order.room_out_of_service?(ar?'إعادة الغرفة للخدمة':'Remettre en service'):(ar?'غرفة خارج الخدمة':'Mettre hors service')}</button>
+   </div>
+   <div id="woTransitionForm" hidden style="display:grid;gap:8px;margin-top:8px"></div>
+  </div>`;
+ const eventsHtml=events.length?`<div class="detail-description"><strong>${ar?'السجل الزمني':'Historique'}</strong><ul style="margin:6px 0 0;padding-inline-start:18px">${events.map(ev=>`<li><small>${escapeHtml(ev.created_at)} — <b>${escapeHtml(statusLabel(ev.to_status))}</b>${ev.user_name?' ('+escapeHtml(ev.user_name)+')':''}: ${escapeHtml(ev.comment||'')}</small></li>`).join('')}</ul></div>`:'';
+ $('#detailContent').innerHTML=`<div class="detail-grid"><div class="detail-block"><span>${tr('detailPriority')}</span><strong><span class="priority-tag ${escapeHtml(order.priority)}">${escapeHtml(order.priority)} — ${priorityLabel(order.priority)}</span></strong></div><div class="detail-block"><span>${tr('detailStatus')}</span><strong>${escapeHtml(statusLabel(order.status))}</strong></div><div class="detail-block"><span>${tr('detailLocation')}</span><strong>${escapeHtml(localize(order.location_name||'—'))}</strong></div><div class="detail-block"><span>${tr('detailEquipment')}</span><strong>${escapeHtml(localize(order.equipment_name||'—'))}</strong></div><div class="detail-block"><span>${tr('technician')}</span><strong>${escapeHtml(order.technician_name||order.assignee||tr('notAssigned'))}</strong></div><div class="detail-block"><span>${tr('detailDue')}</span><strong>${escapeHtml(dueDisplay)} (${escapeHtml(slaTag)})</strong></div></div><div class="detail-description"><strong>${escapeHtml(localize(order.title))}</strong><br>${escapeHtml(localize(order.description||tr('noDescription')))}</div>${order.cause||order.action_done?`<div class="detail-description"><b>${ar?'السبب:':'Cause :'}</b> ${escapeHtml(order.cause||'—')}<br><b>${ar?'العمل المنجز:':'Action :'}</b> ${escapeHtml(order.action_done||'—')}${order.parts_used?`<br><b>${ar?'قطع الغيار:':'Pièces :'}</b> ${escapeHtml(order.parts_used)}`:''}</div>`:''}${recurrenceHtml}${actionsHtml}${eventsHtml}`;
+ if(order.guest_photo_url){const link=document.createElement('a');link.href=guestPhotoUrl(order.guest_photo_url);link.target='_blank';link.rel='noopener';link.textContent=ar?'عرض صورة العميل':'Voir la photo du client';$('#detailContent').append(link);}
+
+ const box=$('#woLifecycleBox');
+ if(!box)return;
+ box.addEventListener('click',async event=>{
+  const actionBtn=event.target.closest('[data-wo-action]');
+  if(actionBtn){
+   try{
+    if(actionBtn.dataset.woAction==='assign'){
+     const techId=$('#woTechSelect')?.value;
+     if(!techId)return alert(ar?'اختر فنياً أولاً':'Sélectionnez un technicien');
+     await postWorkOrderAction({action:'transition',id:order.id,to_status:'assigned',assigned_technician_id:Number(techId)});
+    }else if(actionBtn.dataset.woAction==='reception_approve'){
+     await postWorkOrderAction({action:'reception_approve',id:order.id});
+    }else if(actionBtn.dataset.woAction==='toggle_oos'){
+     await postWorkOrderAction({action:'toggle_room_oos',id:order.id,room_out_of_service:Number(actionBtn.dataset.oos)});
+    }
+    await loadData();
+    const refreshed=await fetch(`../api/mia_work_orders.php?establishment_id=${state.establishment}&id=${order.id}`).then(r=>r.json());
+    if(refreshed?.data?.work_order)renderOrderDetailModal(refreshed.data.work_order,refreshed.data.events,refreshed.data.technicians);
+   }catch(err){alert(err.message);}
+   return;
+  }
+  const transBtn=event.target.closest('[data-wo-transition]');
+  if(transBtn){
+   try{
+    await postWorkOrderAction({action:'transition',id:order.id,to_status:transBtn.dataset.woTransition});
+    await loadData();
+    const refreshed=await fetch(`../api/mia_work_orders.php?establishment_id=${state.establishment}&id=${order.id}`).then(r=>r.json());
+    if(refreshed?.data?.work_order)renderOrderDetailModal(refreshed.data.work_order,refreshed.data.events,refreshed.data.technicians);
+   }catch(err){alert(err.message);}
+   return;
+  }
+  const panelBtn=event.target.closest('[data-wo-panel]');
+  if(panelBtn){
+   const target=panelBtn.dataset.woPanel,form=$('#woTransitionForm');
+   form.hidden=false;
+   if(target==='waiting'){
+    form.innerHTML=`<input type="text" id="woWaitingReason" placeholder="${ar?'سبب الانتظار (إجباري)':'Motif de mise en attente (obligatoire)'}" required><button type="button" class="primary-btn" id="woConfirmPanel">${ar?'تأكيد':'Confirmer'}</button>`;
+   }else if(target==='resolved'){
+    form.innerHTML=`<input type="text" id="woCause" placeholder="${ar?'سبب العطل (إجباري)':'Cause de la panne (obligatoire)'}" required><input type="text" id="woActionDone" placeholder="${ar?'العمل المنجز (إجباري)':'Action réalisée (obligatoire)'}" required><input type="text" id="woPartsUsed" placeholder="${ar?'قطع الغيار المستعملة':'Pièces utilisées (optionnel)'}"><button type="button" class="primary-btn" id="woConfirmPanel">${ar?'تأكيد الحل':'Valider la résolution'}</button>`;
+   }else if(target==='cancelled'){
+    form.innerHTML=`<input type="text" id="woCancelReason" placeholder="${ar?'سبب الإلغاء (إجباري)':'Motif d’annulation (obligatoire)'}" required><button type="button" class="primary-btn" id="woConfirmPanel">${ar?'تأكيد الإلغاء':'Confirmer l’annulation'}</button>`;
+   }
+   $('#woConfirmPanel').onclick=async()=>{
+    try{
+     const payload={action:'transition',id:order.id,to_status:target};
+     if(target==='waiting')payload.waiting_reason=$('#woWaitingReason').value.trim();
+     if(target==='resolved'){payload.cause=$('#woCause').value.trim();payload.action_done=$('#woActionDone').value.trim();payload.parts_used=$('#woPartsUsed').value.trim();}
+     if(target==='cancelled')payload.cancellation_reason=$('#woCancelReason').value.trim();
+     await postWorkOrderAction(payload);
+     await loadData();
+     const refreshed=await fetch(`../api/mia_work_orders.php?establishment_id=${state.establishment}&id=${order.id}`).then(r=>r.json());
+     if(refreshed?.data?.work_order)renderOrderDetailModal(refreshed.data.work_order,refreshed.data.events,refreshed.data.technicians);
+    }catch(err){alert(err.message);}
+   };
+  }
+ });
+}
+$('#workOrderRows').addEventListener('click',async event=>{const row=event.target.closest('tr[data-id]');if(!row)return;const localOrder=state.orders.find(item=>String(item.id)===row.dataset.id)||demoOrders[0];renderOrderDetailModal(localOrder);openModal('workOrderDialog');try{const res=await fetch(`../api/mia_work_orders.php?establishment_id=${state.establishment}&id=${localOrder.id}`);if(res.ok){const payload=await res.json();if(payload?.data?.work_order)renderOrderDetailModal(payload.data.work_order,payload.data.events,payload.data.technicians);}}catch(e){}});
+$('#createForm').addEventListener('submit',async event=>{event.preventDefault();const form=new FormData(event.currentTarget),rawPriority=(form.get('priority')||'P2').toString().trim(),priority=/^P[123]/.test(rawPriority)?rawPriority.slice(0,2):'P2',location=form.get('location'),payload={establishment_id:state.establishment,title:form.get('title'),description:form.get('description'),priority,location,auto_assign:true};if(!location)return;try{const res=await fetch('../api/mia_work_orders.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});if(res.ok){await loadData();$('#createDialog').close();event.currentTarget.reset();return;}}catch(error){}alert(state.language==='ar'?'تعذر إنشاء أمر العمل':'Impossible de créer l’ordre de travail');});
 $('#langButton').addEventListener('click',()=>{state.language=state.language==='fr'?'ar':'fr';localStorage.setItem('miaLanguage',state.language);applyLanguage();});
 $$('.nav-item[href]').forEach(link=>link.addEventListener('click',()=>{$$('.nav-item').forEach(item=>item.classList.remove('active'));link.classList.add('active');setSidebar(false);}));applyLanguage();loadData();setTimeout(()=>{renderGuestUrgencies();loadGuestRequests().then(showGuestPhotoPreviews);},1200);
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Stock & Achats · MIA HOTELS</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/ops-modules.css">
+  <link rel="stylesheet" href="assets/css/assets-modules.css">
+</head>
+<body>
+  <main class="ops-page assets-page">
+    <header>
+      <a class="ops-brand" href="home.html">MIA HOTELS <small>Service Technique</small></a>
+      <nav>
+        <a href="home.html">Vue générale</a>
+        <a href="equipment.html">Équipements</a>
+        <a href="planning.html">Planning</a>
+        <a class="active" href="inventory.html">Stock & Achats</a>
+        <a href="audit.html">Audit & activité</a>
+      </nav>
+    </header>
+    <section class="ops-head">
+      <div>
+        <p>MAGASIN & ACHATS</p>
+        <h1>Stock, Prêts & Commandes</h1>
+        <span id="stockSummary">Gestion des pièces, mouvements, inventaires et fournisseurs.</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="newItemBtn" hidden>Nouvel article</button>
+        <button id="newSupplierBtn" hidden>Nouveau fournisseur</button>
+        <button id="newPoBtn" hidden>Nouvelle commande</button>
+      </div>
+    </section>
+    <section class="ops-filters">
+      <button type="button" class="tab-btn active" data-tab="items">Articles</button>
+      <button type="button" class="tab-btn" data-tab="movements">Mouvements</button>
+      <button type="button" class="tab-btn" data-tab="loans">Prêts outils</button>
+      <button type="button" class="tab-btn" data-tab="counts">Inventaire mensuel</button>
+      <button type="button" class="tab-btn" data-tab="purchases">Fournisseurs & Achats</button>
+    </section>
+    <p id="message" role="status"></p>
+    <section id="tabContent" class="ops-list" aria-live="polite"></section>
+  </main>
+
+  <dialog id="itemDialog">
+    <form id="itemForm">
+      <h2>Article</h2>
+      <label>SKU<input name="sku" required maxlength="60"></label>
+      <label>Nom<input name="name" required maxlength="160"></label>
+      <label>Catégorie
+        <select name="category">
+          <option value="spare_part">Pièce de rechange</option>
+          <option value="garden_product">Produit de jardin</option>
+          <option value="pool_product">Produit de piscine</option>
+          <option value="consumable">Consommable</option>
+          <option value="tool">Outil</option>
+        </select>
+      </label>
+      <label>Unité<input name="unit" value="pcs" required></label>
+      <label>Quantité initiale<input name="quantity" type="number" step="0.01" min="0" value="0"></label>
+      <label>Seuil minimum<input name="min_threshold" type="number" step="0.01" min="0" value="2"></label>
+      <label>Coût unitaire (MAD)<input name="unit_cost" type="number" step="0.01" min="0" value="0"></label>
+      <label>Fournisseur<select name="supplier_id" id="itemSupplier"><option value="">Aucun</option></select></label>
+      <menu><button type="button" data-close>Annuler</button><button type="submit">Enregistrer</button></menu>
+    </form>
+  </dialog>
+
+  <dialog id="supplierDialog">
+    <form id="supplierForm">
+      <h2>Fournisseur</h2>
+      <label>Nom<input name="name" required></label>
+      <label>Contact<input name="contact_name"></label>
+      <label>Téléphone<input name="phone"></label>
+      <label>Email<input name="email" type="email"></label>
+      <menu><button type="button" data-close>Annuler</button><button type="submit">Enregistrer</button></menu>
+    </form>
+  </dialog>
+
+  <dialog id="poDialog">
+    <form id="poForm">
+      <h2>Commande d'achat</h2>
+      <label>Fournisseur<select name="supplier_id" id="poSupplier" required></select></label>
+      <label>Article<select name="item_id" id="poItem" required></select></label>
+      <label>Quantité<input name="quantity" type="number" step="0.01" min="0.01" required></label>
+      <label>Prix unitaire (MAD)<input name="unit_price" type="number" step="0.01" min="0" required></label>
+      <label>Note<input name="note"></label>
+      <menu><button type="button" data-close>Annuler</button><button type="submit">Créer commande</button></menu>
+    </form>
+  </dialog>
+
+  <script src="assets/js/inventory.js"></script>
+</body>
+</html>

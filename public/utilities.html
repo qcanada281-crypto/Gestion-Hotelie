@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Relevés Quotidiens (Eau, Électricité, Gaz) · MIA HOTELS</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/ops-modules.css">
+</head>
+<body>
+  <main class="ops-page">
+    <header>
+      <a class="ops-brand" href="home.html">MIA HOTELS <small>Service Technique</small></a>
+      <nav>
+        <a href="home.html">Vue générale</a>
+        <a href="inventory.html">Stock & Achats</a>
+        <a href="compliance.html">Rondes & Conformité</a>
+        <a class="active" href="utilities.html">Relevés quotidiens</a>
+        <a href="reports.html">Rapports & KPI</a>
+      </nav>
+    </header>
+    <section class="ops-head">
+      <div>
+        <p>TOURNÉE QUOTIDIENNE</p>
+        <h1>Compteurs & Consommations</h1>
+        <span>Saisie journalière : eau potable, électricité, gaz, produits jardin & piscine.</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="newMeterBtn" type="button" hidden>Nouveau compteur</button>
+        <button id="consumeGpBtn" type="button">Consommation Jardin / Piscine</button>
+      </div>
+    </section>
+    <p id="message" role="status"></p>
+    <h2>Compteurs actifs (Saisie rapide du jour)</h2>
+    <section id="metersList" class="ops-list" aria-live="polite"></section>
+    <h2>Historique des relevés</h2>
+    <section id="readingsList" class="ops-list" aria-live="polite"></section>
+  </main>
+
+  <dialog id="meterDialog">
+    <form id="meterForm">
+      <h2>Nouveau compteur</h2>
+      <label>Type
+        <select name="meter_type">
+          <option value="water">Eau potable (m³)</option>
+          <option value="electricity">Électricité (kWh)</option>
+          <option value="gas">Gaz (m³ / kg)</option>
+        </select>
+      </label>
+      <label>Code<input name="code" required maxlength="50" placeholder="EAU-01"></label>
+      <label>Nom<input name="name" required maxlength="160" placeholder="Compteur général eau"></label>
+      <label>Unité
+        <select name="unit">
+          <option value="m3">m³</option>
+          <option value="kWh">kWh</option>
+          <option value="kg">kg</option>
+        </select>
+      </label>
+      <label>Localisation<select name="location_id" id="meterLocation"><option value="">Aucune</option></select></label>
+      <menu><button type="button" data-close>Annuler</button><button type="submit">Créer</button></menu>
+    </form>
+  </dialog>
+
+  <dialog id="gpDialog">
+    <form id="gpForm">
+      <h2>Consommation Jardin / Piscine</h2>
+      <label>Produit<select name="item_id" id="gpItem" required></select></label>
+      <label>Quantité utilisée<input name="quantity" type="number" step="0.01" min="0.01" required></label>
+      <label>Note<input name="note" placeholder="Traitement piscine matin / Arrosage"></label>
+      <menu><button type="button" data-close>Annuler</button><button type="submit">Valider</button></menu>
+    </form>
+  </dialog>
+
+  <script src="assets/js/utilities.js"></script>
+</body>
+</html>

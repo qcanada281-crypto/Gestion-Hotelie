@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Rapports & KPI · MIA HOTELS</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/ops-modules.css">
+  <link rel="stylesheet" href="assets/css/assets-modules.css">
+  <style>@media print { header, .ops-filters, #exportActions { display:none !important; } }</style>
+</head>
+<body>
+  <main class="ops-page assets-page">
+    <header>
+      <a class="ops-brand" href="home.html">MIA HOTELS <small>Service Technique</small></a>
+      <nav>
+        <a href="home.html">Vue générale</a>
+        <a href="equipment.html">Équipements</a>
+        <a href="planning.html">Planning</a>
+        <a href="inventory.html">Stock & Achats</a>
+        <a href="compliance.html">Rondes & Conformité</a>
+        <a class="active" href="reports.html">Rapports & KPI</a>
+      </nav>
+    </header>
+    <section class="ops-head">
+      <div>
+        <p>DIRECTION & PERFORMANCE</p>
+        <h1>Indicateurs KPI & Exports</h1>
+        <span id="reportSubtitle">Synthèse technique, SLA, préventif, stock et conformité.</span>
+      </div>
+      <div id="exportActions" style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="toggleScopeBtn" type="button" hidden>Tous les hôtels</button>
+        <button id="csvBtn" type="button">Export Excel (CSV)</button>
+        <button id="jsonBtn" type="button">Export JSON</button>
+        <button id="pdfBtn" type="button">Imprimer / PDF</button>
+      </div>
+    </section>
+    <p id="message" role="status"></p>
+    <section id="kpiGrid" class="asset-grid" aria-live="polite"></section>
+    <section class="ops-filters" style="margin-top:20px">
+      <label>Période
+        <select id="periodSelect">
+          <option value="daily">Rapport Journalier</option>
+          <option value="weekly">Rapport Hebdomadaire</option>
+          <option value="monthly">Rapport Mensuel</option>
+        </select>
+      </label>
+      <label>Date de référence <input id="periodDate" type="date"></label>
+      <button id="loadPeriodBtn" type="button">Afficher le rapport</button>
+      <button id="exportPeriodCsvBtn" type="button">Exporter période (Excel CSV)</button>
+    </section>
+    <section id="periodicReportBox" class="ops-list" aria-live="polite"></section>
+  </main>
+  <script src="assets/js/reports.js"></script>
+</body>
+</html>
