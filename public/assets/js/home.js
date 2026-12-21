@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const $=(s,r=document)=>r.querySelector(s);const $$=(s,r=document)=>[...r.querySelectorAll(s)];
-const state={language:localStorage.getItem('miaLanguage')||'fr',orders:[]};
+const state={language:localStorage.getItem('miaLanguage')||'fr',orders:[],registrationRequests:[]};
 const escapeHtml=v=>String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 const guestPhotoUrl=path=>new URL(String(path||'').replace(/^\/+/,''),window.location.href).href;
 const demo=[
@@ -15,6 +15,7 @@ function applyLanguage(){
  $$('[data-i18n]').forEach(el=>{const pair=t[el.dataset.i18n];if(pair)el.textContent=pair[ar?1:0];});
  $$('[data-i18n-label]').forEach(el=>{const pair=t[el.dataset.i18nLabel];if(pair)el.label=pair[ar?1:0];});
  renderUrgent();
+ renderRegistrationNotifications();
 }
 
 function setSidebar(open){$('#sidebar').classList.toggle('open',open);$('#sidebarBackdrop').hidden=!open;}
@@ -30,14 +31,26 @@ async function loadOrders(){
  state.orders=demo;renderUrgent();
 }
 
+function renderRegistrationNotifications(){
+ const list=$('#registrationNotifications'),count=$('#notificationCount');if(!list||!count)return;
+ const ar=state.language==='ar',pending=state.registrationRequests;
+ count.hidden=pending.length===0;count.textContent=String(pending.length);count.setAttribute('aria-label',ar?`${pending.length} طلبات تسجيل جديدة`:`${pending.length} nouvelles demandes d’inscription`);
+ const viewAll=$('.notification-view-all');if(viewAll)viewAll.textContent=ar?'عرض الطلبات':'Voir les demandes';
+ if(!pending.length){list.innerHTML=`<p class="notification-empty">${ar?'لا توجد طلبات تسجيل معلّقة.':'Aucune demande d’inscription en attente.'}</p>`;return;}
+ list.innerHTML=pending.slice(0,5).map(request=>{const date=request.created_at?new Date(request.created_at).toLocaleDateString(ar?'ar-MA':'fr-FR',{day:'numeric',month:'short'}):'';const specialty=request.specialty||(ar?'عضو جديد':'Nouveau membre');return `<a class="notice registration-notice" href="employee-requests.html"><span class="notice-icon registration-icon" aria-hidden="true">+</span><span><strong>${escapeHtml(ar?'طلب تسجيل جديد':'Nouvelle demande d’inscription')}</strong><small>${escapeHtml(request.name||'—')} · ${escapeHtml(specialty)}${date?` · ${escapeHtml(date)}`:''}</small></span></a>`;}).join('');
+}
+
+async function loadRegistrationNotifications(){
+ try{const response=await fetch('api/mia_employee_requests.php',{cache:'no-store'});if(!response.ok){state.registrationRequests=[];renderRegistrationNotifications();return;}const result=await response.json();state.registrationRequests=Array.isArray(result.data)?result.data.filter(request=>request.status==='pending'):[];renderRegistrationNotifications();}catch{state.registrationRequests=[];renderRegistrationNotifications();}
+}
+
 $('#langButton').addEventListener('click',()=>{state.language=state.language==='fr'?'ar':'fr';localStorage.setItem('miaLanguage',state.language);applyLanguage();});
 $('#menuButton').addEventListener('click',()=>setSidebar(true));$('#mobileMenuButton').addEventListener('click',()=>setSidebar(true));$('#sidebarClose').addEventListener('click',()=>setSidebar(false));$('#sidebarBackdrop').addEventListener('click',()=>setSidebar(false));
 
 $('#profileButton').addEventListener('click',e=>{e.stopPropagation();const m=$('#profileMenu');m.hidden=!m.hidden;$('#profileButton').setAttribute('aria-expanded',String(!m.hidden));});
 $('#estateButton').addEventListener('click',e=>{e.stopPropagation();const m=$('#estateMenu');m.hidden=!m.hidden;$('#estateButton').setAttribute('aria-expanded',String(!m.hidden));});
 $$('#estateMenu button').forEach(b=>b.addEventListener('click',()=>{$('#estateButton').innerHTML=escapeHtml(b.dataset.estate)+' <b>⌄</b>';$('#estateMenu').hidden=true;}));
-$('#notificationButton').addEventListener('click',e=>{e.stopPropagation();const m=$('#notificationMenu');m.hidden=!m.hidden;$('#notificationButton').setAttribute('aria-expanded',String(!m.hidden));});
-$('#markRead').addEventListener('click',()=>{$$('.notice').forEach(n=>n.style.opacity='.55');$('.notification-dot')?.remove();});
+$('#notificationButton').addEventListener('click',e=>{e.stopPropagation();const m=$('#notificationMenu');m.hidden=!m.hidden;$('#notificationButton').setAttribute('aria-expanded',String(!m.hidden));if(!m.hidden)loadRegistrationNotifications();});
 
 document.addEventListener('click',e=>{if(!e.target.closest('.sidebar-footer'))$('#profileMenu').hidden=true;if(!e.target.closest('.estate-wrap'))$('#estateMenu').hidden=true;if(!e.target.closest('#notificationMenu')&&!e.target.closest('#notificationButton'))$('#notificationMenu').hidden=true;});
 
@@ -57,6 +70,6 @@ $('#urgentList').addEventListener('click',event=>{const row=event.target.closest
 
 $('#createForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,fd=new FormData(form),location=(fd.get('custom_location')||'').trim()||fd.get('location');if(!location)return;const p=(fd.get('priority')||'P2').charAt(0);const payload={establishment_id:1,title:fd.get('title'),description:fd.get('description'),priority:p,location};try{const created=await fetch('../api/mia_work_orders.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const createdData=await created.json();const workOrderId=createdData?.data?.id;if(!created.ok||!workOrderId)throw new Error('Unable to create work order');fd.set('work_order_id',String(workOrderId));const report=await fetch('../api/mia_work_order_report.php',{method:'POST',body:fd});if(!report.ok)throw new Error('Unable to send intervention report');$('#createDialog').close();form.reset();loadOrders();}catch(err){alert('L’intervention n’a pas pu être envoyée. Vérifiez les deux photos et réessayez.');}});
 
-applyLanguage();loadOrders();
+applyLanguage();loadOrders();loadRegistrationNotifications();setInterval(loadRegistrationNotifications,60000);
 const today=new Intl.DateTimeFormat(state.language==='ar'?'ar-MA':'fr-FR',{weekday:'long',day:'numeric',month:'long'}).format(new Date());const label=today.charAt(0).toUpperCase()+today.slice(1);$('#todayLabel').textContent=label;
 })();

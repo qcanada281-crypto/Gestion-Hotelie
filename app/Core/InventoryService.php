@@ -18,7 +18,8 @@ final class InventoryService
         int $userId,
         ?int $workOrderId = null,
         ?int $technicianId = null,
-        ?string $note = null
+        ?string $note = null,
+        ?string $photoPath = null
     ): array {
         if (!in_array($type, ['in', 'out', 'return', 'adjustment'], true)) {
             throw new InvalidArgumentException('Invalid movement type.');
@@ -46,9 +47,9 @@ final class InventoryService
 
         $pdo->prepare('UPDATE inventory_items SET quantity = ? WHERE id = ?')->execute([$newQty, $itemId]);
         $pdo->prepare(
-            'INSERT INTO stock_movements(establishment_id,item_id,movement_type,quantity,work_order_id,user_id,technician_id,reference_note)
-             VALUES(?,?,?,?,?,?,?,?)'
-        )->execute([$establishmentId, $itemId, $type, $quantity, $workOrderId, $userId, $technicianId, $note]);
+            'INSERT INTO stock_movements(establishment_id,item_id,movement_type,quantity,work_order_id,user_id,technician_id,reference_note,photo_path)
+             VALUES(?,?,?,?,?,?,?,?,?)'
+        )->execute([$establishmentId, $itemId, $type, $quantity, $workOrderId, $userId, $technicianId, $note, $photoPath]);
         $movementId = (int) $pdo->lastInsertId();
 
         $pdo->prepare('INSERT INTO audit_logs(establishment_id,user_id,action,entity_type,entity_id,metadata,ip_address) VALUES(?,?,"stock.movement","inventory_item",?,?,?)')

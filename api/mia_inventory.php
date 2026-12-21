@@ -61,9 +61,10 @@ try {
         $poStmt->execute([$eid]);
 
         $countsStmt = $pdo->prepare(
-            'SELECT c.*, i.sku, i.name AS item_name
+            'SELECT c.*, i.sku, i.name AS item_name, u.name AS counted_by_name
              FROM inventory_counts c
              JOIN inventory_items i ON i.id = c.item_id
+             LEFT JOIN users u ON u.id = c.counted_by
              WHERE c.establishment_id = ?
              ORDER BY c.counted_at DESC
              LIMIT 50'

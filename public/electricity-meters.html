@@ -16,6 +16,7 @@
   <script src="assets/js/mia-session.js?v=2" defer></script>
   <script src="assets/js/electricity-meters.js?v=20261216" defer></script>
   <script src="assets/js/electricity-meters-phase2.js?v=20261216" defer></script>
+  <script src="assets/js/electricity-meters-i18n.js?v=20261218" defer></script>
 </head>
 <body>
 <div class="app-shell meter-app">
@@ -24,6 +25,10 @@
     <nav class="side-nav">
       <a class="nav-item" href="home.html"><span class="nav-glyph" aria-hidden="true">▦</span><span>Vue générale</span></a>
       <a class="nav-item active" href="electricity-meters.html"><span class="nav-glyph" aria-hidden="true">ϟ</span><span>Compteurs électriques</span></a>
+      <a class="nav-item" href="utilities.html"><span class="nav-glyph" aria-hidden="true">💧</span><span>Relevés quotidiens</span></a>
+      <a class="nav-item" href="garden-pool.html"><span class="nav-glyph" aria-hidden="true">🌿</span><span>Jardin &amp; Piscine</span></a>
+      <a class="nav-item" href="inventory.html"><span class="nav-glyph" aria-hidden="true">◫</span><span>Stock &amp; Achats</span></a>
+      <a class="nav-item" href="reports.html"><span class="nav-glyph" aria-hidden="true">▤</span><span>Rapports &amp; KPI</span></a>
       <a class="nav-item" href="employees.html"><span class="nav-glyph" aria-hidden="true">◉</span><span>Employés</span></a>
     </nav>
     <div class="sidebar-footer"><button class="profile-switcher" id="profileButton" type="button"><span class="avatar">AD</span><span><strong id="profileName">Administration</strong><small>Super administrateur</small></span></button><button class="logout-link" id="logoutButton" type="button">Se déconnecter</button></div>
@@ -34,13 +39,13 @@
     <header class="topbar meter-topbar">
       <button class="icon-button menu-button" id="menuButton" type="button" aria-label="Ouvrir le menu">☰</button>
       <div class="page-context"><span class="context-mark">ϟ</span><div><small>Énergie &amp; exploitation</small><strong>Compteurs électriques</strong></div></div>
-      <div class="topbar-actions"><span class="secure-state">● Données sécurisées</span></div>
+      <div class="topbar-actions"><button class="button secondary" id="langButton" type="button">FR / AR</button><span class="secure-state">● Données sécurisées</span></div>
     </header>
 
     <div class="meter-content">
       <section class="meter-hero" aria-labelledby="pageTitle">
         <div><p class="eyebrow">SUIVI ÉNERGÉTIQUE</p><h1 id="pageTitle">Relevés électriques</h1><p>Les consommations sont calculées à partir des index enregistrés. Aucun relevé manquant n’est estimé.</p></div>
-        <div class="hero-actions"><button class="button secondary" id="manageMetersButton" type="button">Gérer les compteurs</button><button class="button report-pdf-button" id="printButton" type="button"><span aria-hidden="true">⎙</span> Imprimer / télécharger le PDF</button><button class="button secondary" id="addMeterButton" type="button">+ Ajouter un compteur</button><button class="button primary" id="addReadingButton" type="button">+ Enregistrer un relevé</button></div>
+        <div class="hero-actions"><a class="button secondary" href="utilities.html">Eau / Gaz / Jardin / Piscine</a><button class="button secondary" id="manageMetersButton" type="button">Gérer les compteurs</button><button class="button report-pdf-button" id="printButton" type="button"><span aria-hidden="true">⎙</span> Imprimer / télécharger le PDF</button><button class="button secondary" id="addMeterButton" type="button">+ Ajouter un compteur</button><button class="button primary" id="addReadingButton" type="button">+ Enregistrer un relevé</button></div>
       </section>
 
       <section class="period-panel" aria-label="Période du rapport">

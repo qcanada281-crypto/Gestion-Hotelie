@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#11264a">
+  <title>Centre d’activité · MIA HOTELS</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/admin-activity.css">
+</head>
+<body>
+  <main class="activity-shell">
+    <header class="activity-topbar">
+      <a class="activity-brand" href="home.html" aria-label="MIA HOTELS"><span>MIA</span><b>MIA HOTELS</b></a>
+      <div class="activity-title"><a href="home.html" id="backHome">← Vue générale</a><strong id="pageTitle">Centre de contrôle</strong></div>
+      <div class="activity-actions"><button id="langButton" type="button" aria-label="Changer la langue">AR</button><a href="home.html" id="returnHome">Accueil</a></div>
+    </header>
+
+    <section class="activity-intro" aria-labelledby="activityHeading">
+      <div><p id="introKicker">ADMINISTRATION SÉCURISÉE</p><h1 id="activityHeading">Centre de contrôle d’activité</h1><span id="introCopy">Les accès, modifications et opérations sont séparés pour une lecture immédiate.</span></div>
+      <div class="audit-lock"><span aria-hidden="true">●</span><div><b id="lockTitle">Journal protégé</b><small id="lockCopy">Lecture seule · Super admin</small></div></div>
+    </section>
+
+    <form class="activity-filters" id="activityFilters">
+      <label><span id="fromLabel">Du</span><input id="from" type="date"></label>
+      <label><span id="toLabel">Au</span><input id="to" type="date"></label>
+      <label><span id="actorLabel">Utilisateur</span><select id="actor"><option value="">Tous</option></select></label>
+      <label class="search-filter"><span id="searchLabel">Rechercher</span><input id="search" type="search" autocomplete="off" placeholder="Action, référence…"></label>
+      <button id="refresh" type="submit"><span aria-hidden="true">↻</span><span id="refreshLabel">Actualiser</span></button>
+    </form>
+
+    <p id="message" class="activity-message" role="status"></p>
+    <section class="summary-strip" aria-label="Résumé de l’activité">
+      <article class="summary-card security"><span id="securitySummary">Accès & sécurité</span><strong id="securityTotal">—</strong></article>
+      <article class="summary-card changes"><span id="changesSummary">Modifications</span><strong id="changesTotal">—</strong></article>
+      <article class="summary-card operations"><span id="operationsSummary">Opérations terrain</span><strong id="operationsTotal">—</strong></article>
+      <article class="summary-card system"><span id="systemSummary">Clients & système</span><strong id="systemTotal">—</strong></article>
+    </section>
+
+    <section class="activity-sections" id="activitySections" aria-live="polite"></section>
+  </main>
+
+  <dialog id="activityDetail"><article><header><div><p id="detailKicker">DÉTAIL DE L’ÉVÉNEMENT</p><h2 id="detailTitle"></h2></div><button id="closeDetail" type="button" aria-label="Fermer">×</button></header><dl id="detailBody"></dl></article></dialog>
+  <script src="assets/js/mia-session.js" defer></script>
+  <script src="assets/js/admin-activity.js" defer></script>
+</body>
+</html>

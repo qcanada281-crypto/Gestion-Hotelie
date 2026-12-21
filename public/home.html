@@ -59,12 +59,11 @@
 
       <div class="topbar-actions">
         <button class="lang-button" id="langButton" type="button" aria-label="Changer la langue">FR</button>
-        <button class="icon-button notification-button" id="notificationButton" type="button" aria-label="Notifications" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg><span class="notification-dot"></span></button>
+        <button class="icon-button notification-button" id="notificationButton" type="button" aria-label="Notifications" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg><span class="notification-dot" id="notificationCount" hidden aria-live="polite"></span></button>
       </div>
       <div class="notification-menu" id="notificationMenu" hidden>
-        <div class="popover-head"><strong data-i18n="notifications">Notifications</strong><button id="markRead" type="button" data-i18n="markRead">Tout marquer lu</button></div>
-        <div class="notice"><span class="notice-icon critical">!</span><div><strong>Fuite d’eau — P1</strong><small>Chambre 412 · il y a 8 min</small></div></div>
-        <div class="notice"><span class="notice-icon info">i</span><div><strong>Diagnostic VRV ajouté</strong><small>Suite 308 · il y a 41 min</small></div></div>
+        <div class="popover-head"><strong data-i18n="notifications">Notifications</strong><a class="notification-view-all" href="employee-requests.html">Voir les demandes</a></div>
+        <div id="registrationNotifications" class="notification-list" aria-live="polite"></div>
       </div>
     </header>
 
@@ -72,6 +71,7 @@
       <section class="hero-card" aria-labelledby="welcomeTitle">
         <div class="hero-copy">
           <p class="hero-date" id="todayLabel">Samedi, 12 décembre</p>
+          <p class="hero-overline">CENTRE OPÉRATIONNEL</p>
           <h1 id="welcomeTitle">Bonjour</h1>
           <p class="hero-ar" data-i18n="heroAr">خدمة الصيانة جاهزة — كل شيء تحت السيطرة.</p>
           <div class="priority-badges" aria-label="Priorités opérationnelles">
@@ -85,17 +85,16 @@
           </div>
         </div>
         <div class="hero-visual" aria-hidden="true">
+          <span class="hero-orbit orbit-one"></span><span class="hero-orbit orbit-two"></span>
           <svg viewBox="0 0 440 230" role="img">
-            <rect x="22" y="38" width="396" height="160" rx="12" fill="#eef3f1"/>
-            <path d="M22 158h396v40H22z" fill="#dfe8e4"/>
-            <rect x="58" y="76" width="94" height="82" rx="6" fill="#fff" stroke="#cbd8d4"/><rect x="72" y="90" width="66" height="44" rx="4" fill="#dfe9e6"/>
-            <path d="M105 90v44M72 112h66" stroke="#afc1bc"/>
-            <circle cx="186" cy="104" r="28" fill="#087f73"/><path d="M186 86v36M168 104h36" stroke="#fff" stroke-width="5"/><circle cx="186" cy="104" r="40" fill="none" stroke="#b9d7d1" stroke-width="5" stroke-dasharray="8 8"/>
-            <circle cx="290" cy="98" r="23" fill="#11264a"/><path d="M290 82v32M274 98h32" stroke="#fff" stroke-width="4"/>
-            <path d="M290 121v48m-18 0h36" stroke="#11264a" stroke-width="10" stroke-linecap="round"/>
-            <circle cx="350" cy="100" r="19" fill="#e6b65b"/><path d="M350 88v24M338 100h24" stroke="#11264a" stroke-width="4"/><path d="M350 119v50m-15 0h30" stroke="#11264a" stroke-width="9" stroke-linecap="round"/>
-            <path d="M258 68h64" stroke="#087f73" stroke-width="3"/><path d="m320 68-8-8m8 8-8 8" stroke="#087f73" stroke-width="3"/>
-            <rect x="140" y="178" width="238" height="8" rx="4" fill="#9db2ac"/><circle cx="236" cy="182" r="12" fill="#fff" stroke="#087f73" stroke-width="4"/>
+            <path d="M28 184V76l76-39 74 39v108" fill="#0d4a91" opacity=".88"/>
+            <path d="M41 184V87l63-32 61 32v97" fill="#0b63ad"/><path d="M104 55v129" stroke="#66e8ff" stroke-width="3" opacity=".72"/>
+            <path d="M68 113h28v30H68zm43 0h28v30h-28zM68 156h28v28H68zm43 0h28v28h-28z" fill="#b7f4ff" opacity=".92"/>
+            <path d="M222 104h151v80H222z" fill="#072b67"/><path d="M222 127h151M260 104v80M300 104v80M338 104v80" stroke="#4de6f8" stroke-width="1" opacity=".55"/>
+            <circle cx="260" cy="83" r="28" fill="#21d7f5" opacity=".18"/><circle cx="260" cy="83" r="19" fill="#21d7f5"/><path d="M260 72v22m-11-11h22" stroke="#072b67" stroke-width="3" stroke-linecap="round"/>
+            <rect x="286" y="70" width="108" height="25" rx="12" fill="#ffffff" opacity=".15"/><path d="M302 82h52" stroke="#d7fbff" stroke-width="4" stroke-linecap="round"/><path d="M303 145h45m-45 14h69" stroke="#b9f5ff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+            <circle cx="388" cy="159" r="12" fill="#1dbb8e"/><path d="m382 159 4 4 8-9" fill="none" stroke="#072b67" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M26 185h382" stroke="#63e9fa" stroke-width="4" opacity=".8"/><circle cx="178" cy="185" r="8" fill="#f4b942"/><circle cx="217" cy="185" r="8" fill="#21d7f5"/>
           </svg>
         </div>
       </section>
@@ -120,11 +119,8 @@
 
       <section class="operational-grid">
         <article class="panel shifts-panel" id="shifts">
-          <div class="panel-head"><div><p class="panel-kicker" data-i18n="today">Aujourd’hui</p><h2 data-i18n="shifts">Postes en cours</h2></div><button class="text-button" type="button" data-i18n="viewPlanning">Voir planning →</button></div>
-          <div class="shift-list">
-            <div class="shift-row"><span class="shift-time">06:00<br><small>14:00</small></span><div class="shift-info"><strong data-i18n="morningShift">Poste matin</strong><small>H. Amrani · S. Benali · M. Tahiri</small></div><div class="avatars"><span>HA</span><span>SB</span><span>MT</span></div><span class="status-tag progress" data-i18n="active">En cours</span></div>
-            <div class="shift-row"><span class="shift-time">14:00<br><small>22:00</small></span><div class="shift-info"><strong data-i18n="afternoonShift">Poste après-midi</strong><small>A. Idrissi · R. El Mansouri · 2 autres</small></div><div class="avatars"><span>AI</span><span>RM</span><span>+2</span></div><span class="status-tag" data-i18n="startsLater">Commence plus tard</span></div>
-          </div>
+          <div class="panel-head"><div><p class="panel-kicker" data-i18n="today">Aujourd’hui</p><h2 data-i18n="shifts">Postes en cours</h2></div><a class="text-button" href="staff-shifts.html" data-i18n="viewPlanning">Voir planning →</a></div>
+          <div class="shift-list" id="staffShiftSummary" aria-live="polite">Chargement…</div>
         </article>
 
         <article class="panel urgent-panel" id="urgent">
@@ -176,6 +172,6 @@
 
   <dialog class="modal" id="detailDialog"><div class="modal-shell"><div class="dialog-head"><div><p class="panel-kicker" data-i18n="workOrder">Ordre de travail</p><h2 id="detailNumber">MIA-2026-000018</h2></div><button class="modal-close" type="button" data-close="detailDialog" aria-label="Fermer">×</button></div><div id="detailContent"></div></div></dialog>
 </div>
-<script src="assets/js/mia-session.js?v=2" defer></script><script src="assets/js/home.js?v=20261227" defer></script>
+<script src="assets/js/mia-session.js?v=2" defer></script><script src="assets/js/home.js?v=20261227" defer></script><script src="assets/js/staff-shifts-summary.js?v=1" defer></script>
 </body>
 </html>

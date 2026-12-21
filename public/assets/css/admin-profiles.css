@@ -8,3 +8,4 @@ body[data-admin-profile] .sidebar::after{content:"";position:absolute;inset:0 au
 .admin-profile-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 @media(max-width:860px){.admin-profile-chip{min-height:28px;padding-inline:7px;font-size:10px}.admin-profile-chip::before{width:6px;height:6px}}
 @media(max-width:460px){.admin-profile-chip{flex:none;max-width:132px;overflow:hidden;text-overflow:ellipsis}.admin-profile-chip::before{flex:none}}
+.admin-activity-link{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 10px;border:1px solid #087f73;border-radius:8px;background:#e1f1ed;color:#087f73;font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap}.admin-activity-link:hover{background:#087f73;color:#fff}.admin-activity-link:focus-visible{outline:3px solid rgba(8,127,115,.28);outline-offset:2px}@media(max-width:460px){.admin-activity-link{min-width:32px;padding:0 7px;font-size:10px}}

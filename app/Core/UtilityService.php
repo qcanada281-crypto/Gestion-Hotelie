@@ -16,7 +16,8 @@ final class UtilityService
         int $userId,
         ?string $clientUuid = null,
         ?string $note = null,
-        bool $allowCorrection = false
+        bool $allowCorrection = false,
+        ?string $photoPath = null
     ): array {
         if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $readingDate)) {
             throw new InvalidArgumentException('Invalid reading date.');
@@ -63,8 +64,8 @@ final class UtilityService
         $consumption = $indexValue >= $previousIndex ? round($indexValue - $previousIndex, 3) : 0.0;
 
         $pdo->prepare(
-            'INSERT INTO utility_readings(establishment_id,meter_id,reading_date,index_value,previous_index,consumption,recorded_by,client_uuid,note)
-             VALUES(?,?,?,?,?,?,?,?,?)'
+            'INSERT INTO utility_readings(establishment_id,meter_id,reading_date,index_value,previous_index,consumption,recorded_by,client_uuid,note,photo_path)
+             VALUES(?,?,?,?,?,?,?,?,?,?)'
         )->execute([
             $establishmentId,
             $meterId,
@@ -75,6 +76,7 @@ final class UtilityService
             $userId,
             $clientUuid ?: null,
             $note,
+            $photoPath,
         ]);
         $id = (int) $pdo->lastInsertId();
 

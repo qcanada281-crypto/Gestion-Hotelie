@@ -6,6 +6,23 @@ require_once dirname(__DIR__) . '/app/Core/Auth.php';
 require_once dirname(__DIR__) . '/app/Core/Csrf.php';
 require_once dirname(__DIR__) . '/app/Core/MiaAccess.php';
 
+function writeAuthAudit(PDO $pdo, ?int $establishmentId, ?int $userId, string $action, array $metadata = []): void
+{
+    try {
+        $statement = $pdo->prepare('INSERT INTO audit_logs(establishment_id,user_id,action,entity_type,entity_id,metadata,ip_address) VALUES(?,?,?,?,?,?,?)');
+        $statement->execute([$establishmentId, $userId, $action, 'session', $userId ? (string) $userId : null,
+            json_encode($metadata, JSON_UNESCAPED_UNICODE), $_SERVER['REMOTE_ADDR'] ?? null]);
+    } catch (Throwable) {
+        // Authentication must never be blocked by a best-effort audit write.
+    }
+}
+
+function maskedLoginIdentifier(string $email): string
+{
+    $at = strpos($email, '@');
+    return $at === false ? 'invalid' : substr($email, 0, 1) . '•••' . substr($email, $at);
+}
+
 $action = $_GET['action'] ?? '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'local_admin') {
@@ -34,6 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'local_admin') {
             'role'=>$user['role_code'],'role_name'=>$user['role_name'],
             'establishment_id'=>(int)$user['establishment_id'],'language'=>$user['language'],'admin_profile'=>$user['admin_profile']];
         $_SESSION['mia_local_admin'] = true;
+        writeAuthAudit($pdo, (int) $user['establishment_id'], (int) $user['id'], 'auth.login_succeeded', ['mode' => 'local']);
         Response::json(['success'=>true]);
     } catch (Throwable $e) { Response::error('Base de données indisponible',503); }
 }
@@ -54,7 +72,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'login') {
             WHERE u.email=? AND u.status="active" LIMIT 1');
         $stmt->execute([$email]);
         $user = $stmt->fetch();
-        if (!$user || !password_verify($password,$user['password_hash'])) Response::error('Identifiants invalides',401);
+        if (!$user || !password_verify($password,$user['password_hash'])) {
+            writeAuthAudit($pdo, $user ? (int) $user['establishment_id'] : null, $user ? (int) $user['id'] : null, 'auth.login_failed', ['identifier' => maskedLoginIdentifier($email), 'reason' => 'invalid_credentials']);
+            Response::error('Identifiants invalides',401);
+        }
 
         Auth::start();
         session_regenerate_id(true);
@@ -65,6 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'login') {
             'establishment_id'=>(int)$user['establishment_id'],'language'=>$user['language'],
             'admin_profile'=>$user['admin_profile'] ?? null
         ];
+        writeAuthAudit($pdo, (int) $user['establishment_id'], (int) $user['id'], 'auth.login_succeeded', ['mode' => 'password']);
         if (!str_contains(strtolower((string)($_SERVER['CONTENT_TYPE'] ?? '')), 'application/json')) {
             $script = str_replace('\\', '/', (string)($_SERVER['SCRIPT_NAME'] ?? ''));
             $base = dirname(dirname($script));
@@ -77,7 +99,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'login') {
     } catch (Throwable $e) { Response::error('Base de données indisponible',503); }
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'logout') { MiaAccess::requireCsrf(); Auth::logout(); Response::json(['success'=>true]); }
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'logout') {
+    MiaAccess::requireCsrf();
+    $pdo = database('mia_hotels');
+    $user = MiaAccess::user($pdo);
+    writeAuthAudit($pdo, (int) $user['establishment_id'], (int) $user['id'], 'auth.logout');
+    Auth::logout();
+    Response::json(['success'=>true]);
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET' && $action === 'session') {
     Auth::start();
