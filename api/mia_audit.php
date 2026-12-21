@@ -35,7 +35,7 @@ try {
  $sql=' FROM audit_logs a LEFT JOIN users u ON u.id=a.user_id WHERE '.implode(' AND ',$where);
  $actors=$pdo->prepare('SELECT DISTINCT u.id,u.name FROM audit_logs a JOIN users u ON u.id=a.user_id WHERE a.establishment_id=? ORDER BY u.name');$actors->execute([$eid]);
  if (($_GET['view'] ?? '') === 'grouped') {
-   $categorySql="CASE WHEN a.action LIKE 'auth.%' OR a.action LIKE 'security.%' THEN 'security' WHEN a.action LIKE 'guest\\_%' OR a.action LIKE 'pms.%' OR a.action LIKE 'system.%' THEN 'system' WHEN a.action LIKE 'stock.%' OR a.action LIKE 'utility\\_%' OR a.action LIKE 'field\\_round.%' OR a.action LIKE 'preventive\\_%' OR a.action LIKE 'work\\_order.%' THEN 'operations' ELSE 'changes' END";
+   $categorySql="CASE WHEN LEFT(a.action,5)='auth.' OR LEFT(a.action,9)='security.' THEN 'security' WHEN LEFT(a.action,6)='guest_' OR LEFT(a.action,4)='pms.' OR LEFT(a.action,7)='system.' THEN 'system' WHEN LEFT(a.action,6)='stock.' OR LEFT(a.action,8)='utility_' OR LEFT(a.action,12)='field_round.' OR LEFT(a.action,11)='preventive_' OR LEFT(a.action,11)='work_order.' THEN 'operations' ELSE 'changes' END";
    $groups=['security'=>[],'changes'=>[],'operations'=>[],'system'=>[]];
    $count=$pdo->prepare('SELECT '.$categorySql.' category,COUNT(*) total'.$sql.' GROUP BY category');$count->execute($params);
    $totals=array_fill_keys(array_keys($groups),0);foreach($count->fetchAll() as $row)$totals[$row['category']]=(int)$row['total'];

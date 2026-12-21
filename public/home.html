@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#11264a">
   <title>MIA HOTELS — Accueil opérations</title>
   <link rel="stylesheet" href="assets/css/app.css?v=20261216">
-  <link rel="stylesheet" href="assets/css/home.css?v=20261226">
+  <link rel="stylesheet" href="assets/css/home.css?v=20261221-sidebar">
   <link rel="stylesheet" href="assets/css/admin-profiles.css?v=1">
 </head>
 <body>
@@ -27,15 +27,17 @@
       <a class="nav-item" href="electricity-meters.html"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-13h-7l1-7Z"/></svg><span>Compteurs électriques</span></a>
       <a class="nav-item" href="employees.html"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-6a5 5 0 0 1 5 5v1"/></svg><span data-i18n="employees">Employés</span></a>
       <a class="nav-item" href="planning.html"><svg viewBox="0 0 24 24"><path d="M7 3v3m10-3v3M4 8h16M5 5h14v15H5V5Zm3 7h3m3 0h3m-9 4h3m3 0h3"/></svg><span data-i18n="planning">Planning</span></a>
-      <a class="nav-item" href="audit.html"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-9 9m9-9v9l6 4M3 6h6M3 10h4"/></svg><span data-i18n="audit">Audit & activité</span></a>
-      <a class="nav-item" href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/></svg><span data-i18n="settings">Paramètres</span></a>
+      <a class="nav-item" href="admin-activity.html"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1-9 9m9-9v9l6 4M3 6h6M3 10h4"/></svg><span data-i18n="audit">Audit & activité</span></a>
     </nav>
 
     <div class="sidebar-footer">
+      <a class="sidebar-settings" href="settings.html"><span aria-hidden="true">⚙</span><span data-i18n="settings">Paramètres</span></a>
       <button class="profile-switcher" id="profileButton" type="button" aria-expanded="false">
         <span class="avatar">—</span><span><strong>Administration</strong><small>Chargement du profil…</small></span><span>⌄</span>
       </button>
-      <div class="profile-menu" id="profileMenu" hidden><button type="button" data-i18n="profile">Mon profil</button><button type="button" data-i18n="logout">Se déconnecter</button></div>
+      <div class="profile-menu" id="profileMenu" hidden><button type="button" data-i18n="profile">Mon profil</button></div>
+      <button class="sidebar-logout" id="sidebarLogout" type="button" data-i18n="logout">Se déconnecter</button>
+      <p id="sidebarLogoutError" class="sidebar-logout-error" role="alert" hidden></p>
     </div>
   </aside>
   <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Fermer le menu" hidden></button>
@@ -172,6 +174,6 @@
 
   <dialog class="modal" id="detailDialog"><div class="modal-shell"><div class="dialog-head"><div><p class="panel-kicker" data-i18n="workOrder">Ordre de travail</p><h2 id="detailNumber">MIA-2026-000018</h2></div><button class="modal-close" type="button" data-close="detailDialog" aria-label="Fermer">×</button></div><div id="detailContent"></div></div></dialog>
 </div>
-<script src="assets/js/mia-session.js?v=2" defer></script><script src="assets/js/home.js?v=20261227" defer></script><script src="assets/js/staff-shifts-summary.js?v=1" defer></script>
+<script src="assets/js/mia-session.js?v=20261221-sidebar" defer></script><script src="assets/js/home.js?v=20261227" defer></script><script src="assets/js/staff-shifts-summary.js?v=1" defer></script>
 </body>
 </html>
