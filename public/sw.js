@@ -1,27 +1,29 @@
-const CACHE_NAME = 'mia-hotels-shell-v8';
-const APP_SHELL = [
-  './', './landing.html', './login.html', './index.html', './manifest.json',
-  './assets/icon.svg', './assets/mia-app-icon-192.png', './assets/mia-app-icon-512.png', './assets/mia-app-icon-maskable-512.png',
-  './assets/css/landing-polished.css?v=20261218', './assets/css/public-auth-refined.css?v=20261216', './assets/css/landing.css?v=20261212', './assets/css/app.css?v=20261212',
-  './assets/js/landing.js?v=20261220', './assets/js/landing-refined.js?v=20261216', './assets/js/login-refined.js?v=20261216', './assets/js/admin-account-choice.js?v=1', './assets/js/app.js?v=20261212'
-];
+// Only the generic offline page is stored. Application pages and responses
+// containing hotel data always come from the server and are never cached here.
+const CACHE_PREFIX = 'mia-hotels-shell-';
+const CACHE_NAME = `${CACHE_PREFIX}v9`;
+const OFFLINE_URL = new URL('./offline.html', self.registration.scope).href;
 
-self.addEventListener('install', event => event.waitUntil(
-  caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting())
-));
-self.addEventListener('activate', event => event.waitUntil(
-  caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim())
-));
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.add(OFFLINE_URL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(
+    keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map(key => caches.delete(key))
+  )).then(() => self.clients.claim()));
+});
+
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin || url.pathname.includes('/api/') || url.pathname.includes('/uploads/')) return;
-  if (event.request.mode === 'navigate') {
-    event.respondWith(fetch(event.request).catch(() => caches.match(event.request).then(match => match || caches.match('./landing.html'))));
-    return;
-  }
-  event.respondWith(caches.match(event.request).then(match => match || fetch(event.request).then(response => {
-    if (response.ok) caches.open(CACHE_NAME).then(cache => cache.put(event.request, response.clone()));
-    return response;
-  })));
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || request.mode !== 'navigate' || url.origin !== self.location.origin) return;
+  // Do not substitute HTML for an API, a download, or a protected upload.
+  if (url.pathname.includes('/api/') || url.pathname.includes('/uploads/')) return;
+  event.respondWith(fetch(request).catch(async () => {
+    const cache = await caches.open(CACHE_NAME);
+    return (await cache.match(OFFLINE_URL)) || new Response('Connexion indisponible.', {
+      status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }
+    });
+  }));
 });

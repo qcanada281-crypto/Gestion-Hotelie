@@ -24,6 +24,21 @@ Premium, responsive hotel operations platform built with HTML, CSS, JavaScript, 
 - Staff roles and permissions
 - Reports and audit history
 
+## Installing the PWA
+
+Open the public landing page over HTTPS, then use the browser's install option
+or the installation button when available. On iPhone, use Share > Add to Home
+Screen. Installation depends on browser support and configuration. Localhost
+is suitable for development; access from a separate phone needs a reachable,
+properly secured server and HTTPS.
+
+The service worker caches only a generic offline message. Hotel pages and API
+responses require the server and are not cached by the service worker. The
+existing compliance offline queue is a separate feature and is not a general
+offline mode for the application. Test installation and sign-in on real devices
+after deployment. For production, serve only `public/`, use HTTPS and set
+`SESSION_SECURE=true` for secure session cookies.
+
 ## MIA operations: database safety
 
 The MIA application uses the `mia_hotels` database. Its historical schema and
