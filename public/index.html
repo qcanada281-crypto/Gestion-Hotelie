@@ -52,9 +52,15 @@
       </form>
       <div class="topbar-actions">
         <button class="lang-button" id="langButton" type="button" aria-label="Changer la langue">FR</button>
-        <button class="icon-button notification-button" id="notificationButton" type="button" aria-label="Notifications" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg><span class="notification-dot"></span></button>
+        <button class="icon-button notification-button" id="notificationButton" type="button" aria-label="Notifications" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg><span class="notification-dot" hidden></span></button>
       </div>
-      <div class="popover notification-menu" id="notificationMenu" hidden><div class="popover-head"><strong data-i18n="notifications">Notifications</strong><button id="markRead" type="button">Tout marquer lu</button></div><div id="noticeList"></div></div>
+      <div class="popover notification-menu" id="notificationMenu" hidden>
+        <div class="popover-head">
+          <div class="notification-heading"><span class="notification-heading-mark" aria-hidden="true">!</span><span><strong data-i18n="notifications">Notifications</strong><small id="notificationSummary"></small></span></div>
+          <button id="markRead" type="button">Tout marquer lu</button>
+        </div>
+        <div id="noticeList" class="notice-list" role="list" aria-live="polite"></div>
+      </div>
     </header>
 
     <div class="dashboard-content">
