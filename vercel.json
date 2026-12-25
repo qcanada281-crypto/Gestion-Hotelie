@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node scripts/build-vercel-static.js",
+  "outputDirectory": "vercel-public",
+  "routes": [
+    { "src": "/(api|uploads)(/.*)?", "status": 404 },
+    { "src": "/.*\\.php(/.*)?", "status": 404 }
+  ]
+}

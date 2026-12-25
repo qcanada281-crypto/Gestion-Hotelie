@@ -11,6 +11,10 @@
 /storage/backups/
 /storage/reports/
 /storage/logs/
+/storage/employee-photos/
+/public/uploads/*
+!/public/uploads/.htaccess
+/vercel-public/
 *.sql
 *.log
 
