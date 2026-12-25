@@ -32,7 +32,8 @@
     submit.disabled=true;
     try{
       const response=await fetch('../api/mia_auth.php?action=login',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({email,password})});
-      const result=await response.json().catch(()=>({}));
+      const result=await response.json();
+      if(response.status>=500)throw new Error('Authentication service unavailable');
       if(response.ok&&result.success){location.assign(result.user?.role==='super_admin'?'home.html':'employee-profile.html');return;}
       error.textContent=result.message||copy[language()].invalid;
       error.classList.add('show');

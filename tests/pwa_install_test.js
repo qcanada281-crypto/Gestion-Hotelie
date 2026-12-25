@@ -3,12 +3,12 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const source = fs.readFileSync('public/assets/js/pwa-install.js', 'utf8');
-function setup({ ua = 'Android Chrome', secure = true, standalone = false, lang = 'fr' } = {}) {
+function setup({ ua = 'Android Chrome', secure = true, standalone = false, lang = 'fr', loading = false } = {}) {
   const events = {};
   const language = { addEventListener: (name, fn) => { language[name] = fn; } };
   const button = { hidden: true, disabled: false, attributes: {}, addEventListener(name, fn) { this[name] = fn; }, setAttribute(name, value) { this.attributes[name] = value; } };
   const help = { hidden: true, textContent: '' };
-  const document = { documentElement: { lang }, querySelector: selector => selector === '#installAppButton' ? button : help, querySelectorAll: () => [language] };
+  const document = { readyState: loading ? 'loading' : 'complete', documentElement: { lang }, addEventListener(name, fn) { this[name] = fn; }, querySelector: selector => selector === '#installAppButton' ? button : help, querySelectorAll: () => [language] };
   const window = { isSecureContext: secure, matchMedia: () => ({ matches: standalone }), addEventListener: (name, fn) => { events[name] = fn; } };
   const context = { document, window, navigator: { userAgent: ua }, setTimeout: fn => fn() };
   vm.runInNewContext(source, context);
@@ -53,6 +53,17 @@ function setup({ ua = 'Android Chrome', secure = true, standalone = false, lang 
   failed.events.beforeinstallprompt({ preventDefault() {}, async prompt() { throw Error('unsupported'); } });
   await failed.button.click();
   assert.match(failed.help.textContent, /Chrome/);
+
+  const early = setup({ loading: true });
+  let finishPrompt;
+  early.events.beforeinstallprompt({ preventDefault() {}, prompt() { return new Promise(resolve => { finishPrompt = resolve; }); } });
+  early.document.DOMContentLoaded();
+  assert.equal(early.button.hidden, false);
+  const pending = early.button.click();
+  assert.match(early.help.textContent, /menu ⋮ de Chrome/, 'show an immediate fallback while the native prompt is pending');
+  finishPrompt({ outcome: 'accepted' });
+  await pending;
+  assert.match(early.help.textContent, /Installation demandée/);
 
   const manifest = JSON.parse(fs.readFileSync('public/manifest.json', 'utf8'));
   assert.equal(manifest.display, 'standalone');
