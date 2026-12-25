@@ -5,6 +5,7 @@ require_once dirname(__DIR__) . '/app/Core/Response.php';
 require_once dirname(__DIR__) . '/app/Core/Auth.php';
 require_once dirname(__DIR__) . '/app/Core/Csrf.php';
 require_once dirname(__DIR__) . '/app/Core/MiaAccess.php';
+require_once dirname(__DIR__) . '/app/Core/IncidentAcknowledgement.php';
 
 try {
     $pdo = database('mia_hotels');
@@ -45,8 +46,9 @@ try {
     }
     if ($action === 'acknowledge') {
         if ((int)$conversation['assigned_user_id'] !== $uid) Response::error('Réservé au technicien affecté',403);
-        $pdo->prepare('UPDATE incident_conversations SET acknowledged_at=COALESCE(acknowledged_at,NOW()), escalation_status=CASE WHEN escalation_status="pending" THEN "cancelled" ELSE escalation_status END WHERE id=? AND establishment_id=? AND assigned_user_id=?')->execute([$id,$eid,$uid]);
-        Response::json(['success'=>true]);
+        $confirmedAt = IncidentAcknowledgement::confirm($pdo, $id, $eid, $uid, $_SERVER['REMOTE_ADDR'] ?? null);
+        if ($confirmedAt === null) Response::error('Conversation introuvable',404);
+        Response::json(['success'=>true, 'data'=>['acknowledged_at'=>$confirmedAt]]);
     }
     Response::error('Action invalide',422);
 } catch (Throwable $e) {

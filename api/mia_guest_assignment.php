@@ -13,7 +13,7 @@ try {
     $eid = (int) $user['establishment_id'];
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         $id = (int) ($_GET['request_id'] ?? 0);
-        $q = $pdo->prepare('SELECT c.id,c.assigned_at,u.name,u.specialty FROM incident_conversations c JOIN users u ON u.id=c.assigned_user_id WHERE c.establishment_id=? AND c.guest_request_id=? ORDER BY c.id DESC LIMIT 1');
+        $q = $pdo->prepare('SELECT c.id,c.assigned_at,c.acknowledged_at,u.name,u.specialty FROM incident_conversations c JOIN users u ON u.id=c.assigned_user_id WHERE c.establishment_id=? AND c.guest_request_id=? ORDER BY c.id DESC LIMIT 1');
         $q->execute([$eid, $id]);
         Response::json(['success'=>true,'data'=>['assignment'=>$q->fetch() ?: null,'staff'=>OnDutyStaff::list($pdo, $eid)]]);
     }
