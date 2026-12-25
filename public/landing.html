@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="apple-touch-icon" href="assets/mia-app-icon-192.png">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#10284f">
   <title>MIA HOTELS — Maintenance préventive hôtelière</title>
@@ -11,6 +12,7 @@
   <link rel="stylesheet" href="assets/css/landing-polished.css?v=20261218">
   <link rel="stylesheet" href="assets/css/public-auth-refined.css?v=20261216">
   <link rel="stylesheet" href="assets/css/welcome-modal.css?v=20261218">
+  <link rel="stylesheet" href="assets/css/pwa-install.css?v=1">
 </head>
 <body class="landing-page">
   <header class="site-header">
@@ -63,6 +65,11 @@
             <strong>18</strong><small data-i18n="operationsTasks">interventions suivies</small><span class="operations-note" data-i18n="operationsSample">aperçu</span>
           </div>
         </div>
+        <div class="hero-showcase">
+          <div class="hero-showcase-frame">
+            <img src="assets/images/mia-platform-showcase.jpg" alt="MIA HOTELS — Plateforme GMAO Hôtelière" loading="eager">
+          </div>
+        </div>
       </div>
     </section>
 
@@ -104,7 +111,36 @@
     </section>
 
     <section class="section confidence" id="security">
-      <div class="container confidence-grid"><div class="confidence-copy"><p class="eyebrow">MIA TRUST</p><h2 data-i18n="securityTitle">Opérationnel partout. Même hors ligne.</h2><p data-i18n="securityLead">Conçue pour les équipes mobiles et les contraintes terrain, la plateforme protège les données, synchronise les interventions et reste disponible quand le réseau vacille.</p><div class="confidence-list"><article class="confidence-item"><strong data-i18n="offlineTitle">Mode hors ligne / PWA</strong><span data-i18n="offlineText">Accès mobile rapide et synchronisation différée.</span></article><article class="confidence-item"><strong data-i18n="securitySubTitle">Rôles et permissions</strong><span data-i18n="securitySubText">Accès par hôtel, service et responsabilité.</span></article><article class="confidence-item"><strong data-i18n="auditTitle">Journal d'activité</strong><span data-i18n="auditText">Traçabilité complète des actions critiques.</span></article><article class="confidence-item"><strong data-i18n="dataTitle">Données isolées</strong><span data-i18n="dataText">Séparation stricte des établissements.</span></article></div></div><div class="device-stack" aria-hidden="true"><div class="desktop-card"><div class="sync-top"><i></i><b>MIA OPS</b><span></span></div><div class="sync-chart"><i></i><i></i><i></i><i></i><i></i></div><div class="sync-rows"><span></span><span></span><span></span></div></div><div class="offline-badge"><i></i><span data-i18n="syncBadge">Synchronisé</span></div><div class="offline-phone"><span></span><span></span><span></span></div></div></div>
+      <div class="container confidence-grid"><div class="confidence-copy"><p class="eyebrow">MIA TRUST</p><h2 data-i18n="securityTitle">Opérationnel partout. Même hors ligne.</h2><p data-i18n="securityLead">Conçue pour les équipes mobiles et les contraintes terrain, la plateforme protège les données, synchronise les interventions et reste disponible quand le réseau vacille.</p><div class="confidence-list"><article class="confidence-item"><strong data-i18n="offlineTitle">Mode hors ligne / PWA</strong><span data-i18n="offlineText">Accès mobile rapide et synchronisation différée.</span></article><article class="confidence-item"><strong data-i18n="securitySubTitle">Rôles et permissions</strong><span data-i18n="securitySubText">Accès par hôtel, service et responsabilité.</span></article><article class="confidence-item"><strong data-i18n="auditTitle">Journal d'activité</strong><span data-i18n="auditText">Traçabilité complète des actions critiques.</span></article><article class="confidence-item"><strong data-i18n="dataTitle">Données isolées</strong><span data-i18n="dataText">Séparation stricte des établissements.</span></article></div></div><div class="device-stack" aria-hidden="true">
+  <div class="desktop-card">
+    <div class="sync-top">
+      <div class="sync-brand"><i></i><b>MIA OPS</b></div>
+      <span class="sync-pill">● Live · Mazagan</span>
+    </div>
+    <div class="sync-kpis">
+      <div class="sync-kpi"><span>P1 Urgences</span><strong>02</strong></div>
+      <div class="sync-kpi"><span>SLA Respecté</span><strong class="ok">98%</strong></div>
+      <div class="sync-kpi"><span>Compteurs</span><strong>3/3</strong></div>
+    </div>
+    <div class="sync-chart">
+      <i style="height:45%"></i><i style="height:72%"></i><i style="height:58%"></i><i style="height:90%"></i><i style="height:68%"></i><i style="height:82%"></i>
+    </div>
+    <div class="sync-rows">
+      <div class="sync-row"><em class="dot p1"></em><span>Fuite Ch. 412</span><b>P1</b></div>
+      <div class="sync-row"><em class="dot p2"></em><span>VRV Suite 308</span><b>En cours</b></div>
+      <div class="sync-row"><em class="dot ok"></em><span>Relevé Eau / Gaz</span><b>✓</b></div>
+    </div>
+  </div>
+  <div class="offline-badge"><i></i><span data-i18n="syncBadge">Synchronisé</span></div>
+  <div class="offline-phone">
+    <div class="m-notch"></div>
+    <div class="m-head"><b>MIA</b><small>Tournée</small></div>
+    <div class="m-card m-p1"><span>P1 · Ch. 412</span><strong>Fuite lavabo</strong></div>
+    <div class="m-card"><span>💧 Eau potable</span><strong>+12.5 m³</strong></div>
+    <div class="m-card"><span>⚡ Électricité</span><strong>340 kWh</strong></div>
+    <div class="m-foot"><i></i><span>Offline OK</span></div>
+  </div>
+</div></div>
     </section>
 
     <section class="cta" id="about"><div class="container cta-inner"><div class="cta-copy"><h2 data-i18n="ctaTitle">Prêt à maîtriser votre maintenance ?</h2><p data-i18n="ctaText">Centralisez vos interventions et donnez à vos équipes une vue opérationnelle complète.</p></div><div class="cta-actions"><a class="btn btn-primary" href="login.html" data-i18n="ctaSecureAccess">Connexion sécurisée</a><a class="btn btn-secondary" href="#platform" data-i18n="ctaTop">Retour en haut</a></div></div></section>
@@ -125,7 +161,8 @@
   <div class="guest-success-toast" id="guestSuccessToast" role="status" aria-live="polite" hidden></div>
 
   <footer class="site-footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="landing.html"><span class="brand-mark">MIA</span><span class="brand-copy"><strong>MIA HOTELS</strong><small>Service Technique</small></span></a><p data-i18n="footerText">La plateforme opérationnelle de maintenance préventive conçue pour les établissements hôteliers MIA.</p></div><div class="footer-column"><h3 data-i18n="footerPlatform">Plateforme</h3><a href="#modules" data-i18n="navModules">Modules</a><a href="#workflow" data-i18n="footerWorkflow">Workflow</a><a href="#security" data-i18n="navSecurity">Sécurité</a></div><div class="footer-column"><h3 data-i18n="footerAccess">Accès</h3><a href="login.html" data-i18n="navLogin">Connexion</a><a href="employee-register.html">Compte employé</a></div><div class="footer-column"><h3 data-i18n="footerSupport">Support</h3><a href="mailto:support@mia-hotels.local">support@mia-hotels.local</a><a href="#security" data-i18n="footerStatus">Statut système</a></div></div><div class="footer-bottom"><span>© 2026 MIA HOTELS. <span data-i18n="rights">Tous droits réservés.</span></span><span class="footer-status"><i></i><span data-i18n="allSystems">Tous les systèmes opérationnels</span></span></div></div></footer>
-  <script src="assets/js/landing.js?v=20261220" defer></script>
+  <script src="assets/js/pwa-install.js?v=1" defer></script>
+  <script src="assets/js/landing.js?v=20261225-pwa" defer></script>
   <script src="assets/js/landing-refined.js?v=20261216" defer></script>
   <script src="assets/js/welcome-modal.js?v=20261218" defer></script>
 </body>

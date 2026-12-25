@@ -19,7 +19,7 @@
       if(response.status===403){section.innerHTML=`<h3>${label('Affectation réservée à l’administration','التعيين خاص بالإدارة')}</h3><p>${label('Connectez-vous avec un compte administrateur pour affecter un technicien. Les techniciens retrouvent leurs missions dans Messages.','خاص حساب الإدارة لتعيين تقني. التقني كيلقى المهام ديالو في الرسائل.')}</p><a href="messages.html">${label('Ouvrir les messages','فتح الرسائل')}</a>`;return;}
       if(!response.ok)throw Error(result.error||'Erreur');
       const {assignment,staff}=result.data;
-      if(assignment){section.innerHTML=`<h3>${label('Technicien affecté','التقني المعين')}</h3><p>${esc(assignment.name)} · ${esc(assignment.specialty||'—')}</p><p>${assignment.acknowledged_at?label('Mission confirmée par le technicien','أكد التقني استلام المهمة'):label('En attente de confirmation du technicien','في انتظار تأكيد التقني')}</p><a href="messages.html">${label('Ouvrir la messagerie','فتح المحادثات')}</a>`;return;}
+      if(assignment){section.dataset.assignmentRequest=String(requestId);section.innerHTML=`<h3>${label('Technicien affecté','التقني المعين')}</h3><p>${esc(assignment.name)} · ${esc(assignment.specialty||'—')}</p><p data-confirmation-status aria-live="polite">${assignment.acknowledged_at?label('Mission confirmée par le technicien','أكد التقني استلام المهمة'):label('En attente de confirmation du technicien','في انتظار تأكيد التقني')}</p><a href="messages.html">${label('Ouvrir la messagerie','فتح المحادثات')}</a>`;return;}
       const specialties=[...new Set(staff.map(p=>(p.specialty||'').trim()).filter(Boolean))].sort();
       if(!specialties.length){section.innerHTML=`<h3>${label('Affecter un technicien','تعيين تقني')}</h3><p>${label('Aucun technicien de garde avec spécialité renseignée.','لا يوجد تقني في الوردية الحالية بتخصص مسجل.')}</p>`;return;}
       section.innerHTML=`<h3>${label('Affecter un technicien de garde','تعيين تقني في الوردية')}</h3><label>${label('Spécialité','التخصص')}<select data-specialty><option value="">${label('Choisir','اختر')}</option>${specialties.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')}</select></label><label>${label('Technicien','التقني')}<select data-person disabled><option value="">${label('Choisir une spécialité','اختر التخصص')}</option></select></label><button type="button" class="primary-button" data-assign disabled>${label('Enregistrer l’affectation','حفظ التعيين')}</button><p data-result aria-live="polite"></p><small>${label('La mission sera visible dans la messagerie du technicien. WhatsApp n’est pas configuré.','ستظهر المهمة في رسائل التقني. واتساب غير مفعّل.')}</small>`;
@@ -30,4 +30,16 @@
     }catch(e){if(section.isConnected)section.querySelector('p').textContent=label('Impossible de charger les affectations.','تعذر تحميل التعيينات.');}
   }
   new MutationObserver(()=>{if(content.querySelector('.guest-request-detail:not(:has(.guest-assignment))'))attach();}).observe(content,{childList:true,subtree:true});
+  let refreshing=false;
+  setInterval(async()=>{
+    const section=content.querySelector('.guest-assignment[data-assignment-request]');
+    if(refreshing||!section||!section.closest('dialog')?.open)return;
+    refreshing=true;
+    try{
+      const response=await fetch(`api/mia_guest_assignment.php?request_id=${encodeURIComponent(section.dataset.assignmentRequest)}`,{cache:'no-store'});
+      if(!response.ok)return;
+      const result=await response.json(),status=section.querySelector('[data-confirmation-status]');
+      if(section.isConnected&&status&&result.data?.assignment)status.textContent=result.data.assignment.acknowledged_at?label('Mission confirmée par le technicien','أكد التقني استلام المهمة'):label('En attente de confirmation du technicien','في انتظار تأكيد التقني');
+    }catch(_){}finally{refreshing=false;}
+  },15000);
 })();

@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const $=(s,r=document)=>r.querySelector(s);const $$=(s,r=document)=>[...r.querySelectorAll(s)];
-const state={language:localStorage.getItem('miaLanguage')||'fr',orders:[],registrationRequests:[],guestRequests:[],establishment:null};
+const state={language:localStorage.getItem('miaLanguage')||'fr',orders:[],registrationRequests:[],guestRequests:[],guestRequestIds:new Set(),guestRequestsLoaded:false,establishment:null,guestNotificationError:false,notificationRenderKey:''};
 const escapeHtml=v=>String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 const guestPhotoUrl=path=>new URL(String(path||'').replace(/^\/+/,''),window.location.href).href;
 const demo=[
@@ -16,6 +16,7 @@ function applyLanguage(){
  $$('[data-i18n-label]').forEach(el=>{const pair=t[el.dataset.i18nLabel];if(pair)el.label=pair[ar?1:0];});
  renderUrgent();
  renderRegistrationNotifications();
+ setGuestNotificationError(state.guestNotificationError);
 }
 
 function setSidebar(open){$('#sidebar').classList.toggle('open',open);$('#sidebarBackdrop').hidden=!open;}
@@ -34,16 +35,19 @@ async function loadOrders(){
 function renderRegistrationNotifications(){
  const list=$('#registrationNotifications'),count=$('#notificationCount');if(!list||!count)return;
  const ar=state.language==='ar',pending=state.registrationRequests,guests=state.guestRequests.filter(item=>item.status==='new'),total=pending.length+guests.length;
+ const renderKey=JSON.stringify([state.language,state.guestNotificationError,pending,guests]);if(renderKey===state.notificationRenderKey)return;state.notificationRenderKey=renderKey;
  count.hidden=total===0;count.textContent=total>99?'99+':String(total);count.classList.toggle('has-count',guests.length>0);count.setAttribute('aria-label',ar?`${guests.length} بلاغات أعطال و${pending.length} طلبات تسجيل`:`${guests.length} alertes clients et ${pending.length} inscriptions`);
  const viewAll=$('.notification-view-all');if(viewAll)viewAll.textContent=ar?'عرض الطلبات':'Voir les demandes';
- if(!total){list.innerHTML=`<p class="notification-empty">${ar?'لا توجد إشعارات جديدة.':'Aucune nouvelle notification.'}</p>`;return;}
+ if(!total){list.innerHTML=state.guestNotificationError?'':`<p class="notification-empty">${ar?'لا توجد إشعارات جديدة.':'Aucune nouvelle notification.'}</p>`;return;}
  const alerts=guests.slice(0,8).map(request=>`<a class="notice registration-notice guest-notice" href="dashboard.html?guest_request=${Number(request.id)}"><span class="notice-icon critical" aria-hidden="true">!</span><span><strong>${ar?'بلاغ عطب جديد':'Nouvel incident client'}</strong><small>${escapeHtml(request.incident_type)} · ${ar?'الغرفة':'Chambre'} ${escapeHtml(request.room_number)} · URG-${String(Number(request.id)).padStart(6,'0')}</small></span></a>`).join('');
  list.innerHTML=alerts+pending.slice(0,5).map(request=>{const date=request.created_at?new Date(request.created_at).toLocaleDateString(ar?'ar-MA':'fr-FR',{day:'numeric',month:'short'}):'';const specialty=request.specialty||(ar?'عضو جديد':'Nouveau membre');return `<a class="notice registration-notice" href="employee-requests.html"><span class="notice-icon registration-icon" aria-hidden="true">+</span><span><strong>${escapeHtml(ar?'طلب تسجيل جديد':'Nouvelle demande d’inscription')}</strong><small>${escapeHtml(request.name||'—')} · ${escapeHtml(specialty)}${date?` · ${escapeHtml(date)}`:''}</small></span></a>`;}).join('');
 }
 
+function setGuestNotificationError(error){state.guestNotificationError=error;const status=$('#guestNotificationStatus');if(!status)return;status.hidden=!error;status.textContent=state.language==='ar'?'تعذر تحديث بلاغات العملاء. تحقق من الاتصال.':'Impossible de mettre à jour les demandes clients. Vérifiez la connexion.';}
 async function loadGuestNotifications(){
- try{if(!state.establishment){const session=await fetch('api/mia_auth.php?action=session',{cache:'no-store'});if(!session.ok)throw Error('session');const data=await session.json();state.establishment=Number(data.user.establishment_id);if(!state.establishment)throw Error('establishment');}const response=await fetch(`api/mia_guest_requests.php?establishment_id=${state.establishment}`,{cache:'no-store'});if(!response.ok)throw Error('requests');const result=await response.json();state.guestRequests=Array.isArray(result.data?.requests)?result.data.requests:[];renderRegistrationNotifications();}catch(error){console.error('Guest notifications unavailable',error);}
+ try{if(!state.establishment){const session=await fetch('api/mia_auth.php?action=session',{cache:'no-store'});if(!session.ok)throw Error('session');const data=await session.json();state.establishment=Number(data.user.establishment_id);if(!state.establishment)throw Error('establishment');}const response=await fetch(`api/mia_guest_requests.php?establishment_id=${state.establishment}`,{cache:'no-store'});if(!response.ok)throw Error('requests');const result=await response.json();if(!Array.isArray(result.data?.requests))throw Error('invalid response');const requests=result.data.requests;const incoming=state.guestRequestsLoaded?requests.filter(item=>item.status==='new'&&!state.guestRequestIds.has(String(item.id))):[];state.guestRequests=requests;state.guestRequestIds=new Set(requests.map(item=>String(item.id)));state.guestRequestsLoaded=true;setGuestNotificationError(false);if(incoming.length)window.showGuestNotificationToast(incoming,state.language);}catch(error){setGuestNotificationError(true);console.error('Guest notifications unavailable',error);}renderRegistrationNotifications();
 }
+const refreshGuestNotifications=window.createGuestNotificationPoller(loadGuestNotifications);
 
 async function loadRegistrationNotifications(){
  try{const response=await fetch('api/mia_employee_requests.php',{cache:'no-store'});if(!response.ok){state.registrationRequests=[];renderRegistrationNotifications();return;}const result=await response.json();state.registrationRequests=Array.isArray(result.data)?result.data.filter(request=>request.status==='pending'):[];renderRegistrationNotifications();}catch{state.registrationRequests=[];renderRegistrationNotifications();}
@@ -55,7 +59,7 @@ $('#menuButton').addEventListener('click',()=>setSidebar(true));$('#mobileMenuBu
 $('#profileButton').addEventListener('click',e=>{e.stopPropagation();const m=$('#profileMenu');m.hidden=!m.hidden;$('#profileButton').setAttribute('aria-expanded',String(!m.hidden));});
 $('#estateButton').addEventListener('click',e=>{e.stopPropagation();const m=$('#estateMenu');m.hidden=!m.hidden;$('#estateButton').setAttribute('aria-expanded',String(!m.hidden));});
 $$('#estateMenu button').forEach(b=>b.addEventListener('click',()=>{$('#estateButton').innerHTML=escapeHtml(b.dataset.estate)+' <b>⌄</b>';$('#estateMenu').hidden=true;}));
-$('#notificationButton').addEventListener('click',e=>{e.stopPropagation();const m=$('#notificationMenu');m.hidden=!m.hidden;$('#notificationButton').setAttribute('aria-expanded',String(!m.hidden));if(!m.hidden){loadRegistrationNotifications();loadGuestNotifications();}});
+$('#notificationButton').addEventListener('click',e=>{e.stopPropagation();const m=$('#notificationMenu');m.hidden=!m.hidden;$('#notificationButton').setAttribute('aria-expanded',String(!m.hidden));if(!m.hidden){loadRegistrationNotifications();refreshGuestNotifications();}});
 
 document.addEventListener('click',e=>{if(!e.target.closest('.sidebar-footer'))$('#profileMenu').hidden=true;if(!e.target.closest('.estate-wrap'))$('#estateMenu').hidden=true;if(!e.target.closest('#notificationMenu')&&!e.target.closest('#notificationButton'))$('#notificationMenu').hidden=true;});
 
@@ -75,6 +79,6 @@ $('#urgentList').addEventListener('click',event=>{const row=event.target.closest
 
 $('#createForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget,fd=new FormData(form),location=(fd.get('custom_location')||'').trim()||fd.get('location');if(!location)return;const p=(fd.get('priority')||'P2').charAt(0);const payload={establishment_id:1,title:fd.get('title'),description:fd.get('description'),priority:p,location};try{const created=await fetch('../api/mia_work_orders.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const createdData=await created.json();const workOrderId=createdData?.data?.id;if(!created.ok||!workOrderId)throw new Error('Unable to create work order');fd.set('work_order_id',String(workOrderId));const report=await fetch('../api/mia_work_order_report.php',{method:'POST',body:fd});if(!report.ok)throw new Error('Unable to send intervention report');$('#createDialog').close();form.reset();loadOrders();}catch(err){alert('L’intervention n’a pas pu être envoyée. Vérifiez les deux photos et réessayez.');}});
 
-applyLanguage();loadOrders();loadRegistrationNotifications();loadGuestNotifications();setInterval(loadRegistrationNotifications,60000);setInterval(()=>{loadGuestNotifications();loadOrders();},30000);
+applyLanguage();loadOrders();loadRegistrationNotifications();refreshGuestNotifications();setInterval(loadRegistrationNotifications,60000);setInterval(loadOrders,30000);
 const today=new Intl.DateTimeFormat(state.language==='ar'?'ar-MA':'fr-FR',{weekday:'long',day:'numeric',month:'long'}).format(new Date());const label=today.charAt(0).toUpperCase()+today.slice(1);$('#todayLabel').textContent=label;
 })();

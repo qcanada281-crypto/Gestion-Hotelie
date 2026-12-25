@@ -6,11 +6,11 @@ require_once dirname(__DIR__) . '/config/database.php';
 
 try {
     $pdo = database('mia_hotels');
-    $candidates = $pdo->query('SELECT c.id FROM incident_conversations c LEFT JOIN incident_escalation_log l ON l.conversation_id=c.id WHERE c.acknowledged_at IS NULL AND c.escalation_due_at<=NOW() AND l.conversation_id IS NULL ORDER BY c.escalation_due_at,c.id LIMIT 100')->fetchAll(PDO::FETCH_COLUMN);
+    $candidates = $pdo->query('SELECT c.id FROM incident_conversations c JOIN guest_emergency_requests g ON g.id=c.guest_request_id AND g.establishment_id=c.establishment_id LEFT JOIN incident_escalation_log l ON l.conversation_id=c.id WHERE c.acknowledged_at IS NULL AND c.escalation_due_at<=NOW() AND g.status IN ("new","acknowledged","in_progress") AND l.conversation_id IS NULL ORDER BY c.escalation_due_at,c.id LIMIT 100')->fetchAll(PDO::FETCH_COLUMN);
     $count = 0;
     foreach ($candidates as $id) {
         $pdo->beginTransaction();
-        $query = $pdo->prepare('SELECT c.id,c.establishment_id,c.acknowledged_at,g.room_number,g.incident_type,u.name FROM incident_conversations c JOIN guest_emergency_requests g ON g.id=c.guest_request_id AND g.establishment_id=c.establishment_id JOIN users u ON u.id=c.assigned_user_id WHERE c.id=? AND c.escalation_due_at<=NOW() FOR UPDATE');
+        $query = $pdo->prepare('SELECT c.id,c.establishment_id,c.acknowledged_at,g.room_number,g.incident_type,u.name FROM incident_conversations c JOIN guest_emergency_requests g ON g.id=c.guest_request_id AND g.establishment_id=c.establishment_id JOIN users u ON u.id=c.assigned_user_id WHERE c.id=? AND c.escalation_due_at<=NOW() AND g.status IN ("new","acknowledged","in_progress") FOR UPDATE');
         $query->execute([(int)$id]);
         $row = $query->fetch();
         if (!$row || $row['acknowledged_at'] !== null) { $pdo->rollBack(); continue; }

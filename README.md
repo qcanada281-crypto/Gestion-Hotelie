@@ -26,11 +26,13 @@ Premium, responsive hotel operations platform built with HTML, CSS, JavaScript, 
 
 ## Installing the PWA
 
-Open the public landing page over HTTPS, then use the browser's install option
-or the installation button when available. On iPhone, use Share > Add to Home
-Screen. Installation depends on browser support and configuration. Localhost
-is suitable for development; access from a separate phone needs a reachable,
-properly secured server and HTTPS.
+Open the public landing page over HTTPS and select “Installer l’application”.
+On Android, the button opens the browser's installation prompt when available;
+otherwise it explains how to use Chrome's menu. On iPhone or iPad, open the
+page in Safari and use Share > Add to Home Screen. Browser support and menu
+labels vary. The button is hidden when the page is already running as an
+installed app. Localhost is suitable for development; access from a separate
+phone needs a reachable, properly secured server and HTTPS.
 
 The service worker caches only a generic offline message. Hotel pages and API
 responses require the server and are not cached by the service worker. The
@@ -54,6 +56,16 @@ contains the required tables and data. Test the restore in a separately named
 test database, never by importing over `mia_hotels`. Compare table counts and
 representative records before treating the backup as verified. Protect backups
 and establish a retention policy before production deployment.
+
+Guest-incident escalation is checked by `scripts/check_incident_escalations.php`.
+On this local Windows installation, the `MIA Incident Escalation` scheduled
+task runs it every minute as the signed-in `ch` account with limited privileges.
+It requires Windows, that user session and MySQL to be running. Monitor Task
+Scheduler's last result and provide an equivalent scheduler on another host.
+The administration pages refresh active, unacknowledged alerts every 30 seconds;
+confirmation removes the active alert but preserves the escalation record.
+WhatsApp delivery is not configured. Running the checker manually may create
+real notifications for overdue assignments.
 
 The local XAMPP deployment currently uses `htdocs` as its document root and
 some existing pages call legacy `/api/` routes. Root `.htaccess` rules deny

@@ -129,28 +129,5 @@
     } finally { submit.disabled = false; }
   });
 
-  const installButton = document.getElementById('installAppButton');
-  const installHelp = document.getElementById('installAppHelp');
-  const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  let installPrompt;
-  const hideInstall = () => { if (installButton) installButton.hidden = true; if (installHelp) installHelp.hidden = true; };
-  if (isStandalone) hideInstall();
-  else if (isIos && installButton) installButton.hidden = false;
-  window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; if (installButton) installButton.hidden = false; });
-  window.addEventListener('appinstalled', hideInstall);
-  installButton?.addEventListener('click', async () => {
-    if (isIos) {
-      installHelp.textContent = text('installIos');
-      installHelp.hidden = false;
-      return;
-    }
-    if (!installPrompt) return;
-    installPrompt.prompt();
-    const choice = await installPrompt.userChoice;
-    installPrompt = undefined;
-    if (choice.outcome === 'accepted') hideInstall();
-  });
-
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 })();

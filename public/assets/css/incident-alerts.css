@@ -1,0 +1,7 @@
+.incident-alerts { margin: 0 0 18px; padding: 16px 18px; border: 1px solid #e9b768; border-inline-start: 4px solid #c57611; border-radius: 12px; background: #fff8ea; color: #633e0a; }
+.incident-alerts[hidden] { display: none; }
+.incident-alerts > strong { display: block; font-size: 14px; }
+.incident-alerts ul { display: grid; gap: 8px; max-height: 210px; margin: 10px 0 0; padding-inline-start: 20px; overflow-y: auto; }
+.incident-alerts a { color: #663f07; font-size: 13px; line-height: 1.5; text-decoration: underline; }
+.incident-alerts a:focus-visible { outline: 3px solid #9c5d09; outline-offset: 3px; }
+.incident-alerts-error { margin: 8px 0 0; font-size: 13px; }
