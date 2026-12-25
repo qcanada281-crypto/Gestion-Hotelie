@@ -1,0 +1,19 @@
+# Exclude private and server-only data from the CLI upload.
+.env*
+.github/
+.htaccess
+*.log
+*.md
+api/
+app/
+backups/
+config/
+database/
+docs/
+storage/
+tests/
+tmp/
+public/api/
+public/uploads/
+scripts/*
+!scripts/build-vercel-static.js
