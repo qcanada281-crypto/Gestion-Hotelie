@@ -6,7 +6,8 @@
 
   const copy = {
     fr: {
-      ios: 'Sur iPhone ou iPad : ouvrez cette page dans Safari, touchez Partager, puis « Sur l’écran d’accueil » et Ajouter.',
+      ios: 'Sur iPhone / iPad (Safari) : 1) Touchez l’icône Partager (↑) en bas. 2) Choisissez « Sur l’écran d’accueil ». 3) Touchez « Ajouter ».',
+      iosOtherBrowser: 'Sur iPhone / iPad : ouvrez cette page dans Safari, puis touchez Partager (↑) → « Sur l’écran d’accueil » → « Ajouter ».',
       android: 'Sur Android : ouvrez cette page dans Chrome, touchez le menu ⋮, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».',
       other: 'Ouvrez le menu de votre navigateur et cherchez « Installer l’application » ou « Ajouter à l’écran d’accueil ». La disponibilité dépend du navigateur.',
       secure: 'Pour installer sur votre téléphone, ouvrez l’adresse sécurisée HTTPS de MIA HOTELS dans votre navigateur.',
@@ -15,7 +16,8 @@
       dismissed: 'Installation annulée. Vous pouvez réessayer depuis le menu de votre navigateur.'
     },
     ar: {
-      ios: 'على iPhone أو iPad: افتح هذه الصفحة في Safari، اضغط على المشاركة، ثم «إضافة إلى الشاشة الرئيسية» وأضف التطبيق.',
+      ios: 'على iPhone / iPad (Safari): 1) اضغط على أيقونة المشاركة (↑) بالأسفل. 2) اختر «إضافة إلى الشاشة الرئيسية». 3) اضغط على «إضافة».',
+      iosOtherBrowser: 'على iPhone / iPad: افتح هذه الصفحة في متصفح Safari أولاً، ثم اضغط على المشاركة (↑) ← «إضافة إلى الشاشة الرئيسية» ← «إضافة».',
       android: 'على Android: افتح هذه الصفحة في Chrome، اضغط على القائمة ⋮، ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».',
       other: 'افتح قائمة المتصفح وابحث عن «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». يختلف توفر هذه الخاصية حسب المتصفح.',
       secure: 'لتثبيت التطبيق على هاتفك، افتح رابط MIA HOTELS الآمن الذي يبدأ بـ HTTPS في المتصفح.',
@@ -26,6 +28,7 @@
   };
   const ua = navigator.userAgent || '';
   const ios = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const iosNonSafari = ios && /CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram|WhatsApp/i.test(ua);
   const android = /Android/i.test(ua);
   const standalone = () => navigator.standalone === true ||
     (typeof window.matchMedia === 'function' && ['standalone','fullscreen','minimal-ui'].some(mode => window.matchMedia(`(display-mode: ${mode})`).matches));
@@ -61,7 +64,7 @@
     }
   }
   function manualInstructions() {
-    return window.isSecureContext === false ? 'secure' : ios ? 'ios' : android ? 'android' : 'other';
+    return window.isSecureContext === false ? 'secure' : iosNonSafari ? 'iosOtherBrowser' : ios ? 'ios' : android ? 'android' : 'other';
   }
 
   function initialize() {

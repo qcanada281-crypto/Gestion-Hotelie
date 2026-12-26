@@ -25,3 +25,33 @@ html[dir=rtl] .landing-page{font-family:Tahoma,"Segoe UI",sans-serif}html[dir=rt
 @keyframes miaBlinkCursor {
   50% { opacity: 0; }
 }
+
+/* iOS Safe Area insets (prevents status bar / Dynamic Island overlap on iPhone) */
+.mx-header {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+}
+.mx-footer {
+  padding-bottom: calc(35px + env(safe-area-inset-bottom, 0px));
+}
+@media (max-width: 900px) {
+  .mx-nav {
+    top: calc(70px + env(safe-area-inset-top, 0px));
+  }
+}
+@media (max-width: 650px) {
+  .mx-nav {
+    top: calc(66px + env(safe-area-inset-top, 0px));
+  }
+}
+
+/* Clear, readable PWA install callout on iPhone / Android */
+.mx-install-help {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(215, 179, 108, 0.45);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f6ead0;
+  font-size: 13px;
+  line-height: 1.6;
+}
