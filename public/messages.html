@@ -1,3 +1,81 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Messages · MIA HOTELS</title><link rel="stylesheet" href="assets/css/messages.css?v=1"><script src="assets/js/mia-session.js?v=1" defer></script><script src="assets/js/messages.js?v=1" defer></script></head>
-<body><header class="bar"><a href="home.html" id="back">← Accueil</a><strong>MIA <span>MESSAGES</span></strong><button id="language" type="button">العربية</button></header><main class="layout"><aside class="conversations"><div class="heading"><small>MIA HOTELS</small><h1 id="listTitle">Conversations</h1><p id="listHint">Interventions attribuées</p></div><div id="list" aria-live="polite"></div></aside><section class="chat"><header id="chatHeader"><h2 id="chatTitle">Sélectionnez une conversation</h2><p id="chatSubtitle">Retrouvez ici les détails de l’intervention.</p></header><div id="task" hidden><div id="taskDetails"></div><button id="ack" type="button" hidden>Confirmer la prise en charge</button><span id="ackStatus"></span></div><div class="messages" id="messages" aria-live="polite"><div class="empty">✦<p id="empty">Choisissez une intervention pour commencer.</p></div></div><form id="form"><label class="sr" for="message">Message</label><textarea id="message" rows="2" maxlength="4000" placeholder="Écrire un message…" disabled required></textarea><button id="send" disabled type="submit">Envoyer</button></form><p id="error" role="status"></p></section><aside class="information"><p class="eyebrow">MIA · SERVICE TECHNIQUE</p><h2 id="infoTitle">Détails de l’intervention</h2><div id="info"><p>—</p></div><p class="note" id="note">La confirmation indique que le technicien a pris connaissance de la mission.</p></aside></main></body></html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#102e43">
+  <title>Messages · MIA HOTELS</title>
+  <link rel="stylesheet" href="assets/css/messages.css?v=7">
+  <script src="assets/js/mia-session.js?v=1" defer></script>
+  <script src="assets/js/messages.js?v=6" defer></script>
+</head>
+<body>
+  <header class="bar">
+    <a href="home.html" id="back">← Accueil</a>
+    <div class="bar-identity">
+      <strong>MIA <span>MESSAGES</span></strong>
+      <div class="account-chip" aria-live="polite"><span id="currentAvatar" class="account-avatar" aria-hidden="true"></span><span class="account-copy"><b id="currentAccount"></b><small id="currentEmail"></small></span></div>
+    </div>
+    <button id="language" type="button">العربية</button>
+  </header>
+
+  <main class="layout">
+    <aside class="conversations" aria-labelledby="listTitle">
+      <div class="heading">
+        <small>MIA HOTELS · SERVICE TECHNIQUE</small>
+        <h1 id="listTitle">Conversations</h1>
+        <p id="listHint">Une conversation par intervention</p>
+        <p id="unreadSummary" class="unread-summary" role="status" aria-live="polite" hidden></p>
+      </div>
+      <div id="list" aria-live="polite"></div>
+    </aside>
+
+    <section class="chat" aria-labelledby="chatTitle">
+      <header id="chatHeader">
+        <div class="chat-heading-copy">
+          <h2 id="chatTitle">Sélectionnez une conversation</h2>
+          <p id="chatSubtitle">Retrouvez ici les détails de l’intervention.</p>
+        </div>
+        <button id="viewProfile" class="view-profile" type="button" hidden>Voir le profil</button>
+      </header>
+      <div id="task" hidden>
+        <div id="taskDetails"></div>
+        <div class="task-actions">
+          <button id="ack" type="button" hidden>Confirmer la prise en charge</button>
+          <span id="ackStatus" aria-live="polite"></span>
+        </div>
+      </div>
+      <button id="loadOlder" class="load-older" type="button" hidden>Voir les messages précédents</button>
+      <div class="messages" id="messages" aria-live="polite">
+        <div class="empty"><span aria-hidden="true">✦</span><p id="empty">Choisissez une intervention pour commencer.</p></div>
+      </div>
+      <div id="attachmentDraft" class="attachment-draft" hidden><span id="attachmentName"></span><button id="clearAttachment" type="button">Retirer</button></div>
+      <form id="form">
+        <label class="sr" for="attachmentInput">Joindre un fichier</label>
+        <input id="attachmentInput" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,.docx,.xlsx,.txt,.csv" hidden>
+        <button id="attachButton" class="attach-button" type="button" aria-label="Joindre une image ou un fichier" title="Joindre une image ou un fichier" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5 12.3 20.2a5.3 5.3 0 0 1-7.5-7.5l9.1-9.1a3.5 3.5 0 0 1 5 5l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.2-8.2"/></svg></button>
+        <label class="sr" for="message">Message</label>
+        <textarea id="message" rows="2" maxlength="4000" placeholder="Écrire un message…" disabled></textarea>
+        <button id="send" disabled type="submit">Envoyer</button>
+      </form>
+      <p id="attachmentHint" class="attachment-hint">JPG, PNG, WebP, PDF, DOCX, XLSX, TXT, CSV · 5 Mo maximum</p>
+      <p id="error" role="status"></p>
+    </section>
+
+    <aside class="information" aria-labelledby="infoTitle">
+      <p class="eyebrow">MIA · SERVICE TECHNIQUE</p>
+      <h2 id="infoTitle">Détails de l’intervention</h2>
+      <div id="info"><p>—</p></div>
+      <p class="note" id="note">La confirmation indique que le technicien a pris connaissance de la mission.</p>
+    </aside>
+  </main>
+  <dialog id="profileDialog" class="profile-dialog" aria-labelledby="profileDialogTitle">
+    <div class="profile-dialog-head"><h2 id="profileDialogTitle">Profil employé</h2><button id="profileClose" type="button" aria-label="Fermer">×</button></div>
+    <div id="profileLoading" class="profile-loading" role="status"></div>
+    <div id="profileContent" hidden>
+      <div class="profile-identity"><div class="profile-avatar"><img id="profilePhoto" alt="" hidden><span id="profileInitials"></span></div><div><strong id="profileName"></strong><small id="profileNumber"></small></div></div>
+      <dl id="profileDetails" class="profile-details"></dl>
+    </div>
+  </dialog>
+</body>
+</html>

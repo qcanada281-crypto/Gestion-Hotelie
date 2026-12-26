@@ -29,5 +29,23 @@ vm.runInNewContext(fs.readFileSync('public/assets/js/guest-assignment.js', 'utf8
   dialog.open = false;
   await tick();
   assert.equal(calls, 2);
+  let observer;
+  const created = { dataset: {}, isConnected: true, innerHTML: '' };
+  const detail = { querySelector: () => null, append() {} };
+  const testContent = { querySelector: selector => selector.includes('.guest-request-detail') ? detail : null };
+  const linkContext = {
+    document: {
+      documentElement: { dir: 'ltr' },
+      querySelector: selector => selector === '#detailContent' ? testContent : selector === '#detailNumber' ? { textContent: 'URG-000007' } : null,
+      createElement: () => created
+    },
+    MutationObserver: class { constructor(fn) { observer = fn; } observe() {} },
+    setInterval() {}, encodeURIComponent,
+    fetch: async () => ({ ok: true, status: 200, json: async () => ({ data: { assignment: { id: 42, name: 'Tech', specialty: 'Plomberie' } } }) })
+  };
+  vm.runInNewContext(fs.readFileSync('public/assets/js/guest-assignment.js', 'utf8'), linkContext);
+  observer();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(created.innerHTML, /href="messages\.html\?conversation=42"/, 'The assignment must open its own conversation');
   console.log('Passed: manager confirmation status refresh in French and Arabic.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

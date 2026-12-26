@@ -7,13 +7,14 @@
   <title>Centre d’activité · MIA HOTELS</title>
   <link rel="stylesheet" href="assets/css/app.css">
   <link rel="stylesheet" href="assets/css/admin-activity.css">
+  <link rel="stylesheet" href="assets/css/chat-unread.css?v=2">
 </head>
 <body>
   <main class="activity-shell">
     <header class="activity-topbar">
       <a class="activity-brand" href="home.html" aria-label="MIA HOTELS"><span>MIA</span><b>MIA HOTELS</b></a>
       <div class="activity-title"><a href="home.html" id="backHome">← Vue générale</a><strong id="pageTitle">Centre de contrôle</strong></div>
-      <div class="activity-actions"><button id="langButton" type="button" aria-label="Changer la langue">AR</button><a href="home.html" id="returnHome">Accueil</a></div>
+      <div class="activity-actions"><a id="messagesLink" class="chat-unread-link" href="messages.html">✉ Messages</a><button id="langButton" type="button" aria-label="Changer la langue">AR</button><a href="home.html" id="returnHome">Accueil</a></div>
     </header>
 
     <section class="activity-intro" aria-labelledby="activityHeading">
@@ -42,6 +43,7 @@
 
   <dialog id="activityDetail"><article><header><div><p id="detailKicker">DÉTAIL DE L’ÉVÉNEMENT</p><h2 id="detailTitle"></h2></div><button id="closeDetail" type="button" aria-label="Fermer">×</button></header><dl id="detailBody"></dl></article></dialog>
   <script src="assets/js/mia-session.js" defer></script>
+  <script src="assets/js/chat-unread.js?v=2" defer></script>
   <script src="assets/js/admin-activity.js?v=20261221-2" defer></script>
 </body>
 </html>

@@ -13,7 +13,7 @@ try {
     $zip = new ZipArchive();
     if ($zip->open($archivePath, ZipArchive::CREATE | ZipArchive::EXCL) !== true) throw new RuntimeException('Unable to create archive.');
     $hashes = [];
-    $sources = ['public/uploads' => $root . '/public/uploads', 'storage/employee-photos' => $root . '/storage/employee-photos'];
+    $sources = ['public/uploads' => $root . '/public/uploads', 'storage/employee-photos' => $root . '/storage/employee-photos', 'storage/chat-attachments' => $root . '/storage/chat-attachments'];
     foreach ($sources as $prefix => $source) {
         if (!is_dir($source)) continue;
         $sourceRoot = realpath($source);

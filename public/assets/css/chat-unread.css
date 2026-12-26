@@ -1,0 +1,9 @@
+.chat-unread-badge[hidden], .chat-unread-notice[hidden] { display: none !important; }
+.chat-unread-link { display: inline-flex; align-items: center; gap: 4px; padding: 8px 10px; border: 1px solid #b8dcd2; border-radius: 9px; color: #075e55; background: #f2faf7; font-size: 12px; font-weight: 700; text-decoration: none; }
+.activity-actions a.chat-unread-link { display: inline-flex; align-items: center; }
+.shift-header .chat-unread-link .chat-unread-badge { margin-inline-start: 6px; font-size: 11px; font-weight: 700; }
+.chat-unread-badge { display: inline-grid; place-items: center; min-width: 21px; height: 21px; margin-inline-start: 6px; padding: 0 5px; border-radius: 999px; background: #b33538; color: #fff; font: 700 11px/1 "Segoe UI", Tahoma, sans-serif; }
+.chat-unread-notice { position: fixed; z-index: 1000; inset-inline-end: 20px; bottom: 20px; max-width: calc(100vw - 40px); padding: 13px 17px; border: 1px solid #a5d6ca; border-radius: 12px; background: #effbf7; box-shadow: 0 8px 25px #0e343a33; font: 600 14px/1.4 "Segoe UI", Tahoma, sans-serif; }
+.chat-unread-notice a { color: #075e55; text-decoration: none; }
+.chat-unread-notice a:focus-visible { outline: 3px solid #35a590; outline-offset: 4px; }
+@media (max-width: 480px) { .shift-header > a:first-child span { display: none; } }

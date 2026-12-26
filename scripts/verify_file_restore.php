@@ -27,7 +27,7 @@ try {
     try {
         for ($index = 0; $index < $zip->numFiles; $index++) {
             $entry = $zip->getNameIndex($index);
-            if (!is_string($entry) || str_contains($entry, '\\') || !preg_match('#^(public/uploads|storage/employee-photos)/#D', $entry)) throw new RuntimeException('Unexpected archive entry.');
+            if (!is_string($entry) || str_contains($entry, '\\') || !preg_match('#^(public/uploads|storage/employee-photos|storage/chat-attachments)/#D', $entry)) throw new RuntimeException('Unexpected archive entry.');
             $parts = explode('/', $entry);
             foreach ($parts as $part) {
                 if ($part === '' || $part === '.' || $part === '..' || str_contains($part, ':')) throw new RuntimeException('Unsafe archive path.');
