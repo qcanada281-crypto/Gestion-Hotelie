@@ -1,0 +1,60 @@
+/* The browser supplies the native splash. This is a brief, non-interactive
+   web animation shown afterwards, when the installed app opens. */
+.mia-launch {
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #081823;
+  pointer-events: none;
+}
+.mia-launch-mark {
+  display: grid;
+  place-items: center;
+  width: min(62vw, 238px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #0b2945;
+}
+.mia-launch-mark svg { display: block; width: 82%; height: 82%; }
+.mia-launch-sweep { animation: mia-launch-sweep 1.05s ease-in-out both; }
+.mia-launch.is-exiting { opacity: 0; transition: opacity .24s ease-out; }
+@keyframes mia-launch-sweep {
+  from { transform: translateX(-180px); }
+  to { transform: translateX(690px); }
+}
+.mx-footer nav a.mx-official-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: #285c56;
+}
+.mx-official-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #c8d8d2;
+  border-radius: 50%;
+  color: #176b61;
+  background: #f3f8f5;
+  transition: color .18s ease, background-color .18s ease, border-color .18s ease, transform .18s ease;
+}
+.mx-official-icon svg { display: block; width: 20px; height: 20px; }
+.mx-official-link:hover .mx-official-icon,
+.mx-official-link:focus .mx-official-icon {
+  color: #fff;
+  background: #176b61;
+  border-color: #176b61;
+  transform: translateY(-2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mia-launch { display: none; }
+  .mx-official-icon { transition: none; }
+  .mx-official-link:hover .mx-official-icon,
+  .mx-official-link:focus .mx-official-icon { transform: none; }
+}
