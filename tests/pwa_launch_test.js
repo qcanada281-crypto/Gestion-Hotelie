@@ -6,10 +6,11 @@ const vm = require('node:vm');
 const source = fs.readFileSync('public/assets/js/pwa-launch.js', 'utf8');
 const html = fs.readFileSync('public/landing.html', 'utf8');
 
-function open({ mode = '', reduced = false, ios = false, overlay = false, storage, storageBlocked = false, referrer = '', hidden = false } = {}) {
+function open({ mode = '', reduced = false, ios = false, overlay = false, storage, storageBlocked = false, referrer = '', hidden = false, hostname = 'example.test', pathname = '/landing.html', deferFrames = false, cssUnavailable = false } = {}) {
   const session = storage || new Map();
   const elements = [];
   const timers = [];
+  const frames = [];
   const events = {};
   let now = 0;
   const document = {
@@ -34,25 +35,36 @@ function open({ mode = '', reduced = false, ios = false, overlay = false, storag
       setItem(key, value) { if (storageBlocked) throw Error('blocked'); session.set(key, value); }
     },
     window: {
-      location: { origin: 'https://example.test' },
+      location: { origin: 'https://example.test', hostname, pathname },
       matchMedia(query) { return { matches: query === '(prefers-reduced-motion: reduce)' ? reduced : query === `(display-mode: ${mode})` }; },
-      requestAnimationFrame(callback) { callback(); },
+      getComputedStyle() { return {position:cssUnavailable ? 'static' : 'fixed'}; },
+      requestAnimationFrame(callback) { if (deferFrames) frames.push(callback); else callback(); },
       setTimeout(callback, delay) { timers.push({ callback, delay }); }
     }
   };
   vm.runInNewContext(source, context);
-  return { document, events, elements, timers, session, advance(ms) { now += ms; } };
+  return { document, events, elements, timers, frames, session, advance(ms) { now += ms; } };
 }
 
 assert.equal(open().elements.length, 0, 'ordinary browser must not show installed-app entrance');
+assert.equal(open({ hostname:'localhost' }).elements.length, 1, 'the normal local landing URL should show the preview');
+assert.equal(open({ hostname:'127.0.0.1' }).elements.length, 1, 'loopback preview should work in a normal browser');
+assert.equal(open({ hostname:'localhost', storage: new Map([['mia-launch-shown-v2','1']]), referrer:'https://example.test/landing.html' }).elements.length, 1, 'local preview should replay even in an existing session');
+assert.equal(open({ hostname:'localhost', pathname:'/login.html' }).elements.length, 0, 'ordinary local visits to other pages must not show the entrance');
+assert.equal(open({ hostname:'example.test' }).elements.length, 0, 'preview must not change public browser visits');
+assert.equal(open({ hostname:'localhost', reduced:true }).elements.length, 0, 'local preview must respect reduced motion');
 assert.equal(open({ mode: 'standalone', reduced: true }).elements.length, 0, 'reduced motion skips entrance');
 assert.equal(open({ mode: 'standalone', storageBlocked: true }).elements.length, 1, 'blocked storage must not prevent the entrance');
+const noStyles = open({ mode:'standalone', cssUnavailable:true });
+assert.equal(noStyles.elements[0].removed, true, 'missing styles must not leave unstyled content on the page');
+assert.equal(noStyles.timers.length, 0);
 for (const option of [{mode:'standalone'}, {ios:true}, {mode:'window-controls-overlay'}, {overlay:true}]) {
   const app = open(option);
   assert.equal(app.elements.length, 1, 'installed app shows entrance once');
   assert.equal(app.elements[0].attributes['aria-hidden'], 'true');
   assert.match(app.elements[0].innerHTML, /clipPath id="mia-launch-shape"/);
-  assert.deepEqual(app.timers.map(timer => timer.delay), [1420, 1700], 'entrance has a bounded lifetime');
+  assert.match(app.elements[0].innerHTML, /class="mia-launch-wave"/);
+  assert.deepEqual(app.timers.map(timer => timer.delay), [2100, 2450], 'entrance has a bounded lifetime');
   app.timers[0].callback();
   assert.ok(app.elements[0].classList.values.includes('is-exiting'));
   app.timers[1].callback();
@@ -87,6 +99,21 @@ assert.equal(hiddenLaunch.elements.length, 0, 'do not animate while hidden');
 hiddenLaunch.document.hidden = false;
 hiddenLaunch.events.visibilitychange();
 assert.equal(hiddenLaunch.elements.length, 1, 'start the entrance when the app becomes visible');
+const interruptedPaint = open({ mode:'standalone', deferFrames:true });
+assert.equal(interruptedPaint.elements.length, 1, 'render the static mark before starting the wave');
+assert.equal(interruptedPaint.timers.length, 0, 'do not start the timer before rendering');
+interruptedPaint.document.hidden = true;
+interruptedPaint.events.visibilitychange();
+interruptedPaint.frames.shift()();
+interruptedPaint.frames.shift()();
+assert.equal(interruptedPaint.elements[0].removed, true, 'cancel a frame if the page became hidden');
+interruptedPaint.document.hidden = false;
+interruptedPaint.events.visibilitychange();
+assert.equal(interruptedPaint.elements.length, 2, 'retry the entrance when visible');
+interruptedPaint.frames.shift()();
+interruptedPaint.frames.shift()();
+assert.ok(interruptedPaint.elements[1].classList.values.includes('is-animating'));
+assert.deepEqual(interruptedPaint.timers.map(timer => timer.delay), [2100, 2450]);
 assert.match(html, /href="https:\/\/gestion-hoteliers\.vercel\.app\/"/);
 assert.match(html, /data-i18n="officialSite"/);
 for (const page of ['landing.html', 'login.html', 'home.html']) {
