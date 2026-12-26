@@ -93,3 +93,11 @@ html[dir="rtl"] .login-page .admin-choice { text-align: right; }
   .login-page .admin-account-options { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .login-page *, .login-page *::before, .login-page *::after { animation: none !important; transition: none !important; } }
+
+.login-page .password-input { position: relative; }
+.login-page .password-input input { padding-inline-end: 60px; }
+.login-page .password-toggle { position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 44px; height: 44px; padding: 10px; border: 0; border-radius: 6px; background: transparent; color: #126b5f; cursor: pointer; }
+.login-page .password-toggle svg { width: 22px; height: 22px; }
+.login-page .password-toggle .password-eye-slash { display: none; }
+.login-page .password-toggle[aria-pressed="true"] .password-eye-slash { display: block; }
+.login-page .password-toggle:focus-visible { outline: 3px solid #8ccabb; outline-offset: 1px; }
