@@ -33,6 +33,35 @@
     button.setAttribute('aria-label', currentLang === 'ar' ? (open ? 'إغلاق القائمة' : 'فتح القائمة') : (open ? 'Fermer le menu' : 'Ouvrir le menu'));
     button.textContent = open ? '×' : '☰';
   }
+  let heroTypingTimer = 0;
+  function typeHeroTitle(html) {
+    const el = document.querySelector('[data-i18n="heroTitle"]');
+    if (!el || !html) return;
+    clearTimeout(heroTypingTimer);
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.innerHTML = html;
+      return;
+    }
+    const parts = html.split(/<em>(.*?)<\/em>/i);
+    const plainPrefix = parts[0] || '';
+    const emText = parts[1] || '';
+    const total = plainPrefix.length + emText.length;
+    let index = 0;
+    const step = () => {
+      index += 1;
+      const pre = plainPrefix.slice(0, index);
+      const emCount = Math.max(0, index - plainPrefix.length);
+      const em = emCount > 0 ? `<em>${emText.slice(0, emCount)}</em>` : '';
+      const cursor = index < total ? '<span class="mia-typing-cursor" aria-hidden="true">|</span>' : '';
+      el.innerHTML = pre + em + cursor;
+      if (index < total) {
+        heroTypingTimer = setTimeout(step, 38);
+      }
+    };
+    el.innerHTML = '<span class="mia-typing-cursor" aria-hidden="true">|</span>';
+    heroTypingTimer = setTimeout(step, 180);
+  }
+
   const setLang = lang => {
     currentLang = lang;
     document.documentElement.lang = lang;
@@ -44,7 +73,12 @@
       button.classList.toggle('active', active);
       button.setAttribute('aria-pressed', String(active));
     });
-    document.querySelectorAll('[data-i18n]').forEach(el => { const value = translations[lang][el.dataset.i18n]; if (value) el.innerHTML = value; });
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      if (el.dataset.i18n === 'heroTitle') return;
+      const value = translations[lang][el.dataset.i18n];
+      if (value) el.innerHTML = value;
+    });
+    typeHeroTitle(translations[lang].heroTitle);
     document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { const value = translations[lang][el.dataset.i18nPlaceholder]; if (value) el.placeholder = value; });
     document.querySelectorAll('[data-i18n-aria-label]').forEach(el => { const value = translations[lang][el.dataset.i18nAriaLabel]; if (value) el.setAttribute('aria-label', value); });
     document.querySelectorAll('[data-i18n-alt]').forEach(el => { const value = translations[lang][el.dataset.i18nAlt]; if (value) el.setAttribute('alt', value); });
