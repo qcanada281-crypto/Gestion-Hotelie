@@ -67,7 +67,11 @@ function setup({ ua = 'Android Chrome', secure = true, standalone = false, lang 
 
   const manifest = JSON.parse(fs.readFileSync('public/manifest.json', 'utf8'));
   assert.equal(manifest.display, 'standalone');
+  assert.equal(manifest.id, './landing.html', 'updates must keep the installed PWA identity');
   assert.equal(manifest.start_url, './landing.html');
+  assert.equal(manifest.scope, './');
+  assert.equal(manifest.short_name, 'MIA Hotels');
+  assert.ok(manifest.icons.some(icon => icon.sizes === '512x512' && icon.purpose === 'maskable'), 'Android needs a maskable launcher icon');
   for (const icon of manifest.icons) {
     const png = fs.readFileSync('public/' + icon.src);
     const [width, height] = icon.sizes.split('x').map(Number);
