@@ -21,7 +21,10 @@ function envValue(string $key, mixed $default = null): mixed
 function database(?string $databaseName = null): PDO
 {
     static $connections = [];
-    $databaseName ??= (string) envValue('DB_DATABASE', 'hotel_saas');
+    $configured = (string) envValue('DB_DATABASE', 'mia_hotels');
+    if ($databaseName === null || $databaseName === 'mia_hotels') {
+        $databaseName = $configured;
+    }
     if (!isset($connections[$databaseName])) {
         $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4',
             envValue('DB_HOST', '127.0.0.1'), envValue('DB_PORT', '3306'), $databaseName);
