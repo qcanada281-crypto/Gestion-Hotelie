@@ -46,13 +46,13 @@ function open({ mode = '', reduced = false, ios = false, overlay = false, storag
   return { document, events, elements, timers, frames, session, advance(ms) { now += ms; } };
 }
 
-assert.equal(open().elements.length, 0, 'ordinary browser must not show installed-app entrance');
-assert.equal(open({ hostname:'localhost' }).elements.length, 1, 'the normal local landing URL should show the preview');
+assert.equal(open({ pathname:'/login.html' }).elements.length, 0, 'ordinary browser must not show entrance on non-entry pages');
+assert.equal(open({ hostname:'localhost' }).elements.length, 1, 'the normal local landing URL should show the entrance');
 assert.equal(open({ hostname:'127.0.0.1' }).elements.length, 1, 'loopback preview should work in a normal browser');
-assert.equal(open({ hostname:'localhost', storage: new Map([['mia-launch-shown-v2','1']]), referrer:'https://example.test/landing.html' }).elements.length, 1, 'local preview should replay even in an existing session');
+assert.equal(open({ hostname:'localhost', storage: new Map([['mia-launch-shown-v2','1']]), referrer:'https://example.test/landing.html' }).elements.length, 1, 'entry page should replay even in an existing session');
 assert.equal(open({ hostname:'localhost', pathname:'/login.html' }).elements.length, 0, 'ordinary local visits to other pages must not show the entrance');
-assert.equal(open({ hostname:'example.test' }).elements.length, 0, 'preview must not change public browser visits');
-assert.equal(open({ hostname:'localhost', reduced:true }).elements.length, 0, 'local preview must respect reduced motion');
+assert.equal(open({ hostname:'example.test' }).elements.length, 1, 'public entry page shows the entrance as requested');
+assert.equal(open({ hostname:'localhost', reduced:true }).elements.length, 0, 'entry page entrance must respect reduced motion');
 assert.equal(open({ mode: 'standalone', reduced: true }).elements.length, 0, 'reduced motion skips entrance');
 assert.equal(open({ mode: 'standalone', storageBlocked: true }).elements.length, 1, 'blocked storage must not prevent the entrance');
 const noStyles = open({ mode:'standalone', cssUnavailable:true });
@@ -69,7 +69,7 @@ for (const option of [{mode:'standalone'}, {ios:true}, {mode:'window-controls-ov
   assert.ok(app.elements[0].classList.values.includes('is-exiting'));
   app.timers[1].callback();
   assert.equal(app.elements[0].removed, true);
-  assert.equal(open({ ...option, storage: app.session, referrer: 'https://example.test/login.html' }).elements.length, 0, 'internal navigation should not replay');
+  assert.equal(open({ ...option, pathname: '/home.html', storage: app.session, referrer: 'https://example.test/login.html' }).elements.length, 0, 'internal navigation should not replay');
   assert.equal(open({ ...option, storage: app.session }).elements.length, 1, 'direct relaunch should replay despite restored session storage');
 }
 const resumed = open({ mode:'standalone' });
