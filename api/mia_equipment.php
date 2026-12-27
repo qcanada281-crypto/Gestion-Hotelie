@@ -63,7 +63,7 @@ try {
             'lots' => $lots,
             'locations' => $locations->fetchAll(),
             'csrf' => Csrf::token(),
-            'can_manage' => $user['role'] === 'super_admin',
+            'can_manage' => MiaAccess::can($user, 'equipment.manage'),
         ]]);
     }
 
@@ -71,7 +71,7 @@ try {
         Response::error('Méthode non autorisée', 405);
     }
     MiaAccess::requireCsrf();
-    $admin = MiaAccess::superAdmin($pdo);
+    $admin = MiaAccess::requirePermission($pdo, 'equipment.manage');
     $b = json_decode(file_get_contents('php://input'), true) ?: [];
 
     $id = (int) ($b['id'] ?? 0);

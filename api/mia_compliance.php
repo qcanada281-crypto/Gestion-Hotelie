@@ -63,7 +63,7 @@ try {
             'equipment' => $equipmentStmt->fetchAll(),
             'default_ranges' => ComplianceService::DEFAULT_RANGES,
             'csrf' => Csrf::token(),
-            'can_manage' => $user['role'] === 'super_admin',
+            'can_manage' => MiaAccess::can($user, 'compliance.manage'),
         ]]);
     }
 
@@ -124,7 +124,7 @@ try {
         Response::json(['success' => true, 'data' => ['synced_uuids' => $synced, 'count' => count($synced)]]);
     }
 
-    $admin = MiaAccess::superAdmin($pdo);
+    $admin = MiaAccess::requirePermission($pdo, 'compliance.manage');
 
     if ($action === 'save_contract') {
         $contractor = trim((string) ($b['contractor_name'] ?? ''));

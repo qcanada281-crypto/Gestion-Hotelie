@@ -71,7 +71,7 @@ try {
             'locations' => $locationsStmt->fetchAll(),
             'stats' => PreventiveService::completionStats($pdo, $eid),
             'csrf' => Csrf::token(),
-            'can_manage' => $user['role'] === 'super_admin',
+            'can_manage' => MiaAccess::can($user, 'planning.manage'),
         ]]);
     }
 
@@ -79,7 +79,7 @@ try {
         Response::error('Méthode non autorisée', 405);
     }
     MiaAccess::requireCsrf();
-    $admin = MiaAccess::superAdmin($pdo);
+    $admin = MiaAccess::requirePermission($pdo, 'planning.manage');
     $b = json_decode(file_get_contents('php://input'), true) ?: [];
     $action = (string) ($b['action'] ?? 'create');
 

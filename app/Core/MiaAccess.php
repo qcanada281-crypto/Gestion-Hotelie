@@ -6,11 +6,16 @@ final class MiaAccess
 {
     public const ROLE_PERMISSIONS = [
         'super_admin' => ['*'],
-        'general_manager' => ['reports.view', 'reports.export', 'reports.all_hotels', 'work_orders.manage', 'audit.view'],
-        'tech_manager' => ['work_orders.manage', 'equipment.manage', 'planning.manage', 'compliance.manage', 'reports.view', 'reports.export'],
+        // Canonical DB role codes from database/mia_schema.sql
+        'group_admin' => ['reports.view', 'reports.export', 'reports.all_hotels', 'work_orders.manage', 'procurement.approve', 'audit.view'],
+        'technical_responsible' => ['work_orders.manage', 'equipment.manage', 'planning.manage', 'inventory.manage', 'procurement.manage', 'compliance.manage', 'reports.view', 'reports.export', 'audit.view'],
+        'accounting' => ['inventory.view', 'procurement.manage', 'procurement.view', 'reports.view', 'reports.export'],
+        // Backward-compatible aliases
+        'general_manager' => ['reports.view', 'reports.export', 'reports.all_hotels', 'work_orders.manage', 'procurement.approve', 'audit.view'],
+        'tech_manager' => ['work_orders.manage', 'equipment.manage', 'planning.manage', 'inventory.manage', 'procurement.manage', 'compliance.manage', 'reports.view', 'reports.export', 'audit.view'],
+        'procurement' => ['inventory.manage', 'procurement.manage', 'reports.view', 'reports.export'],
         'technician' => ['work_orders.execute', 'compliance.record', 'planning.execute'],
         'requester' => ['work_orders.create', 'work_orders.reception_approve'],
-        'procurement' => ['inventory.manage', 'procurement.manage', 'reports.view'],
         'contractor' => ['work_orders.execute', 'permits.view'],
     ];
 

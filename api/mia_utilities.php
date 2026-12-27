@@ -94,7 +94,7 @@ try {
             'garden_pool_movements' => $gpMovementsStmt->fetchAll(),
             'locations' => $locStmt->fetchAll(),
             'csrf' => Csrf::token(),
-            'can_manage' => MiaAccess::can($user, 'work_orders.manage') || $user['role'] === 'super_admin',
+            'can_manage' => MiaAccess::can($user, 'equipment.manage'),
         ]]);
     }
 
@@ -108,7 +108,7 @@ try {
     $pdo->beginTransaction();
 
     if ($action === 'save_meter') {
-        $admin = MiaAccess::superAdmin($pdo);
+        $admin = MiaAccess::requirePermission($pdo, 'equipment.manage');
         $type = (string) ($b['meter_type'] ?? '');
         $code = strtoupper(trim((string) ($b['code'] ?? '')));
         $name = trim((string) ($b['name'] ?? ''));
