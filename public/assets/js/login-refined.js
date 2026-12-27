@@ -1,8 +1,8 @@
 (()=>{'use strict';
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
   const labels={
-    fr:{brandSub:'Service Technique',loginStoryKicker:'MIA HOTELS · OPÉRATIONS',loginVisualTitle:'Votre maintenance hôtelière, <em>sous contrôle.</em>',loginVisualText:'Planifiez les interventions, coordonnez les équipes et suivez chaque équipement depuis un espace unique.',loginStatusReady:'Système opérationnel',loginStatusCopy:'Accès sécurisé à votre espace de travail',loginProof1:'Interventions',loginProof2:'Préventif',loginProof3:'Rapports',loginTitle:'Connexion',loginSubtitle:'Accédez à votre centre opérationnel MIA.',emailLabel:'Adresse e-mail',passwordLabel:'Mot de passe',remember:'Se souvenir de moi',forgot:'Mot de passe oublié ?',submit:'Se connecter',backLanding:'← Retour à la plateforme',secureLabel:'Accès sécurisé',employeeDivider:'Nouveau chez MIA ?',employeeAccountTitle:'Créer un compte employé',employeeAccountText:'Envoyer une demande d’accès',accountChoiceLabel:'Choisir un compte administrateur',principal:'Admin principal',principalHelp:'Mot de passe requis',secondary:'Admin secondaire',secondaryHelp:'Mot de passe requis'},
-    ar:{brandSub:'الخدمة التقنية',loginStoryKicker:'فنادق ميا · العمليات',loginVisualTitle:'صيانة فندقية <em>تحت السيطرة.</em>',loginVisualText:'خططوا التدخلات ونظموا الفرق وتابعوا كل معدة من مساحة موحدة.',loginStatusReady:'النظام جاهز',loginStatusCopy:'وصول آمن إلى مساحة العمل الخاصة بكم',loginProof1:'التدخلات',loginProof2:'الوقائي',loginProof3:'التقارير',loginTitle:'تسجيل الدخول',loginSubtitle:'ادخلوا إلى مركز عمليات MIA.',emailLabel:'البريد الإلكتروني',passwordLabel:'كلمة المرور',remember:'تذكرني',forgot:'نسيت كلمة المرور؟',submit:'تسجيل الدخول',backLanding:'العودة إلى المنصة →',secureLabel:'دخول آمن',employeeDivider:'جديد في MIA؟',employeeAccountTitle:'إنشاء حساب موظف',employeeAccountText:'أرسلوا طلب الولوج',accountChoiceLabel:'اختاروا حساب المدير',principal:'المدير الرئيسي',principalHelp:'كلمة المرور مطلوبة',secondary:'المدير الثانوي',secondaryHelp:'كلمة المرور مطلوبة'}
+    fr:{brandSub:'Service Technique',loginStoryKicker:'MIA HOTELS · OPÉRATIONS',loginVisualTitle:'Votre maintenance hôtelière, <em>sous contrôle.</em>',loginVisualText:'Planifiez les interventions, coordonnez les équipes et suivez chaque équipement depuis un espace unique.',loginStatusReady:'Système opérationnel',loginStatusCopy:'Accès sécurisé à votre espace de travail',loginProof1:'Interventions',loginProof2:'Préventif',loginProof3:'Rapports',loginTitle:'Connexion',loginSubtitle:'Choisissez votre espace pour vous connecter.',spaceEmployeeTitle:'Espace Employé',spaceEmployeeDesc:'Équipe technique & terrain',spaceAdminTitle:'Espace Admin',spaceAdminDesc:'Direction & validation',emailLabel:'Adresse e-mail',passwordLabel:'Mot de passe',remember:'Se souvenir de moi',forgot:'Mot de passe oublié ?',submit:'Se connecter',backLanding:'← Retour à la plateforme',secureLabel:'Accès sécurisé',employeeDivider:'Nouveau chez MIA ?',employeeAccountTitle:'Créer un compte employé',employeeAccountText:'Envoyer une demande d’accès',accountChoiceLabel:'Choisir un compte administrateur',principal:'Admin principal',principalHelp:'Mot de passe requis',secondary:'Admin secondaire',secondaryHelp:'Mot de passe requis'},
+    ar:{brandSub:'الخدمة التقنية',loginStoryKicker:'فنادق ميا · العمليات',loginVisualTitle:'صيانة فندقية <em>تحت السيطرة.</em>',loginVisualText:'خططوا التدخلات ونظموا الفرق وتابعوا كل معدة من مساحة موحدة.',loginStatusReady:'النظام جاهز',loginStatusCopy:'وصول آمن إلى مساحة العمل الخاصة بكم',loginProof1:'التدخلات',loginProof2:'الوقائي',loginProof3:'التقارير',loginTitle:'تسجيل الدخول',loginSubtitle:'اختاروا الفضاء المناسب لتسجيل الدخول.',spaceEmployeeTitle:'فضاء الموظف',spaceEmployeeDesc:'الفريق التقني والميدان',spaceAdminTitle:'فضاء الإدارة',spaceAdminDesc:'الإدارة والمصادقة',emailLabel:'البريد الإلكتروني',passwordLabel:'كلمة المرور',remember:'تذكرني',forgot:'نسيت كلمة المرور؟',submit:'تسجيل الدخول',backLanding:'العودة إلى المنصة →',secureLabel:'دخول آمن',employeeDivider:'جديد في MIA؟',employeeAccountTitle:'إنشاء حساب موظف',employeeAccountText:'أرسلوا طلب الولوج',accountChoiceLabel:'اختاروا حساب المدير',principal:'المدير الرئيسي',principalHelp:'كلمة المرور مطلوبة',secondary:'المدير الثانوي',secondaryHelp:'كلمة المرور مطلوبة'}
   };
   const copy={
     fr:{required:'Veuillez saisir votre e-mail et votre mot de passe.',invalid:'Identifiants invalides. Vérifiez vos informations.',network:'Impossible de contacter le serveur. Veuillez réessayer.',forgot:'Pour réinitialiser votre mot de passe, contactez l’administrateur MIA.'},
@@ -31,6 +31,26 @@
   };
   applyLanguage(localStorage.getItem('mia-public-lang')==='ar'?'ar':'fr');
   document.querySelectorAll('[data-lang]').forEach(button=>button.addEventListener('click',()=>applyLanguage(button.dataset.lang)));
+  const spaceButtons=[...document.querySelectorAll('[data-space]')];
+  const adminPanel=document.querySelector('#adminAccountPanel');
+  const employeePanel=document.querySelector('#employeeRegisterPanel');
+  const applySpace=space=>{
+    const isAdmin=space==='admin';
+    document.body.dataset.loginSpace=isAdmin?'admin':'employee';
+    spaceButtons.forEach(btn=>{
+      const active=btn.dataset.space===(isAdmin?'admin':'employee');
+      btn.classList.toggle('active',active);
+      btn.setAttribute('aria-selected',String(active));
+    });
+    if(adminPanel)adminPanel.hidden=!isAdmin;
+    if(employeePanel)employeePanel.hidden=isAdmin;
+    if(error)error.classList.remove('show');
+  };
+  if(spaceButtons.length){
+    const initial=new URLSearchParams(location.search).get('space')==='admin'?'admin':'employee';
+    applySpace(initial);
+    spaceButtons.forEach(btn=>btn.addEventListener('click',()=>applySpace(btn.dataset.space)));
+  }
   if(!form||!error)return;
   passwordToggle?.addEventListener('click',()=>{passwordField.type=passwordField.type==='password'?'text':'password';updatePasswordToggle();});
   form.addEventListener('input',()=>error.classList.remove('show'));
