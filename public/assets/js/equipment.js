@@ -60,10 +60,10 @@
       const x = items.find(i => i.id == qrBtn.dataset.qrId);
       if (!x) return;
       const code = x.qr_code || ('MIA-EQ-' + x.internal_code);
-      const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(code)}`;
-      const w = window.open('', '_blank', 'width=360,height=420');
+      const qrMarkup = window.MiaQR ? window.MiaQR.svg(code, 180) : `<p><code>${esc(code)}</code></p>`;
+      const w = window.open('', '_blank', 'width=360,height=440');
       if (w) {
-        w.document.write(`<html><body style="font-family:sans-serif;text-align:center;padding:24px"><h3>${esc(x.name)}</h3><p>${esc(x.internal_code)} · ${esc(x.location_name || '')}</p><img src="${qrImgUrl}" alt="QR"><p><code>${esc(code)}</code></p><button onclick="window.print()">Imprimer</button></body></html>`);
+        w.document.write(`<!doctype html><html><body style="font-family:sans-serif;text-align:center;padding:24px"><h3>${esc(x.name)}</h3><p>${esc(x.internal_code)} · ${esc(x.location_name || '')}</p><div style="display:inline-block;padding:8px;border:1px solid #e5e7eb;border-radius:8px;background:#fff">${qrMarkup}</div><p><code>${esc(code)}</code></p><button onclick="window.print()">Imprimer</button></body></html>`);
         w.document.close();
       }
       return;
