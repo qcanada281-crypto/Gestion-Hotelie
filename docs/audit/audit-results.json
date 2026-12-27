@@ -1,0 +1,42 @@
+{
+  "project": "MIA HOTELS — Gestion des opérations techniques",
+  "audit_date": "2026-12-27",
+  "git_head": "e12572c",
+  "cdc_reference": "CDC / TEC / 001 (V1, 11/12/2026)",
+  "maturity_level": "MVP avancé / Pré-pilote",
+  "global_score": 57.51,
+  "denominator_requirements": 45,
+  "compliance_breakdown": {
+    "conforme": { "count": 12, "pct": 26.7 },
+    "partiellement_conforme": { "count": 14, "pct": 31.1 },
+    "non_conforme": { "count": 5, "pct": 11.1 },
+    "absente": { "count": 11, "pct": 24.4 },
+    "non_verifiable": { "count": 3, "pct": 6.7 }
+  },
+  "out_of_scope_count": 8,
+  "security_findings": {
+    "critical": 0,
+    "high": 3,
+    "medium": 3,
+    "low": 2,
+    "informational": 1
+  },
+  "tests": {
+    "php_lint": "0 error",
+    "js": { "total": 14, "passed": 13, "failed": 1, "failed_files": ["tests/pwa_launch_test.js"] },
+    "php": { "total": 12, "passed": 7, "blocked_mysql_stopped": 5 }
+  },
+  "scores": [
+    { "category": "Conformité au cahier des charges", "weight": 20, "score": 44, "weighted": 8.80 },
+    { "category": "Complétude fonctionnelle", "weight": 15, "score": 52, "weighted": 7.80 },
+    { "category": "Architecture logicielle", "weight": 10, "score": 62, "weighted": 6.20 },
+    { "category": "Qualité du code", "weight": 10, "score": 60, "weighted": 6.00 },
+    { "category": "Sécurité", "weight": 10, "score": 65, "weighted": 6.50 },
+    { "category": "Base de données", "weight": 8, "score": 68, "weighted": 5.44 },
+    { "category": "UI/UX et design", "weight": 10, "score": 66, "weighted": 6.60 },
+    { "category": "Performance", "weight": 5, "score": 60, "weighted": 3.00 },
+    { "category": "Tests et fiabilité", "weight": 5, "score": 72, "weighted": 3.60 },
+    { "category": "Documentation", "weight": 3, "score": 55, "weighted": 1.65 },
+    { "category": "DevOps et déploiement", "weight": 4, "score": 48, "weighted": 1.92 }
+  ]
+}

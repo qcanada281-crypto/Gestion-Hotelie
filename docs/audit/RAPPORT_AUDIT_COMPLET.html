@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Rapport d'Audit Complet — MIA HOTELS</title>
+  <style>
+    :root { --navy:#0e2439; --teal:#167b70; --gold:#c9a25e; --bg:#f4f6f9; --card:#fff; --line:#e1e7ee; --muted:#5a6b7c; --ok:#167b70; --warn:#b7791f; --bad:#c53030; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:#13283c; line-height:1.5; }
+    .wrap { max-width:1180px; margin:0 auto; padding:24px 18px 48px; }
+    header { background:linear-gradient(135deg,#091a32,#143658); color:#fff; border-radius:16px; padding:28px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; }
+    header h1 { margin:4px 0; font:600 28px Georgia,serif; }
+    header small { color:var(--gold); font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+    .score-box { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.22); border-radius:14px; padding:14px 22px; text-align:center; }
+    .score-box strong { display:block; font-size:36px; color:var(--gold); line-height:1.1; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:12px; margin-top:18px; }
+    .kpi { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+    .kpi span { font-size:12px; color:var(--muted); font-weight:700; }
+    .kpi strong { display:block; font-size:26px; margin-top:4px; color:var(--navy); }
+    section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:22px; margin-top:18px; }
+    h2 { margin:0 0 12px; font:600 20px Georgia,serif; color:var(--navy); }
+    .bar-row { display:grid; grid-template-columns:230px 1fr 60px; gap:12px; align-items:center; margin:8px 0; font-size:13px; }
+    .bar { height:12px; background:#e8eef4; border-radius:99px; overflow:hidden; }
+    .bar i { display:block; height:100%; background:linear-gradient(90deg,var(--navy),var(--teal)); border-radius:99px; }
+    .filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+    button { border:1px solid var(--line); background:#f8fafc; color:var(--navy); padding:8px 13px; border-radius:8px; font-weight:700; cursor:pointer; }
+    button.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { padding:10px 8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { background:#f8fafc; font-size:11px; text-transform:uppercase; color:var(--navy); }
+    .tag { display:inline-block; padding:3px 9px; border-radius:99px; font-size:11px; font-weight:700; }
+    .t-ok { background:#e3f5f1; color:var(--ok); }
+    .t-part { background:#fef3c7; color:var(--warn); }
+    .t-bad { background:#fee2e2; color:var(--bad); }
+    .t-nv { background:#e2e8f0; color:#475569; }
+    @media print { .filters, .print-btn { display:none !important; } body { background:#fff; } }
+    @media (max-width:700px) { .bar-row { grid-template-columns:1fr; gap:4px; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <small>AUDIT TECHNIQUE &amp; FONCTIONNEL · 27 DÉCEMBRE 2026</small>
+      <h1>MIA HOTELS — Rapport d'Audit Complet</h1>
+      <div>Référence : CDC / TEC / 001 (V1, 11/12/2026) · Commit <code>e12572c</code> · Maturité : <b>MVP avancé / Pré-pilote</b></div>
+    </div>
+    <div class="score-box">
+      <span>Score Global Pondéré</span>
+      <strong>57,5 / 100</strong>
+      <button class="print-btn" type="button" onclick="window.print()" style="margin-top:8px">Imprimer / PDF</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="kpi"><span>CONFORME (N=45)</span><strong style="color:var(--ok)">12 (26,7 %)</strong></div>
+    <div class="kpi"><span>PARTIELLEMENT CONFORME</span><strong style="color:var(--warn)">14 (31,1 %)</strong></div>
+    <div class="kpi"><span>NON CONFORME</span><strong style="color:var(--bad)">5 (11,1 %)</strong></div>
+    <div class="kpi"><span>ABSENTE</span><strong style="color:var(--bad)">11 (24,4 %)</strong></div>
+    <div class="kpi"><span>NON VÉRIFIABLE</span><strong>3 (6,7 %)</strong></div>
+    <div class="kpi"><span>Tests exécutés</span><strong>20 / 26 PASS</strong></div>
+  </div>
+
+  <section>
+    <h2>Scoring par catégorie (pondéré sur 100)</h2>
+    <div id="scoreBars"></div>
+  </section>
+
+  <section>
+    <h2>Plan d'action prioritaire (P0 → P2)</h2>
+    <div class="filters">
+      <button type="button" class="active" data-p="ALL">Toutes</button>
+      <button type="button" data-p="P0">P0 Bloquant</button>
+      <button type="button" data-p="P1">P1 Haute</button>
+      <button type="button" data-p="P2">P2 Moyenne</button>
+    </div>
+    <table>
+      <thead><tr><th>ID</th><th>Priorité</th><th>Action</th><th>Fichiers / Modules</th></tr></thead>
+      <tbody id="roadmapBody"></tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Limites vérifiées de l'audit</h2>
+    <ul>
+      <li>MySQL local arrêté (<code>ERROR 2002: localhost:10061</code>) : les 5 tests PHP dépendant de MySQL n'ont pas pu être exécutés.</li>
+      <li><code>tests/pwa_launch_test.js</code> échoue (1/14 test JS) : régression confirmée sur l'affichage du splash dans un navigateur ordinaire.</li>
+      <li>Aucun fichier source, configuration ou donnée n'a été modifié.</li>
+    </ul>
+  </section>
+</div>
+<script>
+const scores = [
+  ['Conformité CDC (20%)', 44], ['Complétude fonctionnelle (15%)', 52],
+  ['Architecture (10%)', 62], ['Qualité du code (10%)', 60],
+  ['Sécurité (10%)', 65], ['Base de données (8%)', 68],
+  ['UI/UX et design (10%)', 66], ['Performance (5%)', 60],
+  ['Tests et fiabilité (5%)', 72], ['Documentation (3%)', 55],
+  ['DevOps et déploiement (4%)', 48]
+];
+document.getElementById('scoreBars').innerHTML = scores.map(([l,v]) =>
+  `<div class="bar-row"><b>${l}</b><div class="bar"><i style="width:${v}%"></i></div><strong>${v}/100</strong></div>`
+).join('');
+
+const actions = [
+  ['ACT-01','P0','Aligner les codes rôles RBAC et remplacer superAdmin() par requirePermission()','MiaAccess.php, mia_equipment/planning/inventory/utilities.php'],
+  ['ACT-02','P0','Aligner les délais SLA (P1: 3 min, P2: 5/15 min, P3: 24-48h) + rappels 4/12 min','WorkOrderLifecycle.php, check_incident_escalations.php'],
+  ['ACT-03','P0','Interdire sortie stock libre et lier clôture OT au magasin','InventoryService.php, mia_work_orders.php, app.js'],
+  ['ACT-04','P0','Créer le Registre des Avoirs + contrôle bloquant avant demande d\'achat','Nouvelle migration, InventoryService.php, inventory.html'],
+  ['ACT-05','P0','Déployer backend PHP 8.2 + MySQL en HTTPS (DocumentRoot = public/)','Serveur prod, .htaccess, cron sauvegardes'],
+  ['ACT-06','P1','Servir photos utilities/garden-pool via api/mia_media.php (corriger 403)','MediaAccess.php, mia_media.php, utilities.js, garden-pool.js'],
+  ['ACT-07','P1','Corriger régression tests/pwa_launch_test.js','pwa-launch.js, tests/pwa_launch_test.js'],
+  ['ACT-08','P1','3 motifs fermés waiting, zone nettoyée, définitive/provisoire, 3 pannes/90j','WorkOrderLifecycle.php, mia_work_orders.php, app.js'],
+  ['ACT-09','P1','Autoriser camera=(self) et générer les QR codes localement','.htaccess, equipment.js'],
+  ['ACT-10','P1','Relier toutes les pages dans la sidebar de home.html et dashboard.html','home.html, dashboard.html'],
+  ['ACT-12','P2','Stock dormant 6 mois, passation consignes, dératisation ≥ 21h00, KPI par nuitée','InventoryService.php, ComplianceService.php, mia_reports.php'],
+  ['ACT-13','P2','Séquence atomique numérotation OT/PO + suppression demoOrders en prod','mia_work_orders.php, app.js']
+];
+function renderActions(filter) {
+  const rows = actions.filter(a => filter === 'ALL' || a[1] === filter);
+  document.getElementById('roadmapBody').innerHTML = rows.map(a =>
+    `<tr><td><b>${a[0]}</b></td><td><span class="tag ${a[1]==='P0'?'t-bad':a[1]==='P1'?'t-part':'t-nv'}">${a[1]}</span></td><td>${a[2]}</td><td><code>${a[3]}</code></td></tr>`
+  ).join('');
+}
+renderActions('ALL');
+document.querySelectorAll('.filters button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.filters button').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  renderActions(b.dataset.p);
+});
+</script>
+</body>
+</html>

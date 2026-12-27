@@ -1,0 +1,46 @@
+ID;Exigence;Source;Statut;Priorite;Preuve
+FONC-001;Sequence annuelle automatique OT;CDC p.4 3.1;CONFORME;P2;api/mia_work_orders.php
+FONC-002;Horodatage serveur automatique;CDC p.1 Ex.1;CONFORME;P3;app/Core/WorkOrderLifecycle.php
+FONC-003;Localisation dans arborescence;CDC p.4 3.1;PARTIELLEMENT CONFORME;P1;api/mia_work_orders.php
+FONC-004;Selection equipement par QR camera;CDC p.4 3.1;PARTIELLEMENT CONFORME;P1;api/mia_equipment.php
+FONC-006;Jusqu'a 3 photos creation OT;CDC p.4 3.1;PARTIELLEMENT CONFORME;P2;database/migrations/20261217140000_work_order_guest_photos.php
+FONC-007;Cycle de vie 8 statuts;CDC p.4 3.2;CONFORME;P3;app/Core/WorkOrderLifecycle.php
+FONC-008;3 motifs stricts pour En attente;CDC p.4 3.2;NON CONFORME;P1;app/Core/WorkOrderLifecycle.php
+FONC-009;Delais P1 3min / P2 5-15min / P3 24-48h;CDC p.4-5 3.3;NON CONFORME;P0;app/Core/WorkOrderLifecycle.php
+FONC-010;Cause parametrable par lot;CDC p.5 3.4;PARTIELLEMENT CONFORME;P1;api/mia_work_orders.php
+FONC-011;Reparation definitive/provisoire auto OT;CDC p.5 3.4;ABSENTE;P1;api/mia_work_orders.php
+FONC-012;Pieces cloture vers bon de sortie stock;CDC p.5 3.4;NON CONFORME;P0;api/mia_work_orders.php
+FONC-013;Photo apres intervention obligatoire UI;CDC p.5 3.4;PARTIELLEMENT CONFORME;P1;public/assets/js/app.js
+FONC-014;Case zone nettoyee obligatoire;CDC p.5 3.4;ABSENTE;P1;public/assets/js/app.js
+FONC-015;Panne recurrente 3 en 90 jours;CDC p.5 3.5;NON CONFORME;P1;app/Core/WorkOrderLifecycle.php
+FONC-016;Accord reception bloquant chambre occupee;CDC p.5 3.5;PARTIELLEMENT CONFORME;P1;api/mia_work_orders.php
+FONC-017;Duree chambre hors service OOO;CDC p.5 3.5;PARTIELLEMENT CONFORME;P2;api/mia_work_orders.php
+FONC-019;Plan preventif 8 periodicites;CDC p.6 IV;CONFORME;P3;app/Core/PreventiveService.php
+FONC-020;Generation auto OT preventifs cron;CDC p.6 IV;PARTIELLEMENT CONFORME;P1;app/Core/PreventiveService.php
+FONC-021;Report trace avec motif;CDC p.6 IV;CONFORME;P3;app/Core/PreventiveService.php
+FONC-022;Checklists et rotation chambres;CDC p.6 IV;PARTIELLEMENT CONFORME;P2;database/migrations/20261218110000_equipment_qr_and_preventive.php
+FONC-023;12 lots techniques PR/TEC/001;CDC p.6 5.1;CONFORME;P3;database/mia_schema.sql
+FONC-024;Fiche equipement enrichie et QR;CDC p.6 5.2;CONFORME;P3;api/mia_equipment.php
+FONC-025;Sortie magasin obligatoirement rattachee;CDC p.1 Ex.2;NON CONFORME;P0;app/Core/InventoryService.php
+FONC-026;Retour piece, alerte seuil, pret outils;CDC p.7 VI;PARTIELLEMENT CONFORME;P1;app/Core/InventoryService.php
+FONC-027;Inventaire mensuel et PV valorise;CDC p.7 VI;PARTIELLEMENT CONFORME;P2;app/Core/InventoryService.php
+FONC-028;Stock dormant 6 mois;CDC p.7 VI;ABSENTE;P2;app/Core/InventoryService.php
+FONC-029;Controle bloquant avant demande achat;CDC p.7 7.1;ABSENTE;P0;api/mia_inventory.php
+FONC-030;Registre des avoirs fournisseurs;CDC p.7 7.2;ABSENTE;P0;api/mia_inventory.php
+FONC-031;Rondes avec preuve passage QR;CDC p.8 VIII;PARTIELLEMENT CONFORME;P1;app/Core/ComplianceService.php
+FONC-032;Controle hors plage et OT auto;CDC p.8 VIII;CONFORME;P3;app/Core/ComplianceService.php
+FONC-033;Registres reglementaires auto;CDC p.8 VIII;ABSENTE;P2;api/mia_compliance.php
+FONC-034;Cahier passation consignes numerique;CDC p.8 VIII;ABSENTE;P2;api/mia_compliance.php
+FONC-035;Deratisation apres 21h00;CDC p.8 IX;ABSENTE;P2;api/mia_compliance.php
+FONC-036;Contrats, echeances, permis et reserves;CDC p.8 IX;PARTIELLEMENT CONFORME;P1;public/compliance.html
+FONC-037;Reporting periodique KPI CSV/JSON;CDC p.8-9 X;PARTIELLEMENT CONFORME;P1;api/mia_reports.php
+TECH-001;Multi-etablissements cloisonne;CDC p.10 XI;CONFORME;P1;app/Core/EstablishmentScope.php
+TECH-002;Hors ligne IndexedDB generalise;CDC p.10 XI;PARTIELLEMENT CONFORME;P1;public/assets/js/offline-queue.js
+TECH-003;Notifications Push app fermee;CDC p.10 XI;ABSENTE;P1;public/sw.js
+TECH-004;Bilingue Francais / Arabe RTL;CDC p.10 XI;CONFORME;P2;public/assets/js/ops-i18n.js
+TECH-006;Performance <30s / <2s;CDC p.10 XI;NON VERIFIABLE;P2;MySQL arrete
+SEC-001;Auth nominative, sessions, CSRF;CDC p.10 XII;CONFORME;P1;app/Core/Auth.php
+SEC-002;Droits par profil conformes ch.II;CDC p.2-3 II;ABSENTE;P0;app/Core/MiaAccess.php
+SEC-003;Audit complet et no delete;CDC p.3, p.10;CONFORME;P2;api/mia_audit.php
+SEC-004;Hebergement securise et backup 5 ans;CDC p.10 XI;NON VERIFIABLE;P0;scripts/verify_backup.php
+DATA-001;Export complet et reversibilite;CDC p.10 XI;NON VERIFIABLE;P2;api/mia_reports.php
