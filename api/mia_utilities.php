@@ -87,11 +87,25 @@ try {
         $locStmt = $pdo->prepare('SELECT id, name FROM locations WHERE establishment_id = ? ORDER BY name');
         $locStmt->execute([$eid]);
 
+        $readingsRows = $readingsStmt->fetchAll();
+        foreach ($readingsRows as &$row) {
+            $row['photo_url'] = !empty($row['photo_path']) ? 'api/mia_media.php?type=utility_reading&id=' . (int) $row['id'] : null;
+            unset($row['photo_path']);
+        }
+        unset($row);
+
+        $gpMovementsRows = $gpMovementsStmt->fetchAll();
+        foreach ($gpMovementsRows as &$row) {
+            $row['photo_url'] = !empty($row['photo_path']) ? 'api/mia_media.php?type=stock_movement&id=' . (int) $row['id'] : null;
+            unset($row['photo_path']);
+        }
+        unset($row);
+
         Response::json(['success' => true, 'data' => [
             'meters' => $metersStmt->fetchAll(),
-            'readings' => $readingsStmt->fetchAll(),
+            'readings' => $readingsRows,
             'garden_pool_items' => $gpItemsStmt->fetchAll(),
-            'garden_pool_movements' => $gpMovementsStmt->fetchAll(),
+            'garden_pool_movements' => $gpMovementsRows,
             'locations' => $locStmt->fetchAll(),
             'csrf' => Csrf::token(),
             'can_manage' => MiaAccess::can($user, 'equipment.manage'),

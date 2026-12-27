@@ -17,7 +17,7 @@ try {
     if (!$id) Response::error('Image introuvable', 404);
 
     $relativePath = MediaAccess::path($pdo, $type, $id, (int) $user['establishment_id']);
-    if (!is_string($relativePath) || !preg_match('#^uploads/(guest-requests|guest-reports|electricity-readings|work-orders)/[a-f0-9]{32,48}\.(jpg|png|webp)$#D', $relativePath)) {
+    if (!is_string($relativePath) || !preg_match('#^uploads/(guest-requests|guest-reports|electricity-readings|work-orders|utilities)/[a-f0-9]{32,48}\.(jpg|png|webp)$#D', $relativePath)) {
         Response::error('Image introuvable', 404);
     }
     $uploadRoot = realpath(dirname(__DIR__) . '/public/uploads');

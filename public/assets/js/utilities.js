@@ -161,7 +161,7 @@
                   <td>${esc(r.previous_index)} ${esc(r.unit)}</td>
                   <td><strong>${esc(r.index_value)} ${esc(r.unit)}</strong></td>
                   <td><span class="tag">+${esc(r.consumption)} ${esc(r.unit)}</span></td>
-                  <td>${r.photo_path ? `<a href="${esc(r.photo_path)}" target="_blank" rel="noopener"><img src="${esc(r.photo_path)}" alt="Photo" style="width:44px;height:44px;object-fit:cover;border-radius:6px"></a>` : '—'}</td>
+                  <td>${r.photo_url ? `<a href="${esc(r.photo_url)}" target="_blank" rel="noopener"><img src="${esc(r.photo_url)}" alt="Photo" style="width:44px;height:44px;object-fit:cover;border-radius:6px"></a>` : '—'}</td>
                   <td>${esc(r.recorded_by_name || '—')}</td>
                 </tr>`).join('')}
             </tbody>

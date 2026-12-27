@@ -134,7 +134,7 @@
                   <td><strong>${esc(m.item_name)}</strong> <small>(${esc(m.sku)})</small></td>
                   <td><span class="tag">${esc(m.quantity)} ${esc(m.unit)}</span></td>
                   <td>${esc(m.reference_note || '—')}</td>
-                  <td>${m.photo_path ? `<a href="${esc(m.photo_path)}" target="_blank" rel="noopener"><img src="${esc(m.photo_path)}" alt="Photo" style="width:44px;height:44px;object-fit:cover;border-radius:6px"></a>` : '—'}</td>
+                  <td>${m.photo_url ? `<a href="${esc(m.photo_url)}" target="_blank" rel="noopener"><img src="${esc(m.photo_url)}" alt="Photo" style="width:44px;height:44px;object-fit:cover;border-radius:6px"></a>` : '—'}</td>
                   <td>${esc(m.user_name || '—')}</td>
                 </tr>`).join('')}
             </tbody>

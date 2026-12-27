@@ -12,6 +12,8 @@ final class MediaAccess
             'report_before' => 'SELECT r.before_image_path FROM work_order_reports r JOIN work_orders w ON w.id=r.work_order_id WHERE r.id=? AND w.establishment_id=?',
             'report_after' => 'SELECT r.after_image_path FROM work_order_reports r JOIN work_orders w ON w.id=r.work_order_id WHERE r.id=? AND w.establishment_id=?',
             'order_guest' => 'SELECT p.photo_path FROM work_order_guest_photos p JOIN work_orders w ON w.id=p.work_order_id WHERE w.id=? AND w.establishment_id=?',
+            'utility_reading' => 'SELECT photo_path FROM utility_readings WHERE id=? AND establishment_id=?',
+            'stock_movement' => 'SELECT photo_path FROM stock_movements WHERE id=? AND establishment_id=?',
         ];
         if (!isset($queries[$type]) || $id < 1 || $establishmentId < 1) return null;
         $query = $pdo->prepare($queries[$type]);
