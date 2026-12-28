@@ -12,6 +12,7 @@
 /storage/reports/
 /storage/logs/
 /storage/employee-photos/
+/storage/deploy-local/
 /storage/chat-attachments/
 /public/uploads/*
 !/public/uploads/.htaccess
