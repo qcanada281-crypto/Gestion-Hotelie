@@ -1,0 +1,9 @@
+APP_NAME="MIA HOTELS"
+APP_ENV=production
+APP_URL=https://miahotels.infinityfreeapp.com
+DB_HOST=sql304.infinityfree.com
+DB_PORT=3306
+DB_DATABASE=if0_43789162_miahotels
+DB_USERNAME=if0_43789162
+DB_PASSWORD=PUT_YOUR_VPANEL_PASSWORD_HERE
+SESSION_SECURE=true

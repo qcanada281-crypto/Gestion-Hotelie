@@ -1,0 +1,14 @@
+/* Keep the install control usable even when a button label wraps on a phone. */
+.landing-page #installAppButton[hidden], .landing-page #installAppHelp[hidden] { display: none !important; }
+.landing-page .hero-actions .install-app-button,
+.landing-page .hero-actions .room-urgent-button {
+  height: auto !important;
+  min-height: 46px;
+  padding-block: 10px !important;
+  white-space: normal;
+  overflow: visible;
+  line-height: 1.3;
+  text-align: center;
+}
+.landing-page .install-app-button:focus-visible { outline: 3px solid #b8f5e8; outline-offset: 3px; }
+.landing-page .install-app-button:disabled { cursor: wait; opacity: .7; }

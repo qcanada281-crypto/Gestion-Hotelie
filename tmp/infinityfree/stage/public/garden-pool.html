@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Jardin &amp; Piscine · MIA HOTELS</title>
+  <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/ops-modules.css">
+</head>
+<body>
+  <main class="ops-page">
+    <header>
+      <a class="ops-brand" href="home.html">MIA HOTELS <small data-i18n="brandSub">Service Technique</small></a>
+      <nav>
+        <a href="home.html" data-i18n="navOverview">Vue générale</a>
+        <a href="utilities.html" data-i18n="navUtilities">Compteurs (Eau/Élec/Gaz)</a>
+        <a class="active" href="garden-pool.html" data-i18n="navGardenPool">Jardin &amp; Piscine</a>
+        <a href="inventory.html" data-i18n="navInventory">Stock &amp; Achats</a>
+        <a href="reports.html" data-i18n="navReports">Rapports &amp; KPI</a>
+        <button id="langButton" type="button">FR / AR</button>
+      </nav>
+    </header>
+
+    <section class="ops-head">
+      <div>
+        <p data-i18n="kicker">CONSOMMATION QUOTIDIENNE · ESPACES VERTS &amp; BASSINS</p>
+        <h1 data-i18n="pageTitle">Produits de Jardin &amp; Piscine</h1>
+        <span data-i18n="pageSub">Déclarez les quantités utilisées aujourd’hui (photo facultative). Le stock est mis à jour automatiquement.</span>
+      </div>
+    </section>
+
+    <section class="ops-tabs" role="tablist" aria-label="Catégories produits">
+      <button type="button" class="ops-tab active" data-tab="garden_product" data-i18n="tabGarden">🌿 Produits de jardin</button>
+      <button type="button" class="ops-tab" data-tab="pool_product" data-i18n="tabPool">🏊 Produits de piscine</button>
+    </section>
+
+    <div id="statusBanner" class="ops-banner" role="status"></div>
+
+    <section id="entrySection" class="ops-card" aria-live="polite"></section>
+    <section id="historySection" class="ops-card" aria-live="polite"></section>
+  </main>
+
+  <script src="assets/js/garden-pool.js"></script>
+</body>
+</html>

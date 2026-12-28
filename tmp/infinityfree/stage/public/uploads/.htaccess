@@ -1,0 +1,4 @@
+Options -Indexes
+
+# Uploaded files are served only by the authenticated media endpoint.
+Require all denied
