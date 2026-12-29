@@ -9,7 +9,7 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mia-vercel-test-'));
 try {
   const output = path.join(root, 'output');
   buildStatic(path.join(__dirname, '..', 'public'), output);
-  for (const file of ['index.html','landing.html','login.html','manifest.json','sw.js','offline.html','assets/js/pwa-install.js','assets/mia-app-icon-192.png']) {
+  for (const file of ['index.html','landing.html','login.html','manifest.json','sw.js','offline.html','assets/js/pwa-install.js','assets/mia-app-icon-192.png','assets/images/mia-hero.avif']) {
     assert.ok(fs.statSync(path.join(output, file)).isFile(), `Missing public file: ${file}`);
   }
   for (const excluded of ['api','uploads','.htaccess']) assert.equal(fs.existsSync(path.join(output, excluded)), false, `${excluded} must not be published`);

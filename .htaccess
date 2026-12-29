@@ -1,6 +1,10 @@
 Options -Indexes
 ServerSignature Off
 
+<IfModule mod_mime.c>
+  AddType image/avif .avif
+</IfModule>
+
 # The application is currently hosted below the XAMPP document root. Keep
 # legacy /api routes available while denying direct access to private files.
 <FilesMatch "(?i)^(\.env(?:\..*)?|.*\.(?:log|sql|md))$">

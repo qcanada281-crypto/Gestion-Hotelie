@@ -30,7 +30,7 @@ function Get-Snapshot {
                 if ($rel -match '(^|/)\.' -or $rel -match '^public/uploads(?:/|$)') { continue }
                 if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Link not allowed: $rel" }
                 if ($entry.PSIsContainer) { $pending.Push($entry.FullName); continue }
-                if ($extensions -notcontains $entry.Extension.ToLowerInvariant()) { continue }
+                if ($extensions -notcontains $entry.Extension.ToLowerInvariant() -and $rel -cne 'public/assets/images/mia-hero.avif') { continue }
                 $snapshot[$rel] = (Get-FileHash -LiteralPath $entry.FullName -Algorithm SHA256).Hash
             }
         }
