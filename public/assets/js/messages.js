@@ -2,6 +2,8 @@
   'use strict';
 
   const $ = selector => document.querySelector(selector);
+  const manual = !!window.location.hostname && !['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+  let refreshing = false;
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const tr = (fr, ar) => language === 'ar' ? ar : fr;
   const requestLabel = id => `URG-${String(id).padStart(6, '0')}`;
@@ -16,6 +18,7 @@
   let sending = false;
   let blocked = false;
   let conversations = [];
+  let listState = 'loading';
   let detail = null;
   let olderMessages = [];
   let hasOlder = false;
@@ -110,7 +113,13 @@
 
   async function api(url, options = {}, timeoutMs = 20000) {
     const headers = new Headers(options.headers || {});
-    if (viewer && url.startsWith('api/mia_incident_chat.php')) headers.set('X-MIA-Expected-User', String(viewer.id));
+    if (viewer && url.startsWith('api/mia_incident_chat.php')) {
+      headers.set('X-MIA-Expected-User', String(viewer.id));
+      if (manual) {
+        const query = url.split('?')[1];
+        url = 'api/mia_guest_assignment.php?resource=messages' + (query ? '&' + query : '');
+      }
+    }
     const isWrite = (options.method || 'GET').toUpperCase() === 'POST';
     const uncertain = () => tr('La réponse n’a pas été reçue. Vérifiez la conversation avant de réessayer.', 'لم تصل استجابة الخادم. تحقق من المحادثة قبل إعادة المحاولة.');
     const controller = new AbortController();
@@ -140,6 +149,8 @@
     const ready = !blocked && !busy && selectedId > 0 && loadedId === selectedId && detail !== null;
     $('#message').disabled = !ready;
     $('#send').disabled = !ready;
+    $('#refreshMessages').disabled = !viewer || blocked || busy || refreshing;
+    $('#refreshMessages').textContent = refreshing ? tr('Chargement…', 'جارٍ التحميل…') : tr('Actualiser', 'تحديث');
     $('#send').textContent = sending ? tr('Envoi…', 'جارٍ الإرسال…') : tr('Envoyer', 'إرسال');
     $('#ack').disabled = !ready;
     $('#attachButton').disabled = !ready;
@@ -152,7 +163,12 @@
   }
 
   function showError(error) {
-    if (!blocked && error.message !== 'session_changed') $('#error').textContent = error.message;
+    if (blocked || error.message === 'session_changed') return;
+    if (listState === 'loading') {
+      listState = 'failed';
+      renderList();
+    }
+    $('#error').textContent = error.message;
   }
 
   function renderLanguage() {
@@ -161,7 +177,9 @@
     $('#language').textContent = tr('العربية', 'Français');
     $('#back').textContent = tr('← Accueil', 'الرئيسية →');
     $('#listTitle').textContent = tr('Conversations', 'المحادثات');
-    $('#listHint').textContent = tr('Une conversation par intervention', 'محادثة مستقلة لكل بلاغ');
+    $('#listHint').textContent = manual
+      ? tr('Actualisez pour voir les nouveaux messages.', 'اضغط على تحديث لعرض الرسائل الجديدة.')
+      : tr('Une conversation par intervention', 'محادثة مستقلة لكل بلاغ');
     $('#infoTitle').textContent = tr('Détails de l’intervention', 'تفاصيل التدخل');
     $('#note').textContent = tr('La confirmation indique que le technicien a pris connaissance de la mission.', 'التأكيد يعني أن التقني اطلع على المهمة.');
     $('#message').placeholder = tr('Écrire un message…', 'اكتب رسالة…');
@@ -201,7 +219,9 @@
       const unread = Math.max(0, Number(c.unread_count) || 0);
       const badge = unread ? `<span class="conversation-unread" aria-label="${unread} ${tr('messages non lus', 'رسائل غير مقروءة')}">${unread > 99 ? '99+' : unread}</span>` : '';
       return `<button type="button" class="conversation ${Number(c.id) === selectedId ? 'active' : ''} ${unread ? 'has-unread' : ''}" data-id="${Number(c.id)}" aria-pressed="${Number(c.id) === selectedId}"><span class="conversation-avatar" aria-hidden="true">${escapeHtml(initials(person.name))}</span><span class="conversation-content"><span class="conversation-person-row"><span class="conversation-person">${escapeHtml(person.name)}</span>${badge}</span><span class="conversation-ref">${escapeHtml(requestLabel(c.guest_request_id))}</span><span class="conversation-subtitle">${escapeHtml(person.role)} · ${tr('Chambre', 'الغرفة')} ${escapeHtml(c.room_number)} · ${escapeHtml(c.incident_type)}</span><span class="conversation-status">${escapeHtml(status)} · ${escapeHtml(preview)}</span></span></button>`;
-    }).join('') : `<p>${tr('Aucune intervention attribuée.', 'لا توجد تدخلات مسندة.')}</p>`;
+    }).join('') : `<p>${listState === 'loading' ? tr('Chargement…', 'جارٍ التحميل…')
+      : listState === 'failed' ? tr('Liste indisponible.', 'تعذّر تحميل القائمة.')
+      : tr('Aucune intervention attribuée.', 'لا توجد تدخلات مسندة.')}</p>`;
     if (markup !== listMarkup) { $('#list').innerHTML = markup; listMarkup = markup; }
     updateControls();
   }
@@ -255,6 +275,8 @@
     const result = await api('api/mia_incident_chat.php');
     if (blocked || sequence !== listSequence) return;
     if (Number(result.data.user_id) !== viewer.id) { blockSession(); return; }
+    if (listState === 'failed') $('#error').textContent = '';
+    listState = 'ready';
     conversations = result.data.conversations;
     totalUnread = Math.max(0, Number(result.data.total_unread) || 0);
     renderUnread();
@@ -456,7 +478,7 @@
         $('#attachmentInput').value = '';
         renderAttachmentDraft();
       }
-      await refreshDetail(id).catch(showError);
+      await Promise.all([refreshDetail(id), refreshList()]).catch(showError);
     } catch (error) { showError(error); }
     finally { busy = false; sending = false; updateControls(); }
   });
@@ -481,7 +503,10 @@
     if (viewer && event.key === 'mia-session-revision') blockSession();
   });
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && viewer && !blocked) { refreshList().catch(showError); markVisibleRead(); }
+    if (!document.hidden && viewer && !blocked) {
+      if (!manual) refreshList().catch(showError);
+      markVisibleRead();
+    }
   });
   window.addEventListener('focus', markVisibleRead);
 
@@ -501,7 +526,18 @@
       else $('#error').textContent = tr('Conversation introuvable ou inaccessible.', 'المحادثة غير موجودة أو غير متاحة لحسابك.');
     }
   }).catch(showError);
-  setInterval(() => {
+  $('#refreshMessages').addEventListener('click', async () => {
+    if (!viewer || blocked || busy || refreshing) return;
+    refreshing = true;
+    $('#error').textContent = '';
+    updateControls();
+    try {
+      await refreshList();
+      if (selectedId && !blocked) await refreshDetail(selectedId);
+    } catch (error) { showError(error); }
+    finally { refreshing = false; updateControls(); }
+  });
+  if (!manual) setInterval(() => {
     if (blocked || !viewer) return;
     refreshList().catch(showError);
     if (selectedId) {

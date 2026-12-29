@@ -7,6 +7,7 @@
   let running = false;
   let timer;
   let hideTimer;
+  const manual = typeof location !== 'undefined' && !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 
   const arabic = () => document.documentElement.lang === 'ar' || document.documentElement.dir === 'rtl';
   const text = (fr, ar) => arabic() ? ar : fr;
@@ -60,7 +61,7 @@
         viewerId = Number(session.user?.id) || 0;
         if (!viewerId) return;
       }
-      const response = await fetch('api/mia_incident_chat.php?summary=1', {
+      const response = await fetch(manual ? 'api/mia_guest_assignment.php?resource=messages&summary=1' : 'api/mia_incident_chat.php?summary=1', {
         cache: 'no-store', headers: { 'X-MIA-Expected-User': String(viewerId) }
       });
       if (response.status === 401 || response.status === 409) {
@@ -84,12 +85,12 @@
   window.addEventListener('storage', event => {
     if (event.key === 'mia-session-revision') { stopped = true; setBadge(0); }
   });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  if (!manual) document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
   const observer = new MutationObserver(() => {
     if (target()) { observer.disconnect(); refresh(); }
   });
   if (!target()) observer.observe(document.body, { childList: true, subtree: true });
   else refresh();
-  timer = setInterval(refresh, 10000);
+  if (!manual) timer = setInterval(refresh, 10000);
   window.addEventListener('pagehide', event => { if (!event.persisted) { clearInterval(timer); observer.disconnect(); } });
 })();

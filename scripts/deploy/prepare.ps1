@@ -1,5 +1,10 @@
 [CmdletBinding()]
-param([ValidateSet('Scan','Baseline','RemoteCompare','RemoteBaseline','RemotePlan','RemotePrepare','RemoteDeploy')][string]$Action = 'Scan')
+param(
+    [ValidateSet('Scan','Baseline','RemoteCheck','RemoteProbe','RemoteCompare','RemoteBaseline','RemotePlan','RemotePrepare','RemoteDeploy','SyncPhotos')][string]$Action = 'Scan',
+    [string[]]$PhotoKeys,
+    [ValidatePattern('^[a-fA-F0-9]{32}$')][string]$PreparedId,
+    [switch]$WindowConfirmation
+)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -34,7 +39,11 @@ function Get-Snapshot {
 }
 
 function Get-RemoteComparison($localFiles, [bool]$saveBaseline, [bool]$showPlan, [bool]$prepareBackup, [bool]$deploy) {
-    if ($deploy) { throw 'Upload is disabled until integration and recovery tests are complete. No files were changed.' }
+    if ($deploy -and $PreparedId) {
+        $reviewed = Get-Content -LiteralPath (Join-Path $stateDir "prepared\$PreparedId\manifest.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($reviewed.version -ne 1) { throw 'Invalid preparation.' }
+    }
+    . (Join-Path $PSScriptRoot 'staged-ftps.ps1')
     # FTP credentials are supplied interactively and are not written to disk.
     $credential = Get-Credential -Message 'InfinityFree FTP credentials (not MySQL credentials)'
     if ($null -eq $credential) { throw 'FTP sign-in cancelled.' }
@@ -42,13 +51,14 @@ function Get-RemoteComparison($localFiles, [bool]$saveBaseline, [bool]$showPlan,
     $remoteRoot = '/htdocs'
     $directoryCache = @{}
 
-    function Invoke-FtpRead([string]$relativePath, [string]$method) {
+    function Invoke-FtpRead([string]$relativePath, [string]$method, [string]$renameTo) {
         $segments = @($remoteRoot.Trim('/').Split('/') + $relativePath.Trim('/').Split('/')) | Where-Object { $_ -ne '' }
         $escaped = ($segments | ForEach-Object { [Uri]::EscapeDataString($_) }) -join '/'
         $suffix = if ($method -eq [Net.WebRequestMethods+Ftp]::ListDirectory) { '/' } else { '' }
         $uri = [Uri]("ftp://$ftpHost/$escaped$suffix")
         $request = [Net.FtpWebRequest]::Create($uri)
         $request.Method = $method
+        if ($renameTo) { $request.RenameTo = $renameTo }
         $request.EnableSsl = $true
         $request.UseBinary = $true
         $request.UsePassive = $true
@@ -60,6 +70,31 @@ function Get-RemoteComparison($localFiles, [bool]$saveBaseline, [bool]$showPlan,
         return $request.GetResponse()
     }
 
+    if ($Action -eq 'SyncPhotos') {
+        . (Join-Path $PSScriptRoot 'sync-photos.ps1')
+        Sync-GuestPhotos $localFiles
+        return
+    }
+    if ($Action -eq 'RemoteProbe') {
+        Add-Type -AssemblyName System.Windows.Forms
+        $question = "Test FTPS replacement on $ftpHost using temporary CSS files in /htdocs/public/assets/css? Only the test files will be removed."
+        if ([System.Windows.Forms.MessageBox]::Show($question, 'MIA FTPS test', 'YesNo', 'Question', 'Button2') -ne 'Yes') {
+            Write-Host 'Cancelled.'
+            return
+        }
+        Test-FtpReplacement
+        return
+    }
+    if ($Action -eq 'RemoteCheck') {
+        $response = Invoke-FtpRead '' ([Net.WebRequestMethods+Ftp]::ListDirectory)
+        try {
+            $reader = New-Object IO.StreamReader($response.GetResponseStream())
+            try { $listing = $reader.ReadToEnd() } finally { $reader.Dispose() }
+        } finally { $response.Close() }
+        if ([string]::IsNullOrWhiteSpace($listing)) { throw 'Signed in, but /htdocs returned an empty listing.' }
+        Write-Host 'PASS: FTPS sign-in and /htdocs listing succeeded. No files changed.'
+        return
+    }
     $results = New-Object 'System.Collections.Generic.List[object]'
     $remoteHashes = [ordered]@{}
     $names = @($localFiles.Keys | Sort-Object)
@@ -113,9 +148,11 @@ function Get-RemoteComparison($localFiles, [bool]$saveBaseline, [bool]$showPlan,
     if ($showPlan) {
         $baselineFile = Join-Path $stateDir 'remote-baseline.json'
         if (-not (Test-Path -LiteralPath $baselineFile -PathType Leaf)) { throw 'Remote reference is missing. No files were changed.' }
-        $baseline = Get-Content -LiteralPath $baselineFile -Raw | ConvertFrom-Json
+        $baseline = Get-Content -LiteralPath $baselineFile -Raw -Encoding UTF8 | ConvertFrom-Json
         if ($baseline.version -ne 1 -or $baseline.host -cne $ftpHost -or $baseline.remoteRoot -cne $remoteRoot) { throw 'Remote reference does not match this target.' }
-        $oldLocal = @{}; $oldRemote = @{}
+        # A case-only rename on Windows must not match an unrelated Linux path.
+        $oldLocal = [Collections.Hashtable]::new([StringComparer]::Ordinal)
+        $oldRemote = [Collections.Hashtable]::new([StringComparer]::Ordinal)
         foreach ($property in $baseline.local.PSObject.Properties) { $oldLocal[$property.Name] = $property.Value }
         foreach ($property in $baseline.remote.PSObject.Properties) { $oldRemote[$property.Name] = $property.Value }
         $plan = New-Object 'System.Collections.Generic.List[object]'
@@ -164,48 +201,51 @@ function Get-RemoteComparison($localFiles, [bool]$saveBaseline, [bool]$showPlan,
             $json = $document | ConvertTo-Json -Depth 6
             [IO.File]::WriteAllText((Join-Path $runPath 'manifest.json'), $json, (New-Object Text.UTF8Encoding($false)))
             Write-Host "Prepared local copies and verified remote backups: $runPath"
-            if (-not $deploy) { Write-Host 'Nothing was uploaded. This is not yet a deployable upload.' }
+            if (-not $deploy) { Write-Host 'Nothing was uploaded.' }
             else {
+                # Review the fresh manifest interactively, optionally pinned to an earlier RemotePrepare.
+                if (-not $PreparedId) { $reviewed = $document }
+                if ($reviewed.host -cne $ftpHost -or $reviewed.remoteRoot -cne $remoteRoot -or $reviewed.files.Count -ne $manifest.Count) {
+                    throw 'Target or file list differs from the reviewed preparation. Nothing uploaded.'
+                }
+                foreach ($item in $manifest) {
+                    if ($item.path -cnotmatch '^(?:[a-zA-Z0-9_-][a-zA-Z0-9_.-]*/)+[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$') {
+                        throw "Unsupported deployment path: $($item.path)"
+                    }
+                    $match = @($reviewed.files | Where-Object { $_.path -ceq $item.path -and $_.localHash -ceq $item.localHash -and $_.remoteHash -ceq $item.remoteHash })
+                    if ($match.Count -ne 1) { throw "Unreviewed change: $($item.path). Nothing uploaded." }
+                    Write-Host "Replace $ftpHost$remoteRoot/$($item.path) SHA256 $($item.localHash)"
+                }
                 Write-Host 'WARNING: files will be replaced individually; this is not an atomic deployment.'
                 Write-Host 'Do not deploy while anyone else is editing files on the server.'
-                $answer = Read-Host 'Type DEPLOY to confirm this exact list (anything else cancels)'
+                if ($WindowConfirmation) {
+                    Add-Type -AssemblyName System.Windows.Forms
+                    $paths = ($manifest | ForEach-Object { $_.path }) -join [Environment]::NewLine
+                    $prompt = "Publish $($manifest.Count) verified file(s) to $ftpHost${remoteRoot}?" + [Environment]::NewLine + $paths
+                    if ($prompt.Length -gt 950) { throw 'Use console confirmation to review this long file list.' }
+                    $choice = [System.Windows.Forms.MessageBox]::Show($prompt, 'MIA FTPS', 'YesNo', 'Question', 'Button2')
+                    $answer = if ($choice -eq [System.Windows.Forms.DialogResult]::Yes) { 'DEPLOY' } else { 'CANCEL' }
+                } else {
+                    $answer = Read-Host 'Type DEPLOY to confirm this exact list (anything else cancels)'
+                }
                 if ($answer -cne 'DEPLOY') { Write-Host 'Cancelled. No remote files changed.'; return }
+                # Preserve the starting reference even if several files succeed before a failure.
+                [IO.File]::Copy($baselineFile, (Join-Path $runPath 'initial-baseline.json'))
                 foreach ($item in $manifest) {
                     $name = $item.path
+                    if ((Get-FileHash -LiteralPath (Join-Path $project $name)).Hash -cne $item.localHash) {
+                        throw "Local file changed after review: $name. Check any earlier uploads."
+                    }
                     $incoming = Join-Path (Join-Path $runPath 'incoming') ($name.Replace('/', '\'))
                     if ((Get-FileHash -LiteralPath $incoming -Algorithm SHA256).Hash -cne $item.localHash) { throw "Prepared file changed: $name. Stopped; check prior uploads." }
-                    # Recheck the server immediately before the write; FTP offers no compare-and-swap lock.
-                    $response = Invoke-FtpRead $name ([Net.WebRequestMethods+Ftp]::DownloadFile)
                     try {
-                        $stream = $response.GetResponseStream(); $hasher = [Security.Cryptography.SHA256]::Create()
-                        try { $before = [BitConverter]::ToString($hasher.ComputeHash($stream)).Replace('-', '') }
-                        finally { $hasher.Dispose(); $stream.Dispose() }
-                    } finally { $response.Close() }
-                    if ($before -cne $item.remoteHash) { throw "Remote file changed since backup: $name. Stopped; check prior uploads." }
-                    $segments = @($remoteRoot.Trim('/').Split('/') + $name.Split('/')) | Where-Object { $_ -ne '' }
-                    $escaped = ($segments | ForEach-Object { [Uri]::EscapeDataString($_) }) -join '/'
-                    $request = [Net.FtpWebRequest]::Create([Uri]("ftp://$ftpHost/$escaped"))
-                    $request.Method = [Net.WebRequestMethods+Ftp]::UploadFile
-                    $request.EnableSsl = $true; $request.UseBinary = $true; $request.UsePassive = $true; $request.KeepAlive = $false
-                    $request.Timeout = 30000; $request.ReadWriteTimeout = 30000; $request.Credentials = $credential.GetNetworkCredential()
-                    try {
-                        $source = [IO.File]::OpenRead($incoming)
-                        try { $destination = $request.GetRequestStream(); try { $source.CopyTo($destination) } finally { $destination.Dispose() } }
-                        finally { $source.Dispose() }
-                        $uploadResponse = $request.GetResponse(); $uploadResponse.Close()
-                        $checkResponse = Invoke-FtpRead $name ([Net.WebRequestMethods+Ftp]::DownloadFile)
-                        try {
-                            $stream = $checkResponse.GetResponseStream(); $hasher = [Security.Cryptography.SHA256]::Create()
-                            try { $after = [BitConverter]::ToString($hasher.ComputeHash($stream)).Replace('-', '') }
-                            finally { $hasher.Dispose(); $stream.Dispose() }
-                        } finally { $checkResponse.Close() }
-                        if ($after -cne $item.localHash) { throw 'Uploaded hash does not match.' }
+                        $after = Publish-StagedFile $item $incoming
                         $baseline.local.$name = $item.localHash
                         $baseline.remote.$name = $item.localHash
                         $temporary = Join-Path $stateDir ('baseline-' + [Guid]::NewGuid().ToString('N') + '.tmp')
                         [IO.File]::WriteAllText($temporary, ($baseline | ConvertTo-Json -Depth 6), (New-Object Text.UTF8Encoding($false)))
-                        [IO.File]::Replace($temporary, $baselineFile, $null)
-                        Write-Host "Verified: $name"
+                        [IO.File]::Replace($temporary, $baselineFile, (Join-Path $runPath 'previous-baseline.json'))
+                        Write-Host "Verified: $name SHA256 $after"
                     } catch {
                         Write-Host "UPLOAD FAILED OR STATUS UNKNOWN: $name"
                         Write-Host "Stop and inspect the server. Backup: $runPath. Earlier files may have been uploaded."
@@ -234,9 +274,38 @@ function Get-RemoteComparison($localFiles, [bool]$saveBaseline, [bool]$showPlan,
     Write-Host 'Read-only comparison complete. Remote-only files were not checked. Nothing was uploaded or deleted.'
 }
 
+if ($Action -eq 'SyncPhotos') {
+    if (!$PhotoKeys -or $PhotoKeys.Where({ $_ -cnotmatch '^[a-f0-9]{32}$' }).Count) { throw 'Supply hosted photo keys.' }
+    $php = Join-Path (Split-Path (Split-Path $project)) 'php\php.exe'
+    if (!(Test-Path -LiteralPath $php)) { $php = (Get-Command php.exe).Source }
+    $json = & $php (Join-Path $PSScriptRoot 'photo-plan.php') @PhotoKeys
+    if ($LASTEXITCODE -ne 0) { throw 'Photo validation failed.' }
+    $plan = $json | ConvertFrom-Json
+    if ($plan.Count -ne $PhotoKeys.Count) { throw 'Photo count mismatch.' }
+    New-Item -ItemType Directory -Path $stateDir -Force | Out-Null
+    $lock = [IO.File]::Open((Join-Path $stateDir 'deploy.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
+    try { Get-RemoteComparison $plan $false $false $false $false }
+    finally { $lock.Dispose() }
+    return
+}
+if ($PreparedId -and $Action -ne 'RemoteDeploy') { throw 'PreparedId requires RemoteDeploy.' }
+if ($Action -in @('RemoteCheck','RemoteProbe')) {
+    Get-RemoteComparison @{} $false $false $false $false
+    return
+}
+if ($Action -eq 'RemoteDeploy') {
+    if (-not (Test-Path -LiteralPath (Join-Path $stateDir 'remote-baseline.json') -PathType Leaf)) {
+        throw 'Remote reference is missing. Run RemoteBaseline first.'
+    }
+    $lock = [IO.File]::Open((Join-Path $stateDir 'deploy.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
+    try { Get-RemoteComparison (Get-Snapshot) $false $true $true $true }
+    finally { $lock.Dispose() }
+    return
+}
 $current = Get-Snapshot
-if ($Action -eq 'RemoteCompare' -or $Action -eq 'RemoteBaseline' -or $Action -eq 'RemotePlan' -or $Action -eq 'RemotePrepare' -or $Action -eq 'RemoteDeploy') {
-    Get-RemoteComparison $current ($Action -eq 'RemoteBaseline') ($Action -in @('RemotePlan','RemotePrepare','RemoteDeploy')) ($Action -in @('RemotePrepare','RemoteDeploy')) ($Action -eq 'RemoteDeploy'); return
+if ($Action -in @('RemoteCompare','RemoteBaseline','RemotePlan','RemotePrepare')) {
+    Get-RemoteComparison $current ($Action -eq 'RemoteBaseline') ($Action -in @('RemotePlan','RemotePrepare')) ($Action -eq 'RemotePrepare') $false
+    return
 }
 if ($Action -eq 'Baseline') {
     if (Test-Path -LiteralPath $baselinePath) { throw 'Baseline already exists. It will not be overwritten.' }

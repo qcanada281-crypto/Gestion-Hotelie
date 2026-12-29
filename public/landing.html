@@ -10,15 +10,15 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="MIA Hotels">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#10284f">
+  <meta name="theme-color" content="#061b2d">
   <title>MIA HOTELS — Maintenance préventive hôtelière</title>
   <meta name="description" content="Plateforme MIA HOTELS pour planifier, gérer et suivre toutes les tâches de maintenance en établissement.">
-  <link rel="manifest" href="manifest.json">
-  <script src="assets/js/pwa-install.js?v=3"></script>
+  <script src="assets/js/pwa-install.js?v=5"></script>
+  <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
   <link rel="stylesheet" href="assets/css/landing-polished.css?v=20261218">
   <link rel="stylesheet" href="assets/css/public-auth-refined.css?v=20261216">
-  <link rel="stylesheet" href="assets/css/pwa-install.css?v=1">
-  <link rel="stylesheet" href="assets/css/landing-editorial.css?v=4">
+  <link rel="stylesheet" href="assets/css/pwa-install.css?v=3">
+  <link rel="stylesheet" href="assets/css/landing-editorial.css?v=6">
   <link rel="stylesheet" href="assets/css/pwa-launch.css?v=2">
   <script src="assets/js/pwa-launch.js?v=6" defer></script>
 </head>
@@ -27,52 +27,26 @@
     <div class="mx-container mx-nav-wrap">
       <a class="mx-brand" href="landing.html" aria-label="MIA HOTELS accueil"><img src="assets/mia-premium-192.png" alt="" width="46" height="46"><span><strong>MIA HOTELS</strong><small data-i18n="brandSub">Service Technique</small></span></a>
       <nav class="mx-nav" id="mainNav" aria-label="Navigation principale">
-        <a href="#platform" data-i18n="navPlatform">Plateforme</a><a href="#modules" data-i18n="navModules">Modules</a><a href="#workflow" data-i18n="footerWorkflow">Parcours</a><a href="#security" data-i18n="navSecurity">Accès</a>
+        <a href="#problem" data-i18n="navPlatform">Plateforme</a><a href="#workflow" data-i18n="footerWorkflow">Parcours</a><a href="#modules" data-i18n="navModules">Modules</a><a href="#security" data-i18n="navSecurity">Accès</a>
       </nav>
-      <div class="mx-nav-actions"><div class="lang-toggle mx-language" role="group" aria-label="Langue"><button class="active" type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="ar" aria-pressed="false">AR</button></div><a class="mx-header-login" href="login.html" data-i18n="navLogin">Connexion</a><button class="mobile-menu mx-menu" id="mobileMenu" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mainNav">☰</button></div>
+      <div class="mx-nav-actions"><div class="lang-toggle mx-language" role="group" aria-label="Langue"><button class="active" type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="ar" aria-pressed="false">AR</button></div><a class="mx-header-login" href="login.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0"/></svg><span data-i18n="navLogin">Connexion</span></a><button class="mobile-menu mx-menu" id="mobileMenu" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mainNav">☰</button></div>
     </div>
   </header>
   <main>
     <section class="mx-hero" id="platform">
       <div class="mx-container mx-hero-layout">
-        <div class="mx-hero-copy"><p class="mx-overline mx-light-overline"><span></span><span data-i18n="kicker">MAINTENANCE HÔTELIÈRE</span></p>
-          <h1 data-i18n="heroTitle">La maintenance hôtelière, <em>du signalement à la résolution.</em></h1>
-          <p class="mx-hero-lead" data-i18n="heroLead">Une plateforme pour organiser les interventions, suivre les équipements et coordonner les équipes techniques.</p>
-          <div class="mx-actions"><a class="mx-button mx-button-gold" href="login.html"><span data-i18n="ctaStart">Accès employés</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button class="mx-button mx-button-outline" id="roomUrgentButton" type="button"><span data-i18n="roomUrgentCta">Signaler un incident en chambre</span></button></div>
-          <div class="mx-hero-links"><button class="mx-text-link" id="installAppButton" type="button" hidden data-i18n="installApp">Installer l’application</button><a class="mx-text-link" href="#modules" data-i18n="ctaExploreSafe">Découvrir la plateforme</a></div>
+        <div class="mx-hero-copy"><p class="mx-overline mx-light-overline"><span></span><span data-i18n="kicker">Plateforme de maintenance</span></p>
+          <h1 data-i18n="heroTitle">La maintenance<br>hôtelière, <em>simplifiée.</em></h1>
+          <p class="mx-hero-lead" data-i18n="heroLead">Planifiez les interventions, suivez vos équipements et coordonnez vos équipes depuis un seul espace.</p>
+          <div class="mx-actions"><a class="mx-button mx-button-gold" href="login.html"><span data-i18n="ctaStart">Accès employés</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button class="mx-button mx-button-outline" id="roomUrgentButton" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20M4 18a8 8 0 0 1 16 0M12 10V6M10 6h4M4 21h16"/></svg><span data-i18n="roomUrgentCta">Signaler une urgence en chambre</span></button></div>
+          <div class="mx-hero-links"><button class="mx-text-link" id="installAppButton" type="button" hidden data-i18n="installApp">Installer l’application</button></div>
           <p class="install-app-help mx-install-help" id="installAppHelp" role="status" aria-live="polite" hidden></p>
-          <div class="mx-hero-foot"><span class="mx-line"></span><p data-i18n="heroFoot">UNE PLATEFORME · POUR LES ÉQUIPES HÔTELIÈRES</p></div>
         </div>
-        <figure class="mx-hero-visual"><div class="mx-photo-wrap"><img src="assets/images/maintenance-hero-optimized.jpg" alt="Technicien de maintenance intervenant dans une chambre d’hôtel" data-i18n-alt="heroImageAlt" fetchpriority="high" width="1672" height="941"></div><figcaption><span class="mx-fig-num">MIA / TECH</span><span><strong data-i18n="visualTitle">Un quotidien mieux coordonné</strong><small data-i18n="visualText">Pour les équipes techniques et les établissements</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 20V7l6-3 6 3v13M10 20v-5h4v5M9 9h.01M15 9h.01M9 12h.01M15 12h.01"/></svg></figcaption></figure>
+        <a class="mx-discover" href="#problem"><span data-i18n="ctaExploreSafe">Découvrir la plateforme</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M6 14l6 6 6-6"/></svg></a>
       </div>
+      <img class="mx-hero-visual" src="assets/images/maintenance-hero-optimized.jpg" alt="Technicien de maintenance intervenant dans une chambre d’hôtel" data-i18n-alt="heroImageAlt" fetchpriority="high" width="1672" height="941">
     </section>
-    <div class="mx-marquee" aria-label="Services hôteliers">
-      <marquee class="mx-marquee-track" behavior="scroll" direction="left" scrollamount="8" onmouseover="this.stop()" onmouseout="this.start()">
-        <div class="mx-marquee-group" data-i18n="marqueeItems">
-          <span>Maintenance Hôtelière</span><i>◆</i>
-          <span>Interventions P1–P3</span><i>◆</i>
-          <span>Équipements &amp; QR Code</span><i>◆</i>
-          <span>Eau · Électricité · Gaz</span><i>◆</i>
-          <span>Maintenance Préventive</span><i>◆</i>
-          <span>Jardin &amp; Piscine</span><i>◆</i>
-          <span>Stock &amp; Achats</span><i>◆</i>
-          <span>Rapports &amp; KPI</span><i>◆</i>
-          <span>Confort Client 24/7</span><i>◆</i>
-        </div>
-        <div class="mx-marquee-group" aria-hidden="true" data-i18n="marqueeItems">
-          <span>Maintenance Hôtelière</span><i>◆</i>
-          <span>Interventions P1–P3</span><i>◆</i>
-          <span>Équipements &amp; QR Code</span><i>◆</i>
-          <span>Eau · Électricité · Gaz</span><i>◆</i>
-          <span>Maintenance Préventive</span><i>◆</i>
-          <span>Jardin &amp; Piscine</span><i>◆</i>
-          <span>Stock &amp; Achats</span><i>◆</i>
-          <span>Rapports &amp; KPI</span><i>◆</i>
-          <span>Confort Client 24/7</span><i>◆</i>
-        </div>
-      </marquee>
-    </div>
-    <section class="mx-intro" id="problem"><div class="mx-container mx-intro-layout"><div><p class="mx-overline"><span></span><span data-i18n="solutionEyebrow">UNE VISION CLAIRE</span></p><h2 data-i18n="solutionTitle">Chaque intervention commence par une information claire.</h2></div><p data-i18n="solutionLead">Du signalement à la prise en charge, les équipes disposent d’un espace commun pour organiser le travail et suivre les demandes.</p></div></section>
+    <section class="mx-intro" id="problem"><div class="mx-container mx-intro-layout"><div><p class="mx-overline"><span></span><span data-i18n="solutionEyebrow">La plateforme</span></p><h2 data-i18n="solutionTitle">Du signalement à la résolution.</h2></div><p data-i18n="solutionLead">Un client signale une panne en chambre. Le responsable attribue la demande à un technicien et suit sa résolution, étape par étape.</p></div></section>
     <section class="mx-workflow" id="workflow"><div class="mx-container"><div class="mx-section-head mx-workflow-head"><div><p class="mx-overline mx-light-overline"><span></span><span data-i18n="workflowEyebrow">DU SIGNAL À LA SOLUTION</span></p><h2 data-i18n="workflowTitle">Un parcours, quatre étapes.</h2></div><p data-i18n="workflowLead">Une méthode simple pour coordonner chaque intervention.</p></div><ol class="mx-steps"><li><span class="mx-step-number">01</span><div class="mx-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v13H9l-4 3z"/><path d="M8 8h8M8 12h6"/></svg></div><h3 data-i18n="step1">Signalement</h3><p data-i18n="step1Text">Un incident est décrit avec son emplacement.</p></li><li><span class="mx-step-number">02</span><div class="mx-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.4-3.2 2.2-5 5.5-5 1.4 0 2.5.3 3.4 1M16 16l2 2 3-4"/></svg></div><h3 data-i18n="step2">Affectation</h3><p data-i18n="step2Text">Le responsable attribue la mission à un technicien.</p></li><li><span class="mx-step-number">03</span><div class="mx-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6a4 4 0 0 0-4.8 5L4 16.2a2.1 2.1 0 0 0 3 3l5.2-5.2a4 4 0 0 0 5-4.8l-2.4 2.1-2-2z"/></svg></div><h3 data-i18n="step3">Intervention</h3><p data-i18n="step3Text">Le technicien confirme et suit sa mission.</p></li><li><span class="mx-step-number">04</span><div class="mx-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16H6zM9 8h6M9 12h6M9 16h4"/></svg></div><h3 data-i18n="step4">Documentation</h3><p data-i18n="step4Text">Les informations de l’intervention restent accessibles.</p></li></ol></div></section>
     <section class="mx-modules" id="modules"><div class="mx-container"><div class="mx-section-head"><div><p class="mx-overline"><span></span><span data-i18n="modulesEyebrow">L’ESPACE TECHNIQUE</span></p><h2 data-i18n="modulesTitle">Les outils de vos équipes, réunis au même endroit.</h2></div><p data-i18n="modulesLead">Un espace pour suivre l’essentiel de la maintenance de votre établissement.</p></div><div class="mx-module-grid">
       <article class="mx-module"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6a4 4 0 0 0-4.8 5L4 16.2a2.1 2.1 0 0 0 3 3l5.2-5.2a4 4 0 0 0 5-4.8l-2.4 2.1-2-2z"/></svg><div><h3 data-i18n="module1">Interventions</h3><p data-i18n="module1Text">Demandes, affectations et suivi des missions.</p></div></article><article class="mx-module"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M8 14h3M8 17h5"/></svg><div><h3 data-i18n="module2">Maintenance préventive</h3><p data-i18n="module2Text">Planification et contrôles des équipements.</p></div></article><article class="mx-module"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM19 14v2M14 20h2M19 19h1v1"/></svg><div><h3 data-i18n="module3">Équipements / QR</h3><p data-i18n="module3Text">Identification et fiches des équipements.</p></div></article><article class="mx-module"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 7 8-4 8 4-8 4zM4 7v10l8 4 8-4V7M12 11v10"/></svg><div><h3 data-i18n="module4">Stock et achats</h3><p data-i18n="module4Text">Pièces, mouvements et demandes d’achat.</p></div></article><article class="mx-module"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2M4 4l2 2M20 4l-2 2"/></svg><div><h3 data-i18n="module6">Rondes / relevés</h3><p data-i18n="module6Text">Contrôles terrain et suivi des relevés.</p></div></article><article class="mx-module"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M6 16v-4M11 16V8M16 16V5M20 16v-6"/></svg><div><h3 data-i18n="module8">Rapports</h3><p data-i18n="module8Text">Informations utiles au suivi des opérations.</p></div></article>
@@ -95,7 +69,51 @@
   </dialog>
   <div class="guest-success-toast" id="guestSuccessToast" role="status" aria-live="polite" hidden></div>
 
-  <footer class="mx-footer"><div class="mx-container mx-footer-layout"><a class="mx-brand mx-footer-brand" href="landing.html"><img src="assets/mia-premium-192.png" alt="" width="42" height="42"><span><strong>MIA HOTELS</strong><small data-i18n="brandSub">Service Technique</small></span></a><p data-i18n="footerText">La plateforme de suivi de la maintenance hôtelière.</p><nav aria-label="Navigation de pied de page" data-i18n-aria-label="footerNav"><a href="#modules" data-i18n="navModules">Modules</a><a href="#workflow" data-i18n="footerWorkflow">Parcours</a><a href="employee-register.html" data-i18n="employeeAccount">Compte employé</a><a class="mx-official-link" href="https://gestion-hoteliers.vercel.app/"><span class="mx-official-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9M12 3c-2.4 2.5-3.6 5.5-3.6 9s1.2 6.5 3.6 9"/></svg></span><span data-i18n="officialSite">Site officiel</span></a></nav><small>© MIA HOTELS</small></div></footer>
-  <script src="assets/js/landing.js?v=20261226-marquee1" defer></script>
+  <footer class="mx-footer"><div class="mx-container mx-footer-layout"><a class="mx-brand mx-footer-brand" href="landing.html"><img src="assets/mia-premium-192.png" alt="" width="42" height="42"><span><strong>MIA HOTELS</strong><small data-i18n="brandSub">Service Technique</small></span></a><p data-i18n="footerText">La plateforme de suivi de la maintenance hôtelière.</p><nav aria-label="Navigation de pied de page" data-i18n-aria-label="footerNav"><a href="#modules" data-i18n="navModules">Modules</a><a href="#workflow" data-i18n="footerWorkflow">Parcours</a><a href="employee-register.html" data-i18n="employeeAccount">Compte employé</a><a class="mx-official-link" href="https://gestion-hoteliers.vercel.app/"><span class="mx-official-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9M12 3c-2.4 2.5-3.6 5.5-3.6 9s1.2 6.5 3.6 9"/></svg></span><span data-i18n="officialSite">Site officiel</span></a></nav>
+    <div class="mx-footer-base">
+      <small dir="ltr">© MIA HOTELS</small>
+      <div class="mx-social">
+        <a class="mx-tiktok" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+            <circle cx="16" cy="16" r="16" fill="#08090b"/>
+            <defs><path id="mx-note" d="M17 5h4a6 6 0 0 0 6 6v4a10 10 0 0 1-6-2v7a7 7 0 1 1-8-6.93v4.1A3 3 0 1 0 17 20Z"/></defs>
+            <use href="#mx-note" fill="#25f4ee" x="-.9" y="-.8"/>
+            <use href="#mx-note" fill="#fe2c55" x=".9" y=".8"/>
+            <use href="#mx-note" fill="white"/>
+          </svg>
+          <span>TikTok</span>
+        </a>
+        <a class="mx-facebook" href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+            <circle cx="16" cy="16" r="16" fill="#0866ff"/>
+            <path fill="white" d="M18.5 31.8V20.5h3.73l.71-4.5H18.5v-3c0-1.24.61-2.44 2.59-2.44h2.04V6.72a25 25 0 0 0-3.62-.32c-3.69 0-6.01 2.22-6.01 6.21V16H9.44v4.5h4.06v11.3q2.5.4 5 0"/>
+          </svg>
+          <span>Facebook</span>
+        </a>
+        <a class="mx-instagram" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+            <defs><radialGradient id="mx-insta" cx="20%" cy="100%" r="115%"><stop stop-color="#ffd65c"/><stop offset=".3" stop-color="#ff7324"/><stop offset=".6" stop-color="#e41471"/><stop offset="1" stop-color="#7141df"/></radialGradient></defs>
+            <rect width="32" height="32" rx="9" fill="url(#mx-insta)"/>
+            <g stroke="white" stroke-width="2.2" fill="none"><rect x="5.6" y="5.6" width="20.8" height="20.8" rx="6"/><circle cx="16" cy="16" r="5"/></g>
+            <circle cx="22.3" cy="9.8" r="1.4" fill="white"/>
+          </svg>
+          <span>Instagram</span>
+        </a>
+      </div>
+    </div>
+  </div></footer>
+  <dialog id="iosInstall" aria-labelledby="iosInstallTitle">
+    <img src="assets/mia-premium-192.png" alt="" width="50" height="50">
+    <h2 id="iosInstallTitle"><span lang="fr">Installer MIA Hotels</span><span lang="ar">تثبيت MIA Hotels</span></h2>
+    <p id="iosOpenSafari" hidden><span lang="fr">Ouvrez d’abord ce lien dans Safari.</span><span lang="ar">افتح الرابط أولاً في Safari.</span></p>
+    <ol>
+      <li><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4v12h16V10h-3"/></svg>
+        <span lang="fr">Dans Safari, touchez <b>Partager</b> (parfois dans le menu •••).</span><span lang="ar">في Safari اضغط على <b>مشاركة</b>، وقد تجدها في قائمة •••.</span></li>
+      <li><span lang="fr">Faites défiler le menu et choisissez <b>Sur l’écran d’accueil</b>.</span><span lang="ar">مرّر في القائمة واختر <b>إضافة إلى الشاشة الرئيسية</b>.</span></li>
+      <li><span lang="fr">Activez <b>Ouvrir comme app web</b> si proposé, puis touchez <b>Ajouter</b>.</span><span lang="ar">فعّل <b>فتح كتطبيق ويب</b> إذا ظهر الخيار، ثم اضغط على <b>إضافة</b>.</span></li>
+    </ol>
+    <form method="dialog"><button type="submit"><span lang="fr">Fermer</span><span lang="ar">إغلاق</span></button></form>
+  </dialog>
+  <script src="assets/js/landing.js?v=20261229-premium1" defer></script>
 </body>
 </html>

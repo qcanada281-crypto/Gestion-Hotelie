@@ -1,10 +1,11 @@
 (() => {
   'use strict';
   const badge = document.querySelector('#pendingAssignments');
+  const manual = typeof location !== 'undefined' && !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   if (!badge) return;
   async function refresh() {
     try {
-      const response = await fetch('api/mia_incident_chat.php', { cache: 'no-store' });
+      const response = await fetch(manual ? 'api/mia_guest_assignment.php?resource=messages' : 'api/mia_incident_chat.php', { cache: 'no-store' });
       if (!response.ok) return;
       const result = await response.json();
       const count = (result.data?.conversations || []).filter(item => !item.acknowledged_at).length;
@@ -15,5 +16,5 @@
     } catch (_) { /* Keep the last value and retry. */ }
   }
   refresh();
-  setInterval(refresh, 30000);
+  if (!manual) setInterval(refresh, 30000);
 })();

@@ -105,7 +105,7 @@ try {
     $test->prepare('INSERT INTO weekly_staff_shift_members(shift_id,user_id) VALUES(?,2)')->execute([$shiftId]);
     $test->exec("INSERT INTO guest_emergency_requests(id,establishment_id,room_number,incident_type,description,requester_phone) VALUES(1,1,'TEST-CHAT','Plomberie','Test uniquement','0000000000')");
 
-    foreach (['api','app/Core','config','sessions','scripts'] as $dir) {
+    foreach (['api','public/api','app/Core','config','sessions','scripts'] as $dir) {
         if (!mkdir($stage . '/' . $dir, 0700, true) && !is_dir($stage . '/' . $dir)) throw new RuntimeException('Unable to create staging directory');
     }
     foreach (['api/mia_auth.php','api/mia_guest_assignment.php','api/mia_incident_chat.php','api/mia_incident_attachment.php','api/mia_incident_alerts.php','scripts/check_incident_escalations.php','app/Core/Response.php','app/Core/Auth.php','app/Core/Csrf.php','app/Core/MiaAccess.php','app/Core/OnDutyStaff.php','app/Core/IncidentAcknowledgement.php','app/Core/ChatAttachment.php'] as $file) {
@@ -114,7 +114,7 @@ try {
     $config = file_get_contents($root . '/config/database.php');
     $sourcePath = "dirname(__DIR__) . DIRECTORY_SEPARATOR . '.env'";
     $config = str_replace($sourcePath, var_export($root . DIRECTORY_SEPARATOR . '.env', true), $config, $pathChanges);
-    $config = str_replace("\$databaseName ??= (string) envValue('DB_DATABASE', 'hotel_saas');", "\$databaseName = " . var_export($name, true) . ';', $config, $dbChanges);
+    $config = str_replace('static $connections = [];', 'static $connections = []; $databaseName = ' . var_export($name, true) . ';', $config, $dbChanges);
     expect($pathChanges === 1 && $dbChanges === 1, 'Could not isolate database configuration');
     file_put_contents($stage . '/config/database.php', $config, LOCK_EX);
 
@@ -122,13 +122,15 @@ try {
     if (!$socket) throw new RuntimeException('Cannot allocate local test port');
     $address = stream_socket_get_name($socket, false); fclose($socket);
     $port = (int)substr(strrchr($address, ':'), 1);
-    $server = proc_open([PHP_BINARY,'-d','session.save_path=' . $stage . '/sessions','-S','127.0.0.1:' . $port,'-t',$stage],
+    $server = proc_open([PHP_BINARY,'-d','session.save_path=' . $stage . '/sessions','-d','upload_tmp_dir='.$stage.'/sessions','-S','127.0.0.1:' . $port,'-t',$stage],
         [0=>['pipe','r'],1=>['file',$stage . '/server.log','a'],2=>['file',$stage . '/server.log','a']], $pipes, $stage, null, ['bypass_shell'=>true]);
     if (!is_resource($server)) throw new RuntimeException('Cannot start isolated PHP server');
     fclose($pipes[0]);
     $ready = false;
     for ($i=0; $i<40; $i++) { $probe = @fsockopen('127.0.0.1',$port,$errno,$error,0.2); if ($probe) { fclose($probe); $ready=true; break; } usleep(100000); }
     expect($ready, 'Isolated PHP server did not start');
+    copy($root.'/public/api/mia_guest_assignment.php', $stage.'/public/api/mia_guest_assignment.php');
+    $inbox = 'http://127.0.0.1:' . $port . '/public/api/mia_guest_assignment.php?resource=messages';
     $base = 'http://127.0.0.1:' . $port . '/api/';
     $manager = $stage . '/manager.cookie'; $manager2 = $stage . '/manager2.cookie'; $technician = $stage . '/technician.cookie'; $other = $stage . '/other.cookie';
     foreach ([[$manager,'manager@example.test'],[$manager2,'manager2@example.test'],[$technician,'technician@example.test'],[$other,'other@example.test']] as [$cookie,$email]) {
@@ -146,6 +148,12 @@ try {
     [$status,$conversations] = request($base . 'mia_incident_chat.php',$technician);
     expect($status === 200 && count($conversations['data']['conversations']) === 1, 'Technician cannot see assigned mission');
     $id = (int)$conversations['data']['conversations'][0]['id'];
+    [$status,$hosted] = request($inbox,$technician,'GET',null,null,2);
+    expect($status === 200 && (int)$hosted['data']['conversations'][0]['id'] === $id, 'Assignment inbox unavailable');
+    [$status] = request($inbox.'&id='.$id,$other);
+    expect($status === 404, 'Assignment inbox leaked a conversation');
+    [$status] = request($inbox,$technician,'POST',['id'=>$id,'action'=>'message','message'=>'No CSRF'],'invalid');
+    expect($status === 403, 'Assignment inbox missing CSRF check');
     expect((int)$conversations['data']['conversations'][0]['guest_request_id'] === 1, 'Conversation missing request identity');
     expect((int)$conversations['data']['user_id'] === 2, 'Conversation list viewer identity incorrect');
     expect($conversations['data']['conversations'][0]['assigned_by_name'] === 'Test manager' && $conversations['data']['conversations'][0]['assigned_by_admin_profile'] === 'principal', 'Technician cannot identify the assigning manager');
@@ -159,7 +167,7 @@ try {
     expect($status === 403, 'Manager incorrectly confirmed the mission');
     [$status] = request($base . 'mia_incident_chat.php',$technician,'POST',['id'=>$id,'action'=>'acknowledge'],'invalid');
     expect($status === 403, 'Invalid CSRF token accepted');
-    [$status,$sent] = request($base . 'mia_incident_chat.php',$technician,'POST',['id'=>$id,'action'=>'message','message'=>'Test local'], $techSession['csrf']);
+    [$status,$sent] = request($inbox,$technician,'POST',['id'=>$id,'action'=>'message','message'=>'Test local'], $techSession['csrf']);
     expect($status === 201, 'Message send failed');
     $firstMessageId=(int)$sent['data']['id'];
     [$status,$unreadAdmin] = request($base . 'mia_incident_chat.php?summary=1',$manager,'GET',null,null,1);

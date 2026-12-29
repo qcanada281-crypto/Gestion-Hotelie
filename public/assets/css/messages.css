@@ -169,6 +169,12 @@ html[dir="rtl"] .account-chip { padding: 3px 4px 3px 12px; }
   background: #fbfcfe;
 }
 .heading { padding: 4px 10px 14px; border-bottom: 1px solid #edf1f5; margin-bottom: 10px; }
+#refreshMessages {
+  margin-top: 10px; padding: 7px 14px; border-radius: 10px;
+  background: #e4f3f2; color: var(--teal-dark); border: 1px solid #b9ded9; font-weight: 700;
+}
+#refreshMessages:hover:not(:disabled) { background: #ccebe6; }
+#refreshMessages:disabled { opacity: .6; }
 .heading small, .eyebrow {
   display: block;
   color: var(--teal);

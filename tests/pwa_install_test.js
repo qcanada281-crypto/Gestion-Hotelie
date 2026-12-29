@@ -3,14 +3,14 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const source = fs.readFileSync('public/assets/js/pwa-install.js', 'utf8');
-function setup({ ua = 'Android Chrome', secure = true, standalone = false, lang = 'fr', loading = false } = {}) {
+function setup({ ua = 'Android Chrome', secure = true, standalone = false, lang = 'fr', loading = false, install } = {}) {
   const events = {};
   const language = { addEventListener: (name, fn) => { language[name] = fn; } };
   const button = { hidden: true, disabled: false, attributes: {}, addEventListener(name, fn) { this[name] = fn; }, setAttribute(name, value) { this.attributes[name] = value; } };
   const help = { hidden: true, textContent: '' };
   const document = { readyState: loading ? 'loading' : 'complete', documentElement: { lang }, addEventListener(name, fn) { this[name] = fn; }, querySelector: selector => selector === '#installAppButton' ? button : help, querySelectorAll: () => [language] };
   const window = { isSecureContext: secure, matchMedia: () => ({ matches: standalone }), addEventListener: (name, fn) => { events[name] = fn; } };
-  const context = { document, window, navigator: { userAgent: ua }, setTimeout: fn => fn() };
+  const context = { document, window, navigator: { userAgent: ua, install }, setTimeout: fn => fn() };
   vm.runInNewContext(source, context);
   return { events, button, help, document, language };
 }
@@ -24,6 +24,7 @@ function setup({ ua = 'Android Chrome', secure = true, standalone = false, lang 
   let prompted = 0, prevented = false;
   android.events.beforeinstallprompt({ preventDefault() { prevented = true; }, async prompt() { prompted++; return { outcome: 'accepted' }; } });
   assert.equal(prevented, true);
+  assert.match(android.help.textContent, /Installation disponible/);
   await android.button.click();
   assert.equal(prompted, 1);
   assert.match(android.help.textContent, /Installation demandée/);
@@ -33,7 +34,18 @@ function setup({ ua = 'Android Chrome', secure = true, standalone = false, lang 
   assert.equal(android.button.hidden, true);
   assert.equal(android.help.hidden, true);
 
-  const ios = setup({ ua: 'iPhone' });
+  for (const ua of ['iPhone Safari', 'iPhone WhatsApp', 'iPhone AppleWebKit']) {
+    const phone = setup({ ua });
+    const guide = { showModal() { this.open = true; }, close() { this.open = false; } };
+    const notice = {};
+    phone.document.querySelector = selector => ({ '#iosInstall': guide, '#iosOpenSafari': notice })[selector];
+    await phone.button.click();
+    assert.equal(guide.open, true);
+    assert.equal(notice.hidden, ua === 'iPhone Safari');
+    phone.events.appinstalled();
+    assert.equal(guide.open, false);
+  }
+  const ios = setup({ ua: 'iPhone Safari' });
   await ios.button.click();
   assert.match(ios.help.textContent, /Safari/);
   ios.document.documentElement.lang = 'ar';
@@ -60,11 +72,32 @@ function setup({ ua = 'Android Chrome', secure = true, standalone = false, lang 
   early.document.DOMContentLoaded();
   assert.equal(early.button.hidden, false);
   const pending = early.button.click();
-  assert.match(early.help.textContent, /menu ⋮ de Chrome/, 'show an immediate fallback while the native prompt is pending');
+  assert.match(early.help.textContent, /Confirmez/);
   finishPrompt({ outcome: 'accepted' });
   await pending;
   assert.match(early.help.textContent, /Installation demandée/);
 
+  for (const ua of ['Windows Chrome', 'Android Chrome']) {
+    let calls = 0, finish;
+    const device = setup({ ua, install() { calls++; return new Promise(resolve => { finish = resolve; }); } });
+    const first = device.button.click();
+    assert.equal(calls, 1, 'native install must start during the click');
+    await device.button.click();
+    assert.equal(calls, 1);
+    finish({});
+    await first;
+    assert.equal(device.button.hidden, true);
+  }
+  const rejected = setup({ install: async () => { throw { name: 'AbortError' }; } });
+  await rejected.button.click();
+  assert.match(rejected.help.textContent, /annulée/);
+  assert.equal(rejected.button.disabled, false);
+  const embedded = setup({ ua: 'Android; wv)', lang: 'ar' });
+  await embedded.button.click();
+  assert.match(embedded.help.textContent, /افتح الرابط/);
+  const html = fs.readFileSync('public/landing.html', 'utf8');
+  assert.match(html, /rel="manifest" href="manifest.json" crossorigin="use-credentials"/);
+  assert.ok(html.indexOf('pwa-install.js') < html.indexOf('rel="manifest"'));
   const manifest = JSON.parse(fs.readFileSync('public/manifest.json', 'utf8'));
   assert.equal(manifest.display, 'standalone');
   assert.equal(manifest.id, './landing.html', 'updates must keep the installed PWA identity');

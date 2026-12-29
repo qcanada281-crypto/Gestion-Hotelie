@@ -20,7 +20,8 @@ const document = {
   querySelector: selector => node(selector.slice(1)),
   addEventListener(name, callback) { handlers[`document:${name}`] = callback; }
 };
-const window = { location: { search: '' }, addEventListener(name, callback) { handlers[`window:${name}`] = callback; } };
+const hosted = process.argv.includes('--hosted');
+const window = { location: { search: '', hostname: hosted ? 'example.com' : 'localhost' }, addEventListener(name, callback) { handlers[`window:${name}`] = callback; } };
 const localStorage = { getItem() { return null; }, setItem() {} };
 const conversation = { id: 11, guest_request_id: 5, incident_type: 'Plomberie', room_number: '101', technician_name: 'Même Nom', assigned_user_id: 2, assigned_by_name: 'Admin', assigned_by_admin_profile: 'principal', description: 'Incident' };
 const msg = (id, body) => ({ id, sender_user_id: 2, sender_name: 'Même Nom', sender_kind: 'technician', body, created_at: 'now' });
@@ -30,6 +31,7 @@ const response = data => ({ ok: true, status: 200, json: async () => data });
 async function fetch(url, options = {}) {
   if (url.includes('mia_auth.php')) return response({ user: { id: 1, name: 'Admin', role: 'super_admin', admin_profile: 'principal' }, csrf: 'token' });
   assert.equal(options.headers.get('X-MIA-Expected-User'), '1');
+  if (hosted) assert.match(url, /^api\/mia_guest_assignment\.php\?resource=messages(&|$)/);
   if (options.method === 'POST') {
     const body = JSON.parse(options.body);
     assert.equal(body.action, 'mark_read');
@@ -39,7 +41,7 @@ async function fetch(url, options = {}) {
   }
   if (url.includes('action=profile')) return response({ data: { user_id: 1, conversation_id: 11, profile: { id: 2, name: 'Même Nom', email: 'first@example.test', phone: '123', city: 'Casa', specialty: 'Plomberie', status: 'active', establishment_name: 'MIA', has_photo: 0 } } });
   if (url.includes('before_id=')) return response({ data: { user_id: 1, conversation, messages: [msg(8, 'Old 8'), msg(9, 'Old 9')], has_more: false, read_cursor: readCursor } });
-  if (url.includes('?id=')) return response({ data: { user_id: 1, conversation, messages, has_more: true, read_cursor: readCursor } });
+  if (/[?&]id=/.test(url)) return response({ data: { user_id: 1, conversation, messages, has_more: true, read_cursor: readCursor } });
   const unread = messages.filter(m => m.id > readCursor).length;
   return response({ data: { user_id: 1, conversations: [{ ...conversation, unread_count: unread }], total_unread: unread } });
 }
@@ -76,7 +78,11 @@ const flush = () => new Promise(resolve => setImmediate(resolve));
   const box = node('messages');
   box.scrollHeight = 1000; box.clientHeight = 200; box.scrollTop = 100;
   messages = [msg(10, 'New 10'), msg(11, 'New 11'), msg(12, 'New 12')];
-  timer(); await flush(); await flush();
+  if (hosted) {
+    assert.equal(timer, undefined);
+    await handlers['refreshMessages:click']();
+  } else timer();
+  await flush(); await flush();
   assert.equal(readPosts.length, 1, 'Do not mark newly received messages while scrolled away');
   box.scrollTop = 800;
   handlers['messages:scroll'](); await flush(); await flush();
