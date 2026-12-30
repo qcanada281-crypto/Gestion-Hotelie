@@ -17,6 +17,8 @@
 /public/uploads/*
 !/public/uploads/.htaccess
 /vercel-public/
+/backups/
+/tmp/
 *.sql
 *.log
 

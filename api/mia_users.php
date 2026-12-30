@@ -10,10 +10,11 @@ require_once dirname(__DIR__) . '/app/Core/EmployeePassword.php';
 try {
     $pdo = database('mia_hotels');
     $admin = MiaAccess::superAdmin($pdo);
+    $adminEstablishmentId = (int)$admin['establishment_id'];
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-        $establishmentId = max(1,(int)($_GET['establishment_id'] ?? 1));
-        $allEstablishments = ($_GET['scope'] ?? '') === 'all';
+        $establishmentId = $adminEstablishmentId;
+        $allEstablishments = ($_GET['scope'] ?? '') === 'all' && ($admin['admin_profile'] ?? null) === 'principal';
         $sql = 'SELECT u.id,u.name,u.email,u.phone,u.whatsapp,u.city,u.specialty,u.language,u.status,u.created_at,
                        EXISTS (SELECT 1 FROM users WHERE users.id=u.id AND ' . EmployeePassword::ELIGIBLE . ') AS can_reset_password,
                        u.profile_photo_path IS NOT NULL AS has_photo,
@@ -36,7 +37,7 @@ try {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         MiaAccess::requireCsrf();
         $body = json_decode(file_get_contents('php://input'), true) ?: $_POST;
-        $establishmentId = max(1,(int)($body['establishment_id'] ?? 1));
+        $establishmentId = $adminEstablishmentId;
 
         if (($body['action'] ?? '') === 'reset_password') {
             $id = filter_var($body['id'] ?? null, FILTER_VALIDATE_INT);
@@ -57,8 +58,19 @@ try {
             if (!in_array($status,['active','inactive','locked'],true)) Response::error('Statut invalide',422);
             if (!$id) Response::error('Employé requis',422);
             if ($id === (int)$admin['id'] && $status !== 'active') Response::error('Vous ne pouvez pas suspendre votre propre compte.',422);
-            $stmt = $pdo->prepare('UPDATE users u JOIN establishment_users eu ON eu.user_id=u.id SET u.status=? WHERE u.id=? AND eu.establishment_id=?');
-            $stmt->execute([$status,$id,$establishmentId]);
+            $pdo->beginTransaction();
+            $targetStmt = $pdo->prepare('SELECT u.status FROM users u JOIN establishment_users eu ON eu.user_id=u.id WHERE u.id=? AND eu.establishment_id=? AND eu.active=1 FOR UPDATE');
+            $targetStmt->execute([$id,$establishmentId]);
+            $targetRow = $targetStmt->fetch();
+            if (!$targetRow) { $pdo->rollBack(); Response::error('Employé introuvable dans cet établissement',404); }
+            $otherHotelStmt = $pdo->prepare('SELECT 1 FROM establishment_users WHERE user_id=? AND establishment_id<>? AND active=1 LIMIT 1');
+            $otherHotelStmt->execute([$id,$establishmentId]);
+            if ($otherHotelStmt->fetch()) { $pdo->rollBack(); Response::error('Action non autorisée sur un compte multi-établissements.',403); }
+            $stmt = $pdo->prepare('UPDATE users SET status=? WHERE id=?');
+            $stmt->execute([$status,$id]);
+            $pdo->prepare('INSERT INTO audit_logs(establishment_id,user_id,action,entity_type,entity_id,metadata,ip_address) VALUES(?,?,"employee.status_changed","user",?,?,?)')
+                ->execute([$establishmentId,$admin['id'],(string)$id,json_encode(['previous'=>$targetRow['status'],'status'=>$status],JSON_UNESCAPED_UNICODE),$_SERVER['REMOTE_ADDR'] ?? null]);
+            $pdo->commit();
             Response::json(['success'=>true,'data'=>['id'=>$id,'status'=>$status]]);
         }
 
@@ -105,10 +117,16 @@ try {
         $roleRow = $role->fetch();
         if (!$roleRow) { $pdo->rollBack(); Response::error('Rôle invalide',422); }
 
+        $oldPhoto = null;
         if ($id > 0) {
-            $existing = $pdo->prepare('SELECT 1 FROM establishment_users WHERE establishment_id=? AND user_id=?');
+            $existing = $pdo->prepare('SELECT u.profile_photo_path FROM users u JOIN establishment_users eu ON eu.user_id=u.id WHERE eu.establishment_id=? AND eu.user_id=? AND eu.active=1 FOR UPDATE');
             $existing->execute([$establishmentId,$id]);
-            if (!$existing->fetch()) { $pdo->rollBack(); Response::error('Employé introuvable dans cet établissement',404); }
+            $existingRow = $existing->fetch();
+            if (!$existingRow) { $pdo->rollBack(); Response::error('Employé introuvable dans cet établissement',404); }
+            $otherHotelStmt = $pdo->prepare('SELECT 1 FROM establishment_users WHERE user_id=? AND establishment_id<>? AND active=1 LIMIT 1');
+            $otherHotelStmt->execute([$id,$establishmentId]);
+            if ($otherHotelStmt->fetch()) { $pdo->rollBack(); Response::error('Modification non autorisée sur un compte multi-établissements.',403); }
+            $oldPhoto = $existingRow['profile_photo_path'] ?? null;
             $check = $pdo->prepare('SELECT id FROM users WHERE email=? AND id<>?'); $check->execute([$email,$id]);
             if ($check->fetch()) { $pdo->rollBack(); Response::error('Cet email est déjà utilisé',409); }
             $update = $pdo->prepare('UPDATE users SET name=?,email=?,phone=?,whatsapp=?,city=?,specialty=?,language=?,status=? WHERE id=?');
@@ -140,8 +158,12 @@ try {
         $pdo->prepare('INSERT INTO audit_logs(establishment_id,user_id,action,entity_type,entity_id,metadata,ip_address) VALUES(?,?,?,"user",?, ?, ?)')
             ->execute([$establishmentId,$admin['id'],$id>0?'employee.updated':'employee.created',(string)$userId,json_encode(['name'=>$name,'role'=>$roleName,'city'=>$city,'specialty'=>$specialty],JSON_UNESCAPED_UNICODE),$_SERVER['REMOTE_ADDR'] ?? null]);
         $pdo->commit();
+        if ($photoExtension !== null && is_string($oldPhoto) && $oldPhoto !== '') {
+            $oldPath = dirname(__DIR__) . '/storage/employee-photos/' . basename($oldPhoto);
+            if (is_file($oldPath)) @unlink($oldPath);
+        }
 
-        Response::json(['success'=>true,'data'=>['id'=>$userId,'name'=>$name,'email'=>$email,'temporary_password'=>$password ?? null]],$id>0?200:201);
+        Response::json(['success'=>true,'data'=>['id'=>$userId,'name'=>$name,'email'=>$email]],$id>0?200:201);
     }
 
     Response::error('Méthode non autorisée',405);

@@ -17,6 +17,22 @@ function writeAuthAudit(PDO $pdo, ?int $establishmentId, ?int $userId, string $a
     }
 }
 
+function isLoginRateLimited(PDO $pdo, string $email, string $ip): bool
+{
+    if ($ip === '') return false;
+    try {
+        $masked = maskedLoginIdentifier($email);
+        $byAccount = $pdo->prepare("SELECT COUNT(*) FROM audit_logs WHERE action='auth.login_failed' AND ip_address=? AND JSON_UNQUOTE(JSON_EXTRACT(metadata,'$.identifier'))=? AND created_at>=NOW()-INTERVAL 15 MINUTE");
+        $byAccount->execute([$ip, $masked]);
+        if ((int)$byAccount->fetchColumn() >= 5) return true;
+        $byIp = $pdo->prepare("SELECT COUNT(*) FROM audit_logs WHERE action='auth.login_failed' AND ip_address=? AND created_at>=NOW()-INTERVAL 15 MINUTE");
+        $byIp->execute([$ip]);
+        return (int)$byIp->fetchColumn() >= 15;
+    } catch (Throwable) {
+        return false;
+    }
+}
+
 function maskedLoginIdentifier(string $email): string
 {
     $at = strpos($email, '@');
@@ -64,6 +80,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'login') {
 
     try {
         $pdo = database('mia_hotels');
+        $clientIp = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+        if (isLoginRateLimited($pdo, $email, $clientIp)) {
+            Response::error('Trop de tentatives. Réessayez dans 15 minutes.', 429);
+        }
         $stmt = $pdo->prepare('SELECT u.*, r.code role_code, r.name role_name, eu.establishment_id
             FROM users u
             JOIN establishment_users eu ON eu.user_id=u.id AND eu.active=1

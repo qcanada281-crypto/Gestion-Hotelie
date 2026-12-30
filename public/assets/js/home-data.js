@@ -6,6 +6,8 @@
     const response=await fetch(url,{cache:'no-store',...options});
     if(response.status===401) location.replace('login.html');
     if(!response.ok) throw new Error('HTTP '+response.status);
+    const type=response.headers?.get?.('content-type');
+    if(type && !type.toLowerCase().includes('application/json')) throw new Error('Non-JSON response');
     return response.json();
   }
   function checkIncoming(guests) {
