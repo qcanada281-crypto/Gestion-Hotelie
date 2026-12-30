@@ -5,6 +5,7 @@ require_once dirname(__DIR__) . '/app/Core/Response.php';
 require_once dirname(__DIR__) . '/app/Core/Auth.php';
 require_once dirname(__DIR__) . '/app/Core/Csrf.php';
 require_once dirname(__DIR__) . '/app/Core/MiaAccess.php';
+require_once dirname(__DIR__) . '/app/Core/EmployeePassword.php';
 
 try {
     $pdo = database('mia_hotels');
@@ -14,6 +15,7 @@ try {
         $establishmentId = max(1,(int)($_GET['establishment_id'] ?? 1));
         $allEstablishments = ($_GET['scope'] ?? '') === 'all';
         $sql = 'SELECT u.id,u.name,u.email,u.phone,u.whatsapp,u.city,u.specialty,u.language,u.status,u.created_at,
+                       EXISTS (SELECT 1 FROM users WHERE users.id=u.id AND ' . EmployeePassword::ELIGIBLE . ') AS can_reset_password,
                        u.profile_photo_path IS NOT NULL AS has_photo,
                        r.code AS role_code,r.name AS role_name,eu.establishment_id,e.name AS establishment_name,
                        CASE WHEN EXISTS (SELECT 1 FROM employee_registration_requests req WHERE req.created_user_id=u.id AND req.status="approved")
@@ -24,7 +26,9 @@ try {
                 JOIN establishments e ON e.id=eu.establishment_id
                 WHERE eu.active=1' . ($allEstablishments ? '' : ' AND eu.establishment_id=?') . '
                 ORDER BY u.name,e.name';
-        $stmt = $pdo->prepare($sql); $stmt->execute($allEstablishments ? [] : [$establishmentId]);
+        $params = [$admin['id'], EmployeePassword::allowed($admin) ? $admin['establishment_id'] : 0];
+        if (!$allEstablishments) $params[] = $establishmentId;
+        $stmt = $pdo->prepare($sql); $stmt->execute($params);
         $users = $stmt->fetchAll();
         Response::json(['success'=>true,'data'=>$users]);
     }
@@ -33,6 +37,19 @@ try {
         MiaAccess::requireCsrf();
         $body = json_decode(file_get_contents('php://input'), true) ?: $_POST;
         $establishmentId = max(1,(int)($body['establishment_id'] ?? 1));
+
+        if (($body['action'] ?? '') === 'reset_password') {
+            $id = filter_var($body['id'] ?? null, FILTER_VALIDATE_INT);
+            $password = $body['password'] ?? null;
+            if (!$id || !is_string($password)) Response::error('Données invalides.', 422);
+            try {
+                $changed = EmployeePassword::reset($pdo, $admin, $id, $password);
+            } catch (InvalidArgumentException $error) {
+                Response::error($error->getMessage(), 422);
+            }
+            if (!$changed) Response::error('Modification non autorisée.', 403);
+            Response::json(['success'=>true]);
+        }
 
         if (($body['action'] ?? '') === 'status') {
             $id = (int)($body['id'] ?? 0);

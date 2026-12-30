@@ -1,1 +1,25 @@
 .asset-card-actions{display:flex;gap:8px;flex-wrap:wrap}.asset-card-actions button{flex:1}.asset-card-actions .lot-details-button{background:#e6f2f7;color:#123c5c}.lot-notice{grid-column:1/-1;color:#77591d;background:#fff7e7;border-radius:8px;padding:10px;line-height:1.5}.lot-details{width:min(760px,calc(100vw - 28px));max-height:85vh;overflow:auto;border:0;border-radius:16px;padding:24px;box-shadow:0 20px 70px #102a4355}.lot-details::backdrop{background:#102a4380}.lot-details-head{display:flex;align-items:center;justify-content:space-between;gap:16px}.lot-details-head h2{margin:0}.lot-details-head button{border:0;background:#e8eef3;border-radius:8px;padding:4px 12px;font-size:24px;color:#123}.lot-detail-section{margin-top:24px}.lot-detail-section h3{font-size:16px}.lot-detail-row{border-top:1px solid #e5ebef;padding:12px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.lot-detail-row small{color:#62737a}.lot-details-note{font-size:12px;color:#62737a}#lotFormError:not(:empty){grid-column:1/-1;color:#aa2638}#message:not(:empty){padding:10px}
+
+.asset-card{align-content:start;grid-template-rows:auto 1fr auto auto auto}
+.lot-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 0;border-block:1px solid #e3ebef;color:#496378;font-size:13px}
+.lot-metrics strong{display:block;color:#123c5c;font-size:16px;margin-top:5px;overflow-wrap:anywhere}
+[dir=rtl] .lot-metrics strong{text-align:right}
+.lot-links,.lot-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.lot-links button,.lot-tabs button{color:#006760;background:#e8f6f4;font-size:13px;padding:8px;min-height:40px}
+.asset-card .lot-links button{flex:1}
+.lot-tabs{margin-block:20px 12px}
+.lot-tabs .selected{background:#123c5c;color:white}
+.lot-equipment,.lot-order{padding:14px;margin-block:10px;border:1px solid #dbe6ed;border-radius:12px;overflow-wrap:anywhere}
+.lot-order .lot-detail-row{border:0;padding:0}
+.lot-order p,.lot-order li{margin:8px 0;font-size:14px}
+.lot-order details{margin-bottom:12px}
+.lot-details summary{cursor:pointer;color:#075e60;font-weight:700}
+.lot-danger{color:#a32733;background:#fff0f0}
+#detailContent>.lot-danger{margin-top:24px}
+#taskDialog{max-height:90dvh;overflow:auto}
+#taskDialog::backdrop{background:#102a4380}
+#taskForm label,#taskForm input,#taskForm select,#taskForm textarea{width:100%;min-width:0}
+#taskForm{grid-template-columns:minmax(0,1fr)}
+#taskError{color:#a32733;margin:0}
+#taskError:empty{display:none}
+@media(max-width:540px){.lot-details{padding:14px}.lot-details-head h2{font-size:18px}.asset-card{padding:16px}}

@@ -58,9 +58,9 @@
     colVar: ['Variation %', 'التغيير %'],
     colProduct: ['Produit', 'المنتج'],
     colQtyUsed: ['Quantité utilisée', 'الكمية المستعملة'],
-    water: ['💧 Eau potable', '💧 الماء الصالح للشرب'],
-    electricity: ['⚡ Électricité', '⚡ الكهرباء'],
-    gas: ['🔥 Gaz', '🔥 الغاز'],
+    water: ['Eau potable', 'الماء الصالح للشرب'],
+    electricity: ['Électricité', 'الكهرباء'],
+    gas: ['Gaz', 'الغاز'],
     preventiveLabel: ['Préventif', 'وقائية'],
     doneLabel: ['Terminée', 'منجزة'],
     noTasks: ['Aucune tâche réalisée sur cette période.', 'لا توجد مهام منجزة في هذه الفترة.'],
@@ -102,7 +102,7 @@
   }
 
   function renderTable(headers, rows, emptyMsg) {
-    if (!rows.length) return `<p class="ops-card-sub">${esc(emptyMsg)}</p>`;
+    if (!rows.length) return `<p class="ops-empty">${esc(emptyMsg)}</p>`;
     return `<div class="ops-table-wrap"><table class="ops-table"><thead><tr>${headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
   }
 
@@ -179,13 +179,13 @@
   };
 
   $('#periodDate').value = new Date().toISOString().slice(0, 10);
-  $('#toggleScopeBtn').onclick = () => { scope = scope === 'all' ? 'current' : 'all'; loadKpis().catch(e => $('#message').textContent = e.message); };
+  $('#toggleScopeBtn').onclick = () => { scope = scope === 'all' ? 'current' : 'all'; MiaOps.load(loadKpis); };
   $('#csvBtn').onclick = () => { location.href = `api/mia_reports.php?action=export_csv&scope=${scope}`; };
   $('#jsonBtn').onclick = () => { location.href = `api/mia_reports.php?action=export_json&scope=${scope}`; };
   $('#pdfBtn').onclick = () => window.print();
-  $('#loadPeriodBtn').onclick = () => loadPeriodic().catch(e => $('#message').textContent = e.message);
+  $('#loadPeriodBtn').onclick = () => MiaOps.load(loadPeriodic);
   $('#exportPeriodCsvBtn').onclick = () => { location.href = `api/mia_reports.php?action=export_periodic_csv&period=${$('#periodSelect').value}&date=${$('#periodDate').value}`; };
 
   applyLang();
-  loadKpis().then(loadPeriodic).catch(e => $('#message').textContent = e.message);
+  MiaOps.load(async () => { await loadKpis(); await loadPeriodic(); });
 })();

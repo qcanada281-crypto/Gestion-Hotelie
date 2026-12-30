@@ -18,9 +18,9 @@
     pageTitle: ['Eau, Électricité & Gaz', 'الماء، الكهرباء والغاز'],
     pageSub: ['Choisissez le type de compteur, saisissez l’index du jour (photo facultative) et cliquez sur Enregistrer.', 'اختر نوع العداد، أدخل قراءة اليوم (مع صورة اختيارية) ثم اضغط على حفظ.'],
     addMeter: ['+ Ajouter un compteur', '+ إضافة عداد'],
-    tabWater: ['💧 Eau potable', '💧 الماء الصالح للشرب'],
-    tabElectricity: ['⚡ Électricité', '⚡ الكهرباء'],
-    tabGas: ['🔥 Gaz', '🔥 الغاز'],
+    tabWater: ['Eau potable', 'الماء الصالح للشرب'],
+    tabElectricity: ['Électricité', 'الكهرباء'],
+    tabGas: ['Gaz', 'الغاز'],
     dialogMeterTitle: ['Nouveau compteur', 'عداد جديد'],
     lblType: ['Type', 'النوع'],
     optWater: ['Eau potable (m³)', 'الماء الصالح للشرب (م³)'],
@@ -121,20 +121,21 @@
             <tbody>
               ${meters.map(m => `
                 <tr>
-                  <td><strong>${esc(m.name)}</strong><br><small>${esc(m.code)}${m.location_name ? ' · ' + esc(m.location_name) : ''}</small></td>
-                  <td>${m.last_index !== null ? `<strong>${esc(m.last_index)} ${esc(m.unit)}</strong><br><small>${esc(m.last_reading_date || '')}</small>` : `<small>${esc(t('firstReading'))}</small>`}</td>
-                  <td>
-                    <input class="ops-input-lg" type="number" step="0.001" min="0"
+                  <td data-label="${esc(t('colMeter'))}"><strong>${esc(m.name)}</strong><br><small>${esc(m.code)}${m.location_name ? ' · ' + esc(m.location_name) : ''}</small></td>
+                  <td data-label="${esc(t('colLastIndex'))}">${m.last_index !== null ? `<strong>${esc(m.last_index)} ${esc(m.unit)}</strong><br><small>${esc(m.last_reading_date || '')}</small>` : `<small>${esc(t('firstReading'))}</small>`}</td>
+                  <td data-label="${esc(t('colTodayIndex'))}">
+                    <input class="ops-input-lg" aria-label="${esc(t('colTodayIndex'))} · ${esc(m.name)}" type="number" step="0.001" min="0"
                            placeholder="${m.last_index !== null ? (Number(m.last_index) + 1).toFixed(1) : '100'}"
                            data-index-input="${m.id}" data-prev="${m.last_index ?? ''}" data-unit="${esc(m.unit)}">
                     <span class="ops-preview" id="preview-${m.id}"></span>
                   </td>
-                  <td><input type="file" accept="image/jpeg,image/png,image/webp" data-photo-input="${m.id}"></td>
-                  <td><button type="button" class="ops-btn-save" data-save-reading="${m.id}">${esc(t('btnSave'))}</button></td>
+                  <td data-label="${esc(t('colPhoto'))}"><input aria-label="${esc(t('colPhoto'))} · ${esc(m.name)}" type="file" accept="image/jpeg,image/png,image/webp" data-photo-input="${m.id}"></td>
+                  <td data-label="${esc(t('colAction'))}"><button type="button" class="ops-btn-save" data-save-reading="${m.id}">${esc(t('btnSave'))}</button></td>
                 </tr>`).join('')}
             </tbody>
           </table>
-        </div>` : `<p>${esc(t('noMeters'))}</p>`}
+        </div>` : `<div class="ops-empty"><span>${esc(t("noMeters"))}</span>
+          ${data.can_manage ? `<button type="button" data-trigger="newMeterBtn">${esc(t("addMeter"))}</button>` : ""}</div>`}
     `;
 
     $('#historySection').innerHTML = `
@@ -161,16 +162,18 @@
                   <td>${esc(r.previous_index)} ${esc(r.unit)}</td>
                   <td><strong>${esc(r.index_value)} ${esc(r.unit)}</strong></td>
                   <td><span class="tag">+${esc(r.consumption)} ${esc(r.unit)}</span></td>
-                  <td>${r.photo_url ? `<a href="${esc(r.photo_url)}" target="_blank" rel="noopener"><img src="${esc(r.photo_url)}" alt="Photo" style="width:44px;height:44px;object-fit:cover;border-radius:6px"></a>` : '—'}</td>
+                  <td>${r.photo_url ? `<a href="${esc(r.photo_url)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(r.photo_url)}" alt="Photo" style="width:44px;height:44px;object-fit:cover;border-radius:6px"></a>` : '—'}</td>
                   <td>${esc(r.recorded_by_name || '—')}</td>
                 </tr>`).join('')}
             </tbody>
           </table>
-        </div>` : `<p>${esc(t('noReadings'))}</p>`}
+        </div>` : `<p class="ops-empty">${esc(t('noReadings'))}</p>`}
     `;
   }
 
-  async function load() {
+  const load = () => MiaOps.load(fetchData);
+
+  async function fetchData() {
     const r = await fetch('api/mia_utilities.php');
     const j = await r.json();
     if (!r.ok) throw Error(j.error);
@@ -192,7 +195,7 @@
     btn.classList.add('active');
     activeTab = btn.dataset.tab;
     $('#statusBanner').className = 'ops-banner';
-    render();
+    if (data.meters) render();
   });
 
   $$('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
@@ -258,5 +261,5 @@
   });
 
   applyLang();
-  load().catch(e => showBanner(e.message, false));
+  load();
 })();

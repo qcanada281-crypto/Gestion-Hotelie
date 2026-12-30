@@ -55,7 +55,7 @@ async function loadEmployees(){
     const profileName=$('#profileButton strong');if(profileName)profileName.textContent=session.user.name;const profileAvatar=$('#profileButton .avatar');if(profileAvatar)profileAvatar.textContent=initials(session.user.name);
     const [usersResponse,requestsResponse,hotelsResponse]=await Promise.all([fetch('api/mia_users.php?scope=all',{cache:'no-store'}),fetch('api/mia_employee_requests.php?summary=1',{cache:'no-store'}).catch(()=>null),fetch('api/mia_registration_hotels.php',{cache:'no-store'}).catch(()=>null)]);
     const result=await usersResponse.json();if(!usersResponse.ok||!Array.isArray(result.data))throw new Error(result.error||tr('Chargement impossible.','تعذر تحميل البيانات.'));
-    state.photoVersion=Date.now();state.employees=result.data.map(user=>({id:user.id,name:user.name,email:user.email,phone:user.phone,whatsapp:user.whatsapp,city:user.city||'',specialty:user.specialty||'',role:user.role_name||'',roleCode:user.role_code||'',status:user.status||'inactive',language:user.language||'fr',hasPhoto:Number(user.has_photo)===1,hotel:user.establishment_name||'',establishmentId:Number(user.establishment_id),createdAt:user.created_at,source:user.registration_source}));
+    state.photoVersion=Date.now();state.employees=result.data.map(user=>({id:user.id,name:user.name,email:user.email,phone:user.phone,whatsapp:user.whatsapp,city:user.city||'',specialty:user.specialty||'',role:user.role_name||'',roleCode:user.role_code||'',status:user.status||'inactive',language:user.language||'fr',hasPhoto:Number(user.has_photo)===1,hotel:user.establishment_name||'',establishmentId:Number(user.establishment_id),createdAt:user.created_at,canReset:Number(user.can_reset_password)===1,source:user.registration_source}));
     try{if(requestsResponse&&requestsResponse.ok){const requests=await requestsResponse.json();if(Number.isInteger(Number(requests.pending_count))&&requests.pending_count!=null)$('#pendingCount').textContent=String(Number(requests.pending_count));else if(Array.isArray(requests.data))setPendingCount(requests.data);else $('#pendingCount').textContent='—';}else $('#pendingCount').textContent='—';}catch{$('#pendingCount').textContent='—';}
     try{if(hotelsResponse&&hotelsResponse.ok){const hotels=await hotelsResponse.json();state.hotels=Array.isArray(hotels.data)?hotels.data:[];}}catch{state.hotels=[];}
     populateFilter('#roleFilter',state.employees.map(employee=>employee.role));populateFilter('#specialtyFilter',state.employees.map(employee=>employee.specialty));
@@ -81,8 +81,61 @@ function showDetails(employee){
   if(!employee)return;$('#employeeDetailTitle').textContent=employee.name;
   const fields=[[tr('E-mail','البريد الإلكتروني'),employee.email],[tr('Téléphone','الهاتف'),employee.phone],[tr('WhatsApp','واتساب'),employee.whatsapp],[tr('Ville','المدينة'),employee.city],[tr('Établissement','الفندق'),employee.hotel],[tr('Spécialité','التخصص'),employee.specialty],[tr('Rôle','الدور'),roleText(employee)],[tr('Statut','الحالة'),statusLabel(employee.status)],[tr('Date de création','تاريخ الإنشاء'),dateLabel(employee.createdAt)],[tr('Origine','المصدر'),employee.source==='self_registered'?tr('Inscription approuvée','تسجيل تمت الموافقة عليه'):tr('Création par l’administration','أنشأته الإدارة')]];
   $('#employeeDetailContent').innerHTML=`<div class="detail-person"><span class="employee-avatar detail-avatar">${avatar(employee)}</span><div><strong>${escapeHtml(employee.name)}</strong><small>${escapeHtml(employee.email||'—')}</small></div><span class="status-chip ${employee.status==='active'?'active':'inactive'}">${escapeHtml(statusLabel(employee.status))}</span></div><div class="employee-detail-grid">${fields.map(([label,value])=>`<div><small>${escapeHtml(label)}</small><strong dir="auto">${escapeHtml(value||'—')}</strong></div>`).join('')}</div>`;
+  const change=$('#changePassword');
+  change.hidden=!employee.canReset || employee.establishmentId!==state.establishment;
+  change.textContent=tr('Changer le mot de passe','????? ???? ??????');
+  change.onclick=()=>openPasswordDialog(employee);
   $('#employeeDetailDialog').showModal();
 }
+function openPasswordDialog(employee){
+  if(!employee.canReset)return;
+  const form=$('#passwordForm');
+  form.reset();
+  form.dataset.id=employee.id;
+  $('#passwordTitle').textContent=$('#changePassword').textContent;
+  $('#passwordEmployee').textContent=employee.name+' ? '+employee.email+' ? '+statusLabel(employee.status);
+  $('#passwordLabel').textContent=tr('Nouveau mot de passe','???? ?????? ???????');
+  $('#confirmLabel').textContent=tr('Confirmer le mot de passe','????? ???? ??????');
+  $('#passwordHint').textContent=tr('8 caract?res minimum, 72 octets maximum. Le statut du compte reste inchang?.','8 ???? ??? ????? ?72 ???? ??? ????. ?? ????? ???? ??????.');
+  $('#cancelPassword').textContent=tr('Annuler','?????');
+  $('#savePassword').textContent=tr('Enregistrer','???');
+  $('#passwordError').textContent='';
+  $('#passwordDialog').showModal();
+}
+$('#passwordDialog').addEventListener('close',()=>$('#passwordForm').reset());
+$('#passwordDialog').addEventListener('cancel',event=>{if($('#savePassword').disabled)event.preventDefault();});
+$('#passwordForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const form=event.currentTarget,save=$('#savePassword'),error=$('#passwordError');
+  if(save.disabled)return;
+  const password=form.elements.newPassword.value;
+  if(password!==form.elements.confirmation.value){
+    error.textContent=tr('Les mots de passe ne correspondent pas.','????? ?????? ??? ?????????.');
+    form.elements.confirmation.focus();
+    return;
+  }
+  if(!password.trim() || [...password].length<8 || new TextEncoder().encode(password).length>72){
+    error.textContent=tr('Choisissez un mot de passe valide.','???? ???? ???? ?????.');
+    return;
+  }
+  save.disabled=$('#cancelPassword').disabled=true;
+  error.textContent='';
+  try{
+    const response=await fetch('api/mia_users.php',{method:'POST',
+      headers:{'Content-Type':'application/json','X-CSRF-Token':state.csrf},
+      body:JSON.stringify({action:'reset_password',id:Number(form.dataset.id),password})});
+    if(response.status===403){
+      error.textContent=tr('Acc?s refus? ou session expir?e. Actualisez la page.','?? ???? ???????? ?? ????? ??????. ???? ??????.');
+      return;
+    }
+    if(!response.ok || !(await response.json()).success)throw new Error();
+    form.reset();
+    $('#passwordDialog').close();
+    alert(tr('Mot de passe modifi?. Le statut du compte reste inchang?.','?? ????? ???? ?????? ??? ????? ???? ??????.'));
+  }catch{
+    error.textContent=tr('Impossible de confirmer la modification. V?rifiez la connexion.','???? ????? ???????. ???? ?? ???????.');
+  }finally{save.disabled=$('#cancelPassword').disabled=false;}
+});
 async function saveEmployee(event){
   event.preventDefault();const form=event.currentTarget,data=new FormData(form),button=form.querySelector('button[type=submit]');data.set('establishment_id',form.dataset.establishmentId);if(form.dataset.mode==='edit')data.set('id',form.dataset.id);button.disabled=true;
   try{const response=await fetch('api/mia_users.php',{method:'POST',headers:{'X-CSRF-Token':state.csrf},body:data});const result=await response.json();if(!response.ok)throw new Error(result.error||tr('Enregistrement impossible.','تعذر الحفظ.'));$('#employeeDialog').close();await loadEmployees();}
@@ -115,5 +168,11 @@ function applyLanguage(){
   const today=new Intl.DateTimeFormat(arabic?'ar-MA':'fr-FR',{weekday:'long',day:'numeric',month:'long'}).format(new Date());$('#todayLabel').textContent=today.charAt(0).toUpperCase()+today.slice(1);render();
 }
 $('#langButton').addEventListener('click',()=>{state.language=ar()?'fr':'ar';applyLanguage();});
-document.addEventListener('keydown',event=>{if(event.key==='Escape')setSidebar(false);});applyLanguage();loadEmployees();
+document.addEventListener('keydown',event=>{if(event.key==='Escape')setSidebar(false);});applyLanguage();loadEmployees().then(()=>{
+    const url=new URL(location.href);
+    if(url.searchParams.get('quick')!=='add')return;
+    url.searchParams.delete('quick');
+    history.replaceState(history.state,'',url);
+    if(state.ready)openEmployeeDialog();
+  });
 })();

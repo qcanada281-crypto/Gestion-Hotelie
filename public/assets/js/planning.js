@@ -95,5 +95,11 @@
         .catch(x => $('#message').textContent = x.message);
     }
   };
-  load().catch(e => $('#message').textContent = e.message);
+  load().then(()=>{
+    const url=new URL(location.href);
+    if(url.searchParams.get('quick')!=='add')return;
+    url.searchParams.delete('quick');
+    history.replaceState(history.state,'',url);
+    if(canManage)$('#newPlan').click();
+  }).catch(e => $('#message').textContent = e.message);
 })();

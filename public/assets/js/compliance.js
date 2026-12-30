@@ -4,9 +4,29 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const uuid = () => (crypto?.randomUUID ? crypto.randomUUID() : 'cli-' + Date.now() + '-' + Math.random().toString(16).slice(2));
 
+  let lang = localStorage.getItem('miaLanguage') === 'ar' ? 'ar' : 'fr';
+  const t = (fr, ar) => lang === 'ar' ? ar : fr;
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = t('ltr', 'rtl');
+    $('#langButton').textContent = t('FR / AR', 'AR / FR');
+    document.querySelectorAll('[data-ar]').forEach(el => {
+      el.dataset.fr ??= el.textContent;
+      el.textContent = t(el.dataset.fr, el.dataset.ar);
+    });
+    if (data.readings) render();
+  }
+  $('#langButton').onclick = () => {
+    lang = t('ar', 'fr');
+    localStorage.setItem('miaLanguage', lang);
+    applyLang();
+    refreshOfflineBadge();
+  };
+
   async function refreshOfflineBadge() {
     const queued = await window.MiaOfflineQueue.listAll();
-    $('#offlineStatus').textContent = `${navigator.onLine ? 'En ligne' : 'Hors ligne (mode local)'} · ${queued.length} élément(s) en attente`;
+    const state = navigator.onLine ? t('En ligne', 'متصل') : t('Hors ligne', 'غير متصل');
+    $('#offlineStatus').textContent = `${state} · ${queued.length} ${t('en attente', 'في الانتظار')}`;
   }
 
   async function sendOrQueue(kind, payload) {
@@ -15,7 +35,7 @@
     if (!navigator.onLine) {
       await window.MiaOfflineQueue.enqueue(full);
       await refreshOfflineBadge();
-      $('#message').textContent = 'Enregistré hors ligne dans IndexedDB. Synchronisation automatique au retour du réseau.';
+      $('#message').textContent = t('Enregistré hors ligne. Synchronisation automatique au retour du réseau.', 'تم الحفظ محليًا. ستتم المزامنة عند عودة الاتصال.');
       return;
     }
     try {
@@ -31,13 +51,13 @@
       }
       const j = await r.json();
       if (j.data?.is_out_of_range) {
-        $('#message').textContent = 'Valeur hors norme détectée : un ordre de travail automatique a été créé.';
+        $('#message').textContent = t('Valeur hors norme. Un ordre de travail a été créé automatiquement.', 'القيمة خارج النطاق. تم إنشاء أمر عمل تلقائيًا.');
       }
       load();
     } catch (err) {
       await window.MiaOfflineQueue.enqueue(full);
       await refreshOfflineBadge();
-      $('#message').textContent = 'Réseau indisponible : enregistré localement pour synchronisation.';
+      $('#message').textContent = t('Enregistré localement en attente de synchronisation.', 'تم الحفظ محليًا في انتظار المزامنة.');
     }
   }
 
@@ -48,33 +68,36 @@
         <article class="ops-row">
           <time>${esc(r.recorded_at)}</time>
           <div>
-            <strong>${esc(r.metric_type)} : ${esc(r.measured_value)}</strong>
-            <small>Plage [${esc(r.min_ref)} ; ${esc(r.max_ref)}] · ${esc(r.location_name || 'Général')} ${r.work_order_number ? '· OT auto: ' + esc(r.work_order_number) : ''}</small>
+            <strong>${esc($('#readingForm').elements.metric_type.querySelector(`option[value="${CSS.escape(r.metric_type)}"]`)?.textContent || r.metric_type)} · ${esc(r.measured_value)}</strong>
+            <small>${t('Plage', 'النطاق')} [${esc(r.min_ref)} – ${esc(r.max_ref)}] · ${esc(r.location_name || t('Général', 'عام'))} ${r.work_order_number ? '· ' + esc(r.work_order_number) : ''}</small>
           </div>
-          <span class="tag">${Number(r.is_out_of_range) ? '⚠ Hors norme' : 'Conforme'}</span>
-        </article>`).join('') || '<p>Aucun relevé enregistré.</p>';
+          <span class="tag">${Number(r.is_out_of_range) ? t('Hors norme', 'خارج النطاق') : t('Conforme', 'مطابق')}</span>
+        </article>`).join('') || `<div class="ops-empty"><span>${t('Aucun relevé enregistré.', 'لا توجد قياسات مسجلة.')}</span><button type="button" data-trigger="newReadingBtn">${$('#newReadingBtn').textContent}</button></div>`;
     } else if (tab === 'rounds') {
       box.innerHTML = (data.rounds || []).map(r => `
         <article class="ops-row">
           <time>${esc(r.round_date)}</time>
-          <div><strong>Ronde ${esc(r.round_type === 'morning' ? 'matin' : 'soir')}</strong><small>${esc(r.inspector_name || '')} · ${esc(r.notes || '')}</small></div>
+          <div><strong>${r.round_type === 'morning' ? t('Ronde du matin', 'جولة الصباح') : t('Ronde du soir', 'جولة المساء')}</strong><small>${esc(r.inspector_name || '')} · ${esc(r.notes || '')}</small></div>
           <span class="tag">${esc(r.status)}</span>
-        </article>`).join('') || '<p>Aucune ronde enregistrée.</p>';
+        </article>`).join('') || `<div class="ops-empty"><span>${t('Aucune ronde enregistrée.', 'لا توجد جولات مسجلة.')}</span><button type="button" data-trigger="newRoundBtn">${$('#newRoundBtn').textContent}</button></div>`;
     } else if (tab === 'contracts') {
       const cHtml = (data.contracts || []).map(c => `<article class="ops-row"><time>${esc(c.end_date)}</time><div><strong>${esc(c.contractor_name)} — ${esc(c.contract_number)}</strong><small>${esc(c.scope)}</small></div><span class="tag">${esc(c.status)}</span></article>`).join('');
       const oHtml = (data.obligations || []).map(o => `<article class="ops-row"><time>${esc(o.due_date)}</time><div><strong>${esc(o.title)}</strong><small>${esc(o.authority || '')}</small></div><span class="tag">${esc(o.status)}</span></article>`).join('');
-      box.innerHTML = `<h3>Contrats de maintenance</h3>${cHtml || '<p>Aucun contrat.</p>'}<h3>Échéances légales</h3>${oHtml || '<p>Aucune échéance.</p>'}`;
+      box.innerHTML = `<h3>${t('Contrats de maintenance', 'عقود الصيانة')}</h3>${cHtml || `<p class="ops-empty">${t('Aucun contrat.', 'لا توجد عقود.')}</p>`}
+        <h3>${t('Échéances légales', 'الآجال القانونية')}</h3>${oHtml || `<p class="ops-empty">${t('Aucune échéance.', 'لا توجد آجال.')}</p>`}`;
     } else if (tab === 'permits') {
       box.innerHTML = (data.permits || []).map(p => `
         <article class="ops-row">
           <time>${esc(p.permit_number)}</time>
-          <div><strong>${esc(p.contractor_name)} (${esc(p.permit_type)})</strong><small>Du ${esc(p.valid_from)} au ${esc(p.valid_to)}</small></div>
+          <div><strong>${esc(p.contractor_name)} (${esc(p.permit_type)})</strong><small>${t('Du', 'من')} ${esc(p.valid_from)} ${t('au', 'إلى')} ${esc(p.valid_to)}</small></div>
           <span class="tag">${esc(p.status)}</span>
-        </article>`).join('') || '<p>Aucun permis de travail.</p>';
+        </article>`).join('') || `<p class="ops-empty">${t('Aucun permis de travail.', 'لا توجد تصاريح عمل.')}</p>`;
     }
   }
 
-  async function load() {
+  const load = () => MiaOps.load(fetchData);
+
+  async function fetchData() {
     await refreshOfflineBadge();
     if (!navigator.onLine) return;
     const r = await fetch('api/mia_compliance.php');
@@ -82,7 +105,7 @@
     if (!r.ok) throw Error(j.error);
     data = j.data;
     csrf = data.csrf;
-    $('#readingLocation').innerHTML = '<option value="">Aucune</option>' + (data.locations || []).map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('');
+    $('#readingLocation').innerHTML = `<option value="" data-ar="بدون" data-fr="Aucune">${t('Aucune', 'بدون')}</option>` + (data.locations || []).map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('');
     render();
   }
 
@@ -90,7 +113,7 @@
     document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
     b.classList.add('active');
     tab = b.dataset.tab;
-    render();
+    if (data.readings) render();
   });
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
   $('#newRoundBtn').onclick = () => { $('#roundForm').elements.round_date.value = new Date().toISOString().slice(0, 10); $('#roundDialog').showModal(); };
@@ -114,7 +137,7 @@
   $('#syncBtn').onclick = async () => {
     try {
       const res = await window.MiaOfflineQueue.flush(csrf);
-      $('#message').textContent = `${res.synced} élément(s) synchronisé(s).`;
+      $('#message').textContent = t(`${res.synced} élément(s) synchronisé(s).`, `عدد العناصر التي تمت مزامنتها ${res.synced}`);
       load();
     } catch (err) {
       $('#message').textContent = err.message;
@@ -123,11 +146,12 @@
 
   window.addEventListener('online', () => {
     window.MiaOfflineQueue.flush(csrf).then(res => {
-      if (res.synced > 0) $('#message').textContent = `${res.synced} élément(s) hors ligne synchronisé(s).`;
+      if (res.synced > 0) $('#message').textContent = t(`${res.synced} élément(s) hors ligne synchronisé(s).`, `عدد العناصر التي تمت مزامنتها ${res.synced}`);
       load();
     }).catch(() => {});
   });
   window.addEventListener('offline', refreshOfflineBadge);
 
-  load().catch(e => $('#message').textContent = e.message);
+  applyLang();
+  load();
 })();

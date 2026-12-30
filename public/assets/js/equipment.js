@@ -4,8 +4,19 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const label = v => ({ in_service: 'En service', maintenance: 'Maintenance', out_of_service: 'Hors service', retired: 'Retiré', critical: 'Critique', important: 'Importante', standard: 'Standard' }[v] || v);
 
-  function options(a, value, name) {
-    return '<option value="">Tous</option>' + a.map(x => `<option value="${x.id}">${esc(x[name])}</option>`).join('');
+  const tr = text => window.opsI18n.label(text);
+  function refreshOptions() {
+    const lotName = x => window.opsI18n.language === 'ar' && x.name_ar ? x.name_ar : x.name_fr;
+    for (const [selector, placeholder, list, describe] of [
+      ['#lot', 'Tous', lots, lotName],
+      ['#formLot', 'Non défini', lots, x => x.code + ' — ' + lotName(x)],
+      ['#formLocation', 'Non définie', locations, x => x.name]
+    ]) {
+      const field = $(selector), current = field.value;
+      field.replaceChildren(new Option(tr(placeholder), ''), ...list.map(x => new Option(describe(x), x.id)));
+      field.value = current;
+      if (field.selectedIndex < 0) field.selectedIndex = 0;
+    }
   }
 
   function render() {
@@ -21,20 +32,20 @@
     );
     $('#equipmentList').innerHTML = rows.length ? rows.map(x => `
       <article class="asset-card">
-        <div class="asset-card-top"><b>${esc(x.internal_code)}</b><span class="tag">${label(x.status)}</span></div>
+        <div class="asset-card-top"><b dir="ltr">${esc(x.internal_code)}</b><span class="tag" data-state="${esc(x.status)}">${esc(tr(label(x.status)))}</span></div>
         <h2>${esc(x.name)}</h2>
-        <p>${esc(x.lot_code || 'Sans lot')} · ${esc(x.location_name || 'Sans localisation')}</p>
-        <small>${esc([x.brand, x.model, x.serial_number, x.commissioning_year ? 'MES ' + x.commissioning_year : ''].filter(Boolean).join(' · ') || 'Aucune référence')}</small>
+        <p>${esc(x.lot_code || tr('Sans lot'))} · ${esc(x.location_name || tr('Sans localisation'))}</p>
+        <small>${esc([x.brand, x.model, x.serial_number, x.commissioning_year || ''].filter(Boolean).join(' · ') || tr('Aucune référence'))}</small>
         <small>QR: <code>${esc(x.qr_code || ('MIA-EQ-' + x.internal_code))}</code>${x.contractor_name ? ' · ' + esc(x.contractor_name) : ''}</small>
         <footer>
-          <span>${label(x.criticality)} · ${x.open_orders} OT · ${Number(x.total_cost || 0).toFixed(0)} MAD</span>
-          <div style="display:flex;gap:6px">
+          <span>${esc(tr(label(x.criticality)))} · ${Number(x.open_orders || 0)} OT · ${Number(x.total_cost || 0).toFixed(0)} MAD</span>
+          <div>
             <button type="button" data-qr-id="${x.id}">QR</button>
-            <button type="button" data-history-id="${x.id}">Historique</button>
-            ${can ? `<button type="button" data-id="${x.id}">Modifier</button>` : ''}
+            <button type="button" data-history-id="${x.id}">${tr('Historique')}</button>
+            ${can ? `<button type="button" data-id="${x.id}">${tr('Modifier')}</button>` : ''}
           </div>
         </footer>
-      </article>`).join('') : '<p>Aucun équipement trouvé.</p>';
+      </article>`).join('') : `<p>${tr('Aucun équipement trouvé.')}</p>`;
   }
 
   async function load() {
@@ -45,12 +56,11 @@
     csrf = j.data.csrf;
     can = j.data.can_manage;
     $('#newEquipment').hidden = !can;
-    $('#lot').innerHTML = options(lots, '', 'name_fr');
-    $('#formLot').innerHTML = '<option value="">Non défini</option>' + lots.map(x => `<option value="${x.id}">${esc(x.code)} — ${esc(x.name_fr)}</option>`).join('');
-    $('#formLocation').innerHTML = '<option value="">Non définie</option>' + locations.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
+    refreshOptions();
     render();
   }
 
+  document.addEventListener('ops-language-change', () => { refreshOptions(); render(); });
   ['search', 'lot', 'status', 'criticality'].forEach(id => $('#' + id).oninput = render);
   $('#newEquipment').onclick = () => { $('#equipmentForm').reset(); $('#equipmentForm').elements.id.value = ''; $('#equipmentDialog').showModal(); };
 
@@ -109,5 +119,11 @@
     $('#equipmentDialog').close();
     load();
   };
-  load().catch(e => $('#message').textContent = e.message);
+  load().then(()=>{
+    const url=new URL(location.href);
+    if(url.searchParams.get('quick')!=='add')return;
+    url.searchParams.delete('quick');
+    history.replaceState(history.state,'',url);
+    if(can)$('#newEquipment').click();
+  }).catch(e => $('#message').textContent = e.message);
 })();

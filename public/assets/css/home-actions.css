@@ -1,0 +1,91 @@
+.ha-drawer {
+  --ha-ink:#112c4a;
+  --ha-muted:#546a80;
+  --ha-teal:#006f67;
+  --ha-edge:#dce5ec;
+  position:fixed;
+  inset:0;
+  margin:0;
+  margin-inline-start:auto;
+  width:min(484px,100%);
+  max-width:100%;
+  height:100%;
+  height:100dvh;
+  max-height:none;
+  border:0;
+  padding:0;
+  border-radius:0;
+  background:white;
+  color:var(--ha-ink);
+  box-shadow:0 0 60px #06193530;
+  font:inherit;
+  font-size:14px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+  overscroll-behavior:contain;
+}
+.ha-drawer::backdrop { background:#0b213c66 }
+body:has(.ha-drawer[open]) { overflow:hidden }
+.ha-drawer * { box-sizing:border-box; min-width:0 }
+.ha-drawer .ha-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  position:sticky;
+  inset-block-start:0;
+  z-index:2;
+  background:white;
+  border-bottom:1px solid var(--ha-edge);
+  padding:20px 24px;
+}
+.ha-drawer h2 { font:inherit; font-size:21px; font-weight:750; line-height:1.3; margin:4px 0 0 }
+.ha-drawer h3 { font-size:16px; margin:24px 0 12px }
+.ha-drawer small,.ha-drawer dt { display:block; font-size:12px; color:var(--ha-muted) }
+.ha-drawer .ha-head small { color:var(--ha-teal); font-weight:700 }
+.ha-drawer button,.ha-drawer a { font:inherit; font-weight:700; cursor:pointer; transition:background .15s }
+.ha-drawer button { border:none; padding:10px 16px; color:white; background:var(--ha-teal); min-height:44px; border-radius:9px }
+.ha-drawer button.ha-danger { background:#b12e39 }
+.ha-drawer button:disabled { opacity:.55; cursor:wait }
+.ha-drawer .ha-head button { background:#edf3f7; font-size:24px; line-height:1; flex:0 0 44px; padding:0; color:var(--ha-ink) }
+.ha-drawer :is(button,a):hover { filter:brightness(.92) }
+.ha-drawer :focus-visible { outline:3px solid #229bbe; outline-offset:2px }
+.ha-drawer .ha-body { padding:20px 24px max(32px,env(safe-area-inset-bottom)) }
+.ha-drawer .ha-form,.ha-drawer .ha-fields { display:grid; gap:15px; margin:0 }
+.ha-drawer label { display:grid; gap:6px; font-weight:650; font-size:13px }
+.ha-drawer :is(input,select,textarea) {
+  font:inherit;
+  font-weight:400;
+  font-size:14px;
+  min-height:44px;
+  width:100%;
+  padding:9px 11px;
+  border:1px solid #bdcdd9;
+  background:white;
+  color:var(--ha-ink);
+  border-radius:8px;
+}
+.ha-drawer textarea { resize:vertical }
+.ha-drawer .ha-summary { background:#eaf6f3; color:#105e58; padding:14px 16px; border-radius:10px }
+.ha-drawer .ha-summary p { margin:5px 0 0; white-space:pre-wrap; color:var(--ha-ink) }
+.ha-drawer dl { display:grid; gap:15px; grid-template-columns:repeat(2,minmax(0,1fr)); margin:20px 0 }
+.ha-drawer dd { margin:2px 0 0; font-weight:600; font-size:14px }
+.ha-drawer .ha-transition { background:#f4f7fa; border-radius:12px; padding:16px }
+.ha-drawer ol { margin:0 6px; list-style:none; padding:0 }
+.ha-drawer li { position:relative; padding-inline-start:20px; padding-bottom:18px; border-inline-start:2px solid #d1e4e5 }
+.ha-drawer li:last-child { border-color:transparent; padding-bottom:0 }
+.ha-drawer li::before { content:''; position:absolute; inset-inline-start:-6px; top:5px; width:10px; height:10px; border-radius:50%; background:var(--ha-teal); box-shadow:0 0 0 3px #e6f3f1 }
+.ha-drawer li span { display:block; margin-top:4px }
+.ha-drawer nav { display:flex; gap:20px; flex-wrap:wrap; margin-top:24px; border-top:1px solid var(--ha-edge); padding-top:16px }
+.ha-drawer a { color:var(--ha-teal); text-decoration:underline; text-underline-offset:3px }
+.ha-drawer .ha-error { background:#fff1ed; border-radius:8px; color:#9e2932; padding:12px; margin:16px 0 0 }
+.ha-drawer :is(.ha-fields,.ha-error,.ha-summary p):empty { display:none }
+@media(max-width:500px) {
+  .ha-drawer .ha-body,.ha-drawer .ha-head { padding-inline:16px }
+  .ha-drawer :is(input,select,textarea) { font-size:16px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .ha-drawer[open] { animation:ha-enter .2s ease-out }
+  [dir=rtl] .ha-drawer { --ha-shift:-30px }
+  @keyframes ha-enter { from { opacity:0; transform:translateX(var(--ha-shift,30px)) } }
+}

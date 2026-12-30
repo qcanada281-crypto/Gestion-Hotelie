@@ -32,5 +32,14 @@ async function submitReading(event){event.preventDefault();const form=event.curr
 async function logout(){try{await fetch('api/mia_auth.php?action=logout',{method:'POST',headers:{'X-CSRF-Token':state.csrf}});}finally{location.assign('login.html');}}
 function setupEvents(){$('#periodDate').value=state.date;$$('.period-tab').forEach(button=>button.addEventListener('click',()=>selectPeriod(button.dataset.period)));$('#periodDate').addEventListener('change',event=>{state.date=event.target.value||dateForInput();loadData();});$('#refreshButton').addEventListener('click',loadData);$('#meterFilter').addEventListener('change',event=>{state.filters.meter=event.target.value;renderReadings();});$('#zoneFilter').addEventListener('change',event=>{state.filters.zone=event.target.value;renderReadings();});$('#addMeterButton').addEventListener('click',()=>openDialog('meterDialog'));$('#addReadingButton').addEventListener('click',()=>{if(!state.data?.meters.length){setStatus('Créez d’abord un compteur actif.');return;}$('#readingDate').value=state.date;updateCalculationPreview();openDialog('readingDialog');});$$('[data-close]').forEach(button=>button.addEventListener('click',()=>closeDialog(button.dataset.close)));$('#meterForm').addEventListener('submit',submitMeter);$('#readingForm').addEventListener('submit',submitReading);$('#readingMeter').addEventListener('change',updateCalculationPreview);$('#readingDate').addEventListener('change',updateCalculationPreview);$('#readingKwh').addEventListener('input',updateCalculationPreview);$('#printButton').addEventListener('click',()=>{const generatedAt=new Intl.DateTimeFormat('fr-FR',{dateStyle:'short',timeStyle:'short'}).format(new Date());$('#reportGeneratedAt').textContent=generatedAt;$('#pdfFooterGeneratedAt').textContent=`Généré le ${generatedAt}`;window.print();});$('#logoutButton').addEventListener('click',logout);const sidebar=$('#sidebar');const closeSidebar=()=>{sidebar.classList.remove('open');$('#sidebarBackdrop').hidden=true;};$('#menuButton').addEventListener('click',()=>{sidebar.classList.add('open');$('#sidebarBackdrop').hidden=false;});$('#sidebarClose').addEventListener('click',closeSidebar);$('#sidebarBackdrop').addEventListener('click',closeSidebar);document.addEventListener('keydown',event=>{if(event.key==='Escape')closeSidebar();});}
 async function initialise(){setupEvents();await loadSession();await loadData();}
-initialise();
+initialise().then(()=>{
+    const url=new URL(location.href);
+    if(url.searchParams.get('quick')!=='add')return;
+    url.searchParams.delete('quick');
+    history.replaceState(history.state,'',url);
+    if(state.data){
+      const ready=state.data.meters.some(m=>Number(m.active)===1);
+      $(ready?'#addReadingButton':'#addMeterButton').click();
+    }
+  });
 })();

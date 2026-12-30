@@ -134,6 +134,13 @@ try {
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $body = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+        $checkTechnician = static function(int $hotel, int $tech) use ($pdo,$user): void {
+            if (!MiaAccess::can($user,'work_orders.manage')) Response::error('Accès interdit',403);
+            $stmt=$pdo->prepare("SELECT 1 FROM establishment_users eu JOIN roles r ON r.id=eu.role_id
+                WHERE eu.active=1 AND eu.establishment_id=? AND eu.user_id=? AND r.code='technician'");
+            $stmt->execute([$hotel,$tech]);
+            if (!$stmt->fetchColumn()) Response::error('Technicien invalide',422);
+        };
         $action = trim((string) ($body['action'] ?? 'create'));
 
         if (in_array($action, ['transition', 'reception_approve', 'toggle_room_oos'], true)) {
@@ -176,6 +183,8 @@ try {
             }
 
             $toStatus = trim((string) ($body['to_status'] ?? $body['status'] ?? ''));
+            if (isset($body['lot_id']) && ((int)$body['lot_id'] !== (int)$order['lot_id'] ||
+                $establishmentId !== (int)$user['establishment_id'])) Response::error('Lot invalide',422);
             $assignedTechId = isset($body['assigned_technician_id']) && $body['assigned_technician_id'] !== ''
                 ? (int) $body['assigned_technician_id']
                 : ($order['assigned_technician_id'] !== null ? (int) $order['assigned_technician_id'] : null);
@@ -184,6 +193,9 @@ try {
                 Response::error('Technician does not belong to this establishment', 422);
             }
 
+            if ($assignedTechId && ($toStatus==='assigned' || $assignedTechId!==(int)$order['assigned_technician_id'])) {
+                $checkTechnician($establishmentId,$assignedTechId);
+            }
             try {
                 $validationPayload = $body;
                 $validationPayload['assigned_technician_id'] = $assignedTechId;
@@ -244,7 +256,7 @@ try {
                     cause=?, action_done=?, parts_used=?, after_photo_path=?,
                     resolved_at=?, closed_at=?, cancellation_reason=?,
                     response_seconds=?, resolution_seconds=?
-                 WHERE id=?'
+                 WHERE id=? AND status=?'
             );
             $update->execute([
                 $toStatus, $assignedTechId, $assignedAt, $acceptedAt, $startedAt,
@@ -252,8 +264,12 @@ try {
                 $cause, $actionDone, $partsUsed, $afterPhotoPath,
                 $resolvedAt, $closedAt, $cancellationReason,
                 $durations['response_seconds'], $durations['resolution_seconds'],
-                $orderId
+                $orderId, $order['status']
             ]);
+            if (!$update->rowCount()) {
+                $pdo->rollBack();
+                Response::error('Statut déjà modifié. Actualisez la page.',409);
+            }
 
             $comment = trim((string) ($body['comment'] ?? ''));
             if ($comment === '') {
@@ -301,6 +317,18 @@ try {
         $locationId = isset($body['location_id']) ? (int) $body['location_id'] : null;
         $equipmentId = isset($body['equipment_id']) && (int)$body['equipment_id'] > 0 ? (int) $body['equipment_id'] : null;
         $lotId = isset($body['lot_id']) && (int)$body['lot_id'] > 0 ? (int) $body['lot_id'] : null;
+        if ($lotId) {
+            $lotCheck=$pdo->prepare('SELECT 1 FROM technical_lots WHERE id=?');
+            $lotCheck->execute([$lotId]);
+            if (!$lotCheck->fetchColumn()) Response::error('Lot invalide',422);
+        }
+        if ($equipmentId) {
+            $equipmentCheck=$pdo->prepare('SELECT lot_id FROM equipment WHERE establishment_id=? AND id=?');
+            $equipmentCheck->execute([$establishmentId,$equipmentId]);
+            $linked=$equipmentCheck->fetch();
+            if (!$linked || ($lotId && (int)$linked['lot_id']!==$lotId)) Response::error('Équipement invalide',422);
+            $lotId ??= $linked['lot_id'];
+        }
         $location = trim((string) ($body['location'] ?? ''));
         $allowedLocations = ['Chambres','Réception','Salle de conférence','Pergola','Restaurant','Bar','Terrasse de piscine','Jardin intérieur','Jardin extérieur','Vestiaire homme','Vestiaire femme','Cantine','Bureau directeur','Bureau contrôleur','Bureau des chefs','Bureau économe','Zone ingénierie','Restaurant Thé Jardin','Pâtisserie','Café comptoir','Café extérieur','Jardin extérieur — Mia Thé Jardin'];
         if (!in_array($priority,['P1','P2','P3'],true) || mb_strlen($title)<3 || ($locationId === null && !in_array($location,$allowedLocations,true))) Response::error('Title, priority and location are required',422);
@@ -341,6 +369,7 @@ try {
         if ($assignedTechId !== null && !EstablishmentScope::hasActiveUser($pdo, $establishmentId, $assignedTechId)) {
             Response::error('Technician does not belong to this establishment', 422);
         }
+        if ($assignedTechId) $checkTechnician($establishmentId,$assignedTechId);
         if ($assignedTechId === null && !empty($body['auto_assign'])) {
             $assignedTechId = WorkOrderLifecycle::findOnDutyTechnician($pdo, $establishmentId);
         }
@@ -370,7 +399,7 @@ try {
             $pdo->prepare('INSERT INTO work_order_guest_photos(work_order_id,photo_path) VALUES(?,?)')->execute([$id,$photoPath]);
         }
         $pdo->prepare('INSERT INTO work_order_events(work_order_id,user_id,to_status,comment) VALUES(?,?,?,?)')
-            ->execute([$id,$user['id'],$initialStatus,$assignedTechId ? 'Demande créée et assignée automatiquement' : 'Demande créée']);
+            ->execute([$id,$user['id'],$initialStatus,$assignedTechId ? 'Demande créée et assignée' : 'Demande créée']);
         $pdo->prepare('INSERT INTO audit_logs(establishment_id,user_id,action,entity_type,entity_id,metadata,ip_address) VALUES(?,?,"work_order.created","work_order",?,?,?)')
             ->execute([$establishmentId,$user['id'],(string)$id,json_encode(['number'=>$number,'priority'=>$priority,'recurrence_count'=>$recurrenceCount],JSON_UNESCAPED_UNICODE),$_SERVER['REMOTE_ADDR'] ?? null]);
 

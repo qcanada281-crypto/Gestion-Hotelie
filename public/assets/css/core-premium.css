@@ -1,0 +1,119 @@
+/* Shared workspace palette. Keep module print styles and dialog behavior intact. */
+@media screen {
+  body.core-premium {
+    --navy:#0b2855;
+    --navy-2:#113c70;
+    --line:#dbe6f3;
+    --muted:#526784;
+    --teal:#075fb5;
+    --teal-dark:#064d91;
+    --gold:#72e5ff;
+    --meter-paper:#f3f7fc;
+    --meter-line:var(--line);
+    --activity-line:var(--line);
+    --activity-bg:var(--meter-paper);
+    --core-banner:radial-gradient(circle at 92% 45%, transparent 80px, #78eeff25 81px, transparent 82px, transparent 124px, #78eeff20 125px, transparent 126px),linear-gradient(115deg,#0a214c,#074080 62%,#02789e);
+    font-family:"Segoe UI",Tahoma,Arial,sans-serif;
+    color:var(--navy);
+    background:var(--meter-paper);
+  }
+  .core-premium :focus-visible {outline:3px solid #0aa1d3;outline-offset:3px}
+  .core-premium.mia-admin .app-shell :is(#sidebar,.sidebar-backdrop,.menu-button,.mobile-nav),
+  .core-premium.mia-admin .activity-brand,
+  .core-premium.mia-admin #returnHome {display:none!important}
+  .core-premium.mia-admin .app-shell .main {margin:0!important;width:100%!important}
+  html:has(.core-premium.mia-admin .app-shell),
+  .core-premium.mia-admin:has(.app-shell),
+  .core-premium.mia-admin .app-shell,
+  .core-premium.mia-admin .app-shell .main {overflow-x:clip!important}
+  .core-premium .app-shell .main .topbar {
+    position:sticky;
+    top:var(--mia-mobile-height,0px);
+    background:white;
+    border-bottom:1px solid var(--line);
+    box-shadow:0 4px 14px #11264a06;
+  }
+  .core-premium :is(.search input,.estate-icon,.context-mark,.lang-button) {border-radius:10px}
+  .core-premium :is(.estate-icon,.context-mark) {background:var(--navy);color:white}
+  .core-premium :is(.dashboard-content,.employees-content,.meter-content,.activity-shell,.shift-page,.account-shell) {
+    padding-inline:clamp(12px,2vw,32px);
+    min-width:0;
+  }
+  .core-premium :is(.dashboard-content,.employees-content,.meter-content,.account-shell) {padding-top:clamp(14px,2vw,28px)}
+  .core-premium :is(.page-heading,.employee-hero,.meter-hero,.activity-intro,.shift-intro,.account-shell>header,.welcome) {
+    border:0;
+    border-radius:18px;
+    padding:clamp(20px,2.5vw,36px);
+    margin:0 0 18px;
+    background:var(--core-banner);
+    color:white;
+    box-shadow:0 8px 24px #0a28550a;
+    align-items:center;
+    gap:18px;
+    max-width:none;
+  }
+  .core-premium :is(.page-heading,.employee-hero,.meter-hero,.activity-intro,.shift-intro,.account-shell>header,.welcome) :is(h1,h2) {
+    margin:0; color:white; font:700 clamp(23px,2.35vw,36px)/1.2 "Segoe UI",Tahoma,sans-serif;
+  }
+  .core-premium :is(.employee-hero .hero-copy,.meter-hero,.activity-intro,.shift-intro,.account-shell>header,.welcome) :is(p:last-child,#introCopy) {
+    color:#d7edff; font-size:14px; line-height:1.55; margin:8px 0 0;
+  }
+  .core-premium :is(.page-heading,.employee-hero,.meter-hero,.activity-intro,.shift-intro,.account-shell>header,.welcome) :is(.eyebrow,#introKicker,[data-t=eyebrow]) {
+    margin:0 0 10px; color:#82ebff; font-size:11px; font-weight:750; letter-spacing:.12em;
+  }
+  .core-premium:dir(rtl) :is(.eyebrow,#introKicker,[data-t=eyebrow]) {letter-spacing:normal}
+  .core-premium :is(.employee-hero,.meter-hero,.page-heading,.shift-intro) {display:flex;justify-content:space-between;min-height:0}
+  .core-premium :is(.meter-hero,.hero-actions) {flex-wrap:wrap}
+  .core-premium .employee-hero .hero-copy {padding:0}
+  .core-premium .employee-hero .hero-visual {display:none}
+  .core-premium .employee-hero .hero-action {position:static}
+  .core-premium :is(.page-heading .primary-button,.employee-hero .primary-button,.meter-hero .primary,#newShift) {
+    background:#3ce1fa;color:#05234d;border:0;border-radius:10px;min-height:44px;
+    padding:10px 17px;font-size:14px;font-weight:700;flex-shrink:0;box-shadow:none;
+  }
+  .core-premium :is(.page-heading .primary-button,.employee-hero .primary-button,.meter-hero .primary,#newShift):hover {background:#85efff}
+  .core-premium .meter-hero .button:not(.primary) {border:1px solid #b4e8ff99;color:white;background:#08366f77}
+  .core-premium .meter-hero .button:not(.primary):hover {background:#124d89}
+  .core-premium .activity-intro .audit-lock {background:#fff;color:var(--navy)}
+  .core-premium .activity-intro,.core-premium .shift-intro {margin-top:18px}
+  .core-premium .shift-header {gap:12px;flex-wrap:wrap}
+  .core-premium .shift-header,.core-premium .activity-topbar {padding:14px 0;min-height:66px;height:auto}
+  .core-premium :is(.panel,.priority-card,.summary-card,.employee-panel,.account-card,.activity-filters) {
+    border-color:var(--line);border-radius:14px;box-shadow:0 4px 18px #0b285505;
+  }
+  .core-premium .priority-card {background:white}
+  .core-premium .priority-card:is(:hover,.active,.selected) {background:#f3faff;border-color:#348ed6}
+  .core-premium .panel-head h2 {font-size:17px;font-family:inherit}
+  .core-premium .panel-kicker {color:#1762a1}
+  .core-premium .filter-button.active,.core-premium .period-tab.active {background:#084a93;color:white}
+  .core-premium #work-orders {scroll-margin-block-start:calc(86px + var(--mia-mobile-height,0px))}
+  .core-premium .table-wrap thead {background:#f5f9fe}
+  .core-premium .table-wrap tbody tr:hover {background:#f1f9ff}
+  .core-premium .account-shell header>a {display:inline-block;color:#fff;margin-bottom:20px}
+  .core-premium #requestLang {float:inline-end;background:#fff1;border:1px solid #fff7;color:white;border-radius:10px;padding:10px 16px;cursor:pointer}
+  .core-premium .request-card {min-width:0;overflow-wrap:anywhere}
+  .core-premium .request-card select {margin-block:4px}
+  .core-premium .request-card button:last-child {background:#fbe9eb;color:#9d2336}
+  .core-premium .account-card button[type=submit],.core-premium .workspace .button-primary {background:#085caf;color:white}
+  .core-premium .workspace .sidebar {background:linear-gradient(#0c2f62,#081e46)}
+  .core-premium .workspace .nav-link.active {background:#0867b1;color:white}
+  .core-premium .welcome #welcome-name {color:#8deeff}
+  .core-premium .bar {background:var(--core-banner)}
+  .core-premium .layout {border:1px solid var(--line);box-shadow:0 8px 24px #0b285509}
+  @media (min-width:1060px) and (max-width:1350px) {
+    .core-premium.mia-admin .layout {grid-template-columns:225px minmax(0,1fr) 200px}
+    .core-premium.mia-admin .operations-grid {grid-template-columns:minmax(0,1fr)}
+    .core-premium.mia-admin .lot-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  }
+  @media (max-width:760px) {
+    .core-premium :is(.page-heading,.employee-hero,.meter-hero,.shift-intro,.activity-intro) {flex-direction:column;align-items:stretch;gap:14px}
+    .core-premium :is(.page-heading .primary-button,.employee-hero .primary-button,.shift-intro button) {width:100%;justify-content:center}
+    .core-premium .meter-hero .hero-actions {display:flex;width:100%;gap:8px}
+    .core-premium .meter-hero .button {flex:1 1 145px;white-space:normal;height:auto;min-height:44px}
+    .core-premium .employee-hero .hero-copy p:last-child {max-width:none}
+    .core-premium .panel-head {gap:10px;flex-wrap:wrap}
+    .core-premium .panel-head h2 {font-size:16px}
+    .core-premium .shift-header a span {display:none}
+    .core-premium .activity-topbar {gap:10px;flex-wrap:wrap}
+  }
+}

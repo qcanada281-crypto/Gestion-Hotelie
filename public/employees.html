@@ -7,12 +7,15 @@
   <title>MIA HOTELS — Gestion des employés</title>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="assets/css/app.css?v=20261216">
-  <link rel="stylesheet" href="assets/css/employees.css?v=20261215">
+  <link rel="stylesheet" href="assets/css/employees.css?v=20261230-reset">
   <link rel="stylesheet" href="assets/css/admin-profiles.css?v=1">
   <link rel="stylesheet" href="assets/css/chat-unread.css?v=2">
   <link rel="apple-touch-icon" href="assets/mia-premium-192.png">
+<link rel="stylesheet" href="assets/css/core-premium.css?v=1">
+<link rel="stylesheet" href="assets/css/admin-shell.css?v=1">
+<script src="assets/js/admin-shell.js?v=1" defer></script>
 </head>
-<body>
+<body class="core-premium">
 <div class="app-shell">
   <aside class="sidebar" id="sidebar" aria-label="Navigation principale">
     <div class="brand">
@@ -133,12 +136,28 @@
     </form>
   </dialog>
   <dialog class="modal employee-modal employee-detail-dialog" id="employeeDetailDialog" aria-labelledby="employeeDetailTitle">
-    <div class="employee-detail-shell"><div class="dialog-head"><div><p class="panel-kicker">DOSSIER EMPLOYÉ</p><h2 id="employeeDetailTitle">Profil</h2></div><button class="modal-close" type="button" data-close="employeeDetailDialog" aria-label="Fermer">×</button></div><div id="employeeDetailContent"></div><div class="form-actions"><button class="secondary-button" type="button" data-close="employeeDetailDialog">Fermer</button></div></div>
+    <div class="employee-detail-shell"><div class="dialog-head"><div><p class="panel-kicker">DOSSIER EMPLOYÉ</p><h2 id="employeeDetailTitle">Profil</h2></div><button class="modal-close" type="button" data-close="employeeDetailDialog" aria-label="Fermer">×</button></div><div id="employeeDetailContent"></div><div class="form-actions"><button type="button" class="primary-button" id="changePassword" hidden>Changer le mot de passe</button><button class="secondary-button" type="button" data-close="employeeDetailDialog">Fermer</button></div></div>
+  </dialog>
+  <dialog class="modal employee-modal" id="passwordDialog" aria-labelledby="passwordTitle">
+    <form class="create-form" id="passwordForm">
+      <div class="dialog-head"><h2 id="passwordTitle"></h2></div>
+      <p class="assignment-note" id="passwordEmployee" dir="auto"></p>
+      <div class="dialog-grid employee-dialog-grid">
+        <label><span id="passwordLabel"></span><input type="password" name="newPassword" autocomplete="new-password" required minlength="8"></label>
+        <label><span id="confirmLabel"></span><input type="password" name="confirmation" autocomplete="new-password" required minlength="8"></label>
+      </div>
+      <p id="passwordHint"></p>
+      <p id="passwordError" role="alert"></p>
+      <div class="form-actions">
+        <button class="secondary-button" type="button" data-close="passwordDialog" id="cancelPassword"></button>
+        <button class="primary-button" type="submit" id="savePassword"></button>
+      </div>
+    </form>
   </dialog>
   <datalist id="specialtyOptions">
     <option value="Électricité"><option value="Plomberie"><option value="Climatisation"><option value="Chauffage et ventilation"><option value="Froid industriel et chambres froides"><option value="Piscine et traitement des eaux"><option value="Menuiserie"><option value="Peinture et finition"><option value="Systèmes incendie"><option value="Vidéosurveillance et caméras"><option value="Sonorisation et audiovisuel"><option value="Courant fort / TGBT"><option value="Courant faible / CFA"><option value="Groupe électrogène"><option value="Poste transformateur"><option value="Gaz"><option value="Assainissement et eaux usées"><option value="Cuisine et équipements de restauration"><option value="Maintenance générale">
   </datalist>
 </div>
-<script src="assets/js/mia-session.js?v=2" defer></script><script src="assets/js/chat-unread.js?v=2" defer></script><script src="assets/js/employees.js?v=20261219" defer></script>
+<script src="assets/js/mia-session.js?v=2" defer></script><script src="assets/js/chat-unread.js?v=2" defer></script><script src="assets/js/employees.js?v=20261230-quick" defer></script>
 </body>
 </html>

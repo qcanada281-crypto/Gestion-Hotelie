@@ -92,6 +92,11 @@
   }
 
   function render() {
+    const count = data.items.length;
+    const low = Number(data.low_stock_count || 0);
+    $('#stockSummary').textContent = lang === 'ar'
+      ? `${count} مادة · ${low} تحت الحد الأدنى`
+      : `${count} article${count > 1 ? "s" : ""} · ${low} en stock bas`;
     const box = $('#tabContent');
     if (tab === 'items') {
       box.innerHTML = (data.items || []).map(i => `
@@ -104,14 +109,15 @@
             <span class="tag">${esc(i.quantity)} ${esc(i.unit)} ${Number(i.low_stock) ? t('lowAlert') : ''}</span>
             ${data.can_manage ? `<button type="button" data-move="in" data-item="${i.id}">${esc(t('btnIn'))}</button><button type="button" data-move="out" data-item="${i.id}">${esc(t('btnOut'))}</button><button type="button" data-count="${i.id}">${esc(t('btnCount'))}</button>` : ''}
           </div>
-        </article>`).join('') || `<p>${esc(t('noItems'))}</p>`;
+        </article>`).join('') || `<div class="ops-empty"><span>${esc(t("noItems"))}</span>
+          ${data.can_manage ? `<button type="button" data-trigger="newItemBtn">${esc(t("btnNewItem"))}</button>` : ""}</div>`;
     } else if (tab === 'movements') {
       box.innerHTML = (data.movements || []).map(m => `
         <article class="ops-row">
           <time>${esc(m.created_at)}</time>
           <div><strong>${esc(m.sku)} — ${esc(m.item_name)}</strong><small>${esc(m.reference_note || '')} ${m.work_order_number ? '· OT ' + esc(m.work_order_number) : ''}${m.user_name ? ' · ' + esc(m.user_name) : ''}</small></div>
           <span class="tag">${esc(m.movement_type)} (${esc(m.quantity)})</span>
-        </article>`).join('') || `<p>${esc(t('noMovements'))}</p>`;
+        </article>`).join('') || `<p class="ops-empty">${esc(t('noMovements'))}</p>`;
     } else if (tab === 'loans') {
       box.innerHTML = (data.tool_loans || []).map(l => `
         <article class="ops-row">
@@ -121,14 +127,14 @@
             <span class="tag">${esc(l.status)}</span>
             ${data.can_manage && l.status === 'loaned' ? `<button type="button" data-return-loan="${l.id}">${esc(t('btnReturn'))}</button>` : ''}
           </div>
-        </article>`).join('') || `<p>${esc(t('noLoans'))}</p>`;
+        </article>`).join('') || `<p class="ops-empty">${esc(t('noLoans'))}</p>`;
     } else if (tab === 'counts') {
       box.innerHTML = (data.counts || []).map(c => `
         <article class="ops-row">
           <time>${esc(c.counted_at || c.count_month)}</time>
           <div><strong>${esc(c.sku)} — ${esc(c.item_name)}</strong><small>${esc(c.expected_qty)} → ${esc(c.counted_qty)}${c.counted_by_name ? ' · ' + esc(c.counted_by_name) : ''}</small></div>
           <span class="tag">${esc(c.variance)}</span>
-        </article>`).join('') || `<p>${esc(t('noCounts'))}</p>`;
+        </article>`).join('') || `<p class="ops-empty">${esc(t('noCounts'))}</p>`;
     } else if (tab === 'purchases') {
       const sups = (data.suppliers || []).map(s => `<article class="ops-row"><div><strong>${esc(s.name)}</strong><small>${esc(s.phone || '')} ${esc(s.email || '')}</small></div><span class="tag">${esc(t('balanceLabel'))}: ${Number(s.balance || 0).toFixed(2)} MAD</span></article>`).join('');
       const pos = (data.purchase_orders || []).map(p => `
@@ -141,11 +147,13 @@
             ${data.can_manage && p.status === 'approved' ? `<button type="button" data-receive-po="${p.id}">${esc(t('btnReceive'))}</button>` : ''}
           </div>
         </article>`).join('');
-      box.innerHTML = `<h3>${esc(t('suppliersTitle'))}</h3>${sups || `<p>${esc(t('noSuppliers'))}</p>`}<h3>${esc(t('poTitle'))}</h3>${pos || `<p>${esc(t('noPo'))}</p>`}`;
+      box.innerHTML = `<h3>${esc(t('suppliersTitle'))}</h3>${sups || `<p class="ops-empty">${esc(t('noSuppliers'))}</p>`}<h3>${esc(t('poTitle'))}</h3>${pos || `<p class="ops-empty">${esc(t('noPo'))}</p>`}`;
     }
   }
 
-  async function load() {
+  const load = () => MiaOps.load(fetchData);
+
+  async function fetchData() {
     const r = await fetch('api/mia_inventory.php');
     const j = await r.json();
     if (!r.ok) throw Error(j.error);
@@ -154,7 +162,6 @@
     $('#newItemBtn').hidden = !data.can_manage;
     $('#newSupplierBtn').hidden = !data.can_manage;
     $('#newPoBtn').hidden = !data.can_manage;
-    $('#stockSummary').textContent = `${(data.items || []).length} ${lang === 'ar' ? 'مادة' : 'article(s)'} · ${data.low_stock_count || 0} ${lang === 'ar' ? 'تنبيه حد أدنى' : 'alerte(s) stock bas'}`;
     const supOpts = (data.suppliers || []).map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
     $('#itemSupplier').innerHTML = `<option value="">${esc(t('optNone'))}</option>` + supOpts;
     $('#poSupplier').innerHTML = supOpts;
@@ -172,7 +179,7 @@
     $$('.tab-btn').forEach(x => x.classList.remove('active'));
     b.classList.add('active');
     tab = b.dataset.tab;
-    render();
+    if (data.items) render();
   });
   $$('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
   $('#newItemBtn').onclick = () => $('#itemDialog').showModal();
@@ -227,5 +234,46 @@
   };
 
   applyLang();
-  load().catch(e => $('#message').textContent = e.message);
+  MiaOps.load(async () => {
+    await fetchData();
+    const url=new URL(location.href);
+    const category = url.searchParams.get('category');
+    if (['garden_product', 'pool_product'].includes(category)) {
+      url.searchParams.delete('category');
+      history.replaceState(history.state, '', url);
+      if (data.can_manage) {
+        $('#itemForm').elements.category.value = category;
+        $('#newItemBtn').click();
+      }
+      return;
+    }
+    if(url.searchParams.get('quick')!=='add')return;
+    url.searchParams.delete('quick');
+    history.replaceState(history.state,'',url);
+    if(!data.can_manage)return;
+    if(!data.items.length){$('#newItemBtn').click();return;}
+    const dialog=document.createElement('dialog');
+    const ar=lang==='ar';
+    dialog.innerHTML=`<form><h2>${ar?'حركة المخزون':'Mouvement de stock'}</h2>
+      <label>${ar?'المادة':'Article'}<select name="item_id">${data.items.map(i=>`<option value="${Number(i.id)}">${esc(i.sku)} · ${esc(i.name)}</option>`).join('')}</select></label>
+      <label>${ar?'الحركة':'Mouvement'}<select name="movement_type"><option value="in">${esc(t('btnIn'))}</option><option value="out">${esc(t('btnOut'))}</option></select></label>
+      <label>${ar?'الكمية':'Quantité'}<input type="number" name="quantity" min="0.01" step="0.01" required></label>
+      <label>${ar?'المرجع':'Référence'}<input name="reference_note"></label>
+      <p role="alert"></p><menu><button type="button">${ar?'إلغاء':'Annuler'}</button><button type="submit">${ar?'حفظ':'Enregistrer'}</button></menu></form>`;
+    document.body.append(dialog);
+    dialog.querySelector('button').onclick=()=>dialog.close();
+    dialog.querySelector('form').onsubmit=async event=>{
+      event.preventDefault();
+      const button=dialog.querySelector('[type=submit]');
+      if(button.disabled)return;
+      button.disabled=true;
+      try{
+        await apiPost({action:'movement',...Object.fromEntries(new FormData(event.currentTarget))});
+        dialog.close();
+        load();
+      }catch(error){dialog.querySelector('[role=alert]').textContent=error.message;}
+      finally{button.disabled=false;}
+    };
+    dialog.showModal();
+  });
 })();

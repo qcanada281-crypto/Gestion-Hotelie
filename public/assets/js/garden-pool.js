@@ -16,8 +16,8 @@
     kicker: ['CONSOMMATION QUOTIDIENNE · ESPACES VERTS & BASSINS', 'الاستهلاك اليومي · المساحات الخضراء والمسابح'],
     pageTitle: ['Produits de Jardin & Piscine', 'مواد البستنة والمسبح'],
     pageSub: ['Déclarez les quantités utilisées aujourd’hui (photo facultative). Le stock est mis à jour automatiquement.', 'سجل الكميات المستعملة اليوم (مع صورة اختيارية). يتم خصمها تلقائياً من المخزون.'],
-    tabGarden: ['🌿 Produits de jardin', '🌿 مواد البستنة'],
-    tabPool: ['🏊 Produits de piscine', '🏊 مواد المسبح'],
+    tabGarden: ['Produits de jardin', 'مواد البستنة'],
+    tabPool: ['Produits de piscine', 'مواد المسبح'],
     entryTitle: ['Déclaration du jour', 'تصريح اليوم'],
     historyTitle: ['Historique des consommations', 'سجل الاستهلاك'],
     hintGarden: ['Saisissez la quantité utilisée pour l’entretien du jardin.', 'أدخل الكمية المستعملة لصيانة المساحات الخضراء.'],
@@ -30,7 +30,7 @@
     colAction: ['Action', 'إجراء'],
     notePlaceholder: ['Ex: Traitement matin', 'مثال: معالجة الصباح'],
     btnSave: ['Enregistrer', 'حفظ'],
-    noProducts: ['Aucun produit dans cette catégorie. Ajoutez-en depuis Stock & Achats.', 'لا توجد مواد في هذه الفئة. أضفها من صفحة المخزون والمشتريات.'],
+    noProducts: ['Aucun produit dans cette catégorie.', 'لا توجد مواد في هذه الفئة.'],
     colDate: ['Date & Heure', 'التاريخ والتوقيت'],
     colQty: ['Quantité', 'الكمية'],
     colUser: ['Saisi par', 'سُجّل بواسطة'],
@@ -100,16 +100,17 @@
             <tbody>
               ${items.map(i => `
                 <tr>
-                  <td><strong>${esc(i.name)}</strong><br><small>${esc(i.sku)}</small></td>
-                  <td><span class="tag">${esc(i.quantity)} ${esc(i.unit)}</span></td>
-                  <td><input class="ops-input-lg" type="number" step="0.01" min="0.01" max="${esc(i.quantity)}" placeholder="${esc(i.unit)}" data-prod-qty="${i.id}"></td>
-                  <td><input type="text" placeholder="${esc(t('notePlaceholder'))}" data-prod-note="${i.id}"></td>
-                  <td><input type="file" accept="image/jpeg,image/png,image/webp" data-prod-photo="${i.id}"></td>
-                  <td><button type="button" class="ops-btn-save" data-save-prod="${i.id}">${esc(t('btnSave'))}</button></td>
+                  <td data-label="${esc(t('colProduct'))}"><strong>${esc(i.name)}</strong><br><small>${esc(i.sku)}</small></td>
+                  <td data-label="${esc(t('colStock'))}"><span class="tag">${esc(i.quantity)} ${esc(i.unit)}</span></td>
+                  <td data-label="${esc(t('colQtyUsed'))}"><input class="ops-input-lg" aria-label="${esc(t('colQtyUsed'))} · ${esc(i.name)}" type="number" step="0.01" min="0.01" max="${esc(i.quantity)}" placeholder="${esc(i.unit)}" data-prod-qty="${i.id}"></td>
+                  <td data-label="${esc(t('colNote'))}"><input aria-label="${esc(t('colNote'))} · ${esc(i.name)}" type="text" placeholder="${esc(t('notePlaceholder'))}" data-prod-note="${i.id}"></td>
+                  <td data-label="${esc(t('colPhoto'))}"><input aria-label="${esc(t('colPhoto'))} · ${esc(i.name)}" type="file" accept="image/jpeg,image/png,image/webp" data-prod-photo="${i.id}"></td>
+                  <td data-label="${esc(t('colAction'))}"><button type="button" class="ops-btn-save" data-save-prod="${i.id}">${esc(t('btnSave'))}</button></td>
                 </tr>`).join('')}
             </tbody>
           </table>
-        </div>` : `<p>${esc(t('noProducts'))}</p>`}
+        </div>` : `<div class="ops-empty"><span>${esc(t("noProducts"))}</span>
+          <a href="inventory.html?category=${encodeURIComponent(activeTab)}">${esc(t("navInventory"))}</a></div>`}
     `;
 
     $('#historySection').innerHTML = `
@@ -134,16 +135,18 @@
                   <td><strong>${esc(m.item_name)}</strong> <small>(${esc(m.sku)})</small></td>
                   <td><span class="tag">${esc(m.quantity)} ${esc(m.unit)}</span></td>
                   <td>${esc(m.reference_note || '—')}</td>
-                  <td>${m.photo_url ? `<a href="${esc(m.photo_url)}" target="_blank" rel="noopener"><img src="${esc(m.photo_url)}" alt="Photo" style="width:44px;height:44px;object-fit:cover;border-radius:6px"></a>` : '—'}</td>
+                  <td>${m.photo_url ? `<a href="${esc(m.photo_url)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(m.photo_url)}" alt="Photo" style="width:44px;height:44px;object-fit:cover;border-radius:6px"></a>` : '—'}</td>
                   <td>${esc(m.user_name || '—')}</td>
                 </tr>`).join('')}
             </tbody>
           </table>
-        </div>` : `<p>${esc(t('noHistory'))}</p>`}
+        </div>` : `<p class="ops-empty">${esc(t('noHistory'))}</p>`}
     `;
   }
 
-  async function load() {
+  const load = () => MiaOps.load(fetchData);
+
+  async function fetchData() {
     const r = await fetch('api/mia_utilities.php');
     const j = await r.json();
     if (!r.ok) throw Error(j.error);
@@ -163,7 +166,7 @@
     btn.classList.add('active');
     activeTab = btn.dataset.tab;
     $('#statusBanner').className = 'ops-banner';
-    render();
+    if (data.garden_pool_items) render();
   });
 
   $('#entrySection').addEventListener('click', async e => {
@@ -197,5 +200,5 @@
   });
 
   applyLang();
-  load().catch(e => showBanner(e.message, false));
+  load();
 })();

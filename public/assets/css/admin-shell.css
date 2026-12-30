@@ -1,0 +1,152 @@
+/* Shared navigation for authenticated administrators. */
+body.mia-admin {
+  --mia-rail: 250px;
+  --mia-mobile-height: 0px;
+  box-sizing: border-box;
+  padding-inline-start: var(--mia-rail);
+}
+body.mia-admin.mia-compact { --mia-rail: 70px; }
+#miaRail, #miaMobile {
+  font: 14px/1.45 "Segoe UI", Tahoma, sans-serif;
+  box-sizing: border-box;
+  text-align: start;
+  letter-spacing: normal;
+}
+:is(#miaRail,#miaMobile) * { box-sizing: border-box; }
+:is(#miaRail,#miaMobile) :is(button,a,summary) {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0;
+  padding: 8px 10px;
+  min-height: 38px;
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  box-shadow: none;
+  text-decoration: none;
+  text-align: start;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color .15s;
+}
+:is(#miaRail,#miaMobile) button {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  justify-content: center;
+  padding: 0;
+}
+:is(#miaRail,#miaMobile) :focus-visible { outline: 2px solid #38c9ec; outline-offset: -2px; }
+:is(#miaRail,#miaMobile) .mia-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg,#0bc7ed,#0758ae);
+  color: white;
+  font: 800 12px/1 "Segoe UI",Tahoma,sans-serif;
+}
+:is(#miaRail,#miaMobile) svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  fill: none;
+}
+#miaMobile, #miaShade { display: none; }
+#miaRail {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: var(--mia-rail);
+  display: flex;
+  flex-direction: column;
+  color: #e1ebfb;
+  background: #0b2348;
+  z-index: 30;
+}
+#miaRail :is(.mia-brand,.mia-account>div:not([hidden])) { display: flex; align-items: center; }
+#miaRail .mia-brand { padding: 0 12px; height: 75px; flex: none; }
+#miaRail .mia-brand a { color: white; font-size: 16px; font-weight: 750; letter-spacing: .03em; padding-inline: 6px; }
+#miaRail .mia-brand small { display: block; color: #b5c9e2; font: 500 11px/1.5 "Segoe UI", Tahoma, sans-serif; }
+#miaRail .mia-sections {
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 10px 12px;
+  flex: 1;
+  scrollbar-width: thin;
+  scrollbar-color: #547297 transparent;
+}
+#miaRail details { padding: 0; margin: 11px 0 0; background: transparent; border: 0; box-shadow: none; }
+#miaRail summary {
+  justify-content: space-between;
+  list-style: none;
+  min-height: 28px;
+  padding-block: 5px;
+  text-transform: uppercase;
+  color: #aec6e3;
+  letter-spacing: .11em;
+  font-size: 10px;
+  font-weight: 750;
+}
+[dir=rtl] #miaRail summary { letter-spacing: 0; font-size: 12px; }
+#miaRail summary::-webkit-details-marker { display: none; }
+#miaRail summary::after { content: '+'; }
+#miaRail details[open] summary::after { content: '−'; }
+#miaRail :is(a,button,summary):hover { background: #ffffff15; color: white; }
+#miaRail a[aria-current] {
+  color: #fff;
+  background: #175291;
+  box-shadow: inset 3px 0 #48dccc;
+}
+[dir=rtl] #miaRail a[aria-current] { box-shadow: inset -3px 0 #48dccc; }
+#miaRail .mia-account { border-top: 1px solid #ffffff24; padding: 9px 12px max(9px,env(safe-area-inset-bottom)); }
+#miaRail .mia-account div a { min-width: 0; }
+#miaRail .mia-account span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#miaRail [role=alert] { color: #ffc8c8; overflow-wrap: anywhere; }
+.mia-compact #miaRail :is(span,summary,.mia-brand a) { display: none; }
+.mia-compact #miaRail :is(a,.mia-brand) { justify-content: center; }
+.mia-compact #miaRail .mia-account div { flex-direction: column; }
+.mia-compact #miaRail details { margin-top: 5px; }
+
+@media (max-width: 1059px) {
+  body.mia-admin { --mia-rail: 0px; --mia-mobile-height: 54px; padding-top: var(--mia-mobile-height); }
+  body.mia-drawer { overflow: hidden; }
+  #miaMobile {
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    z-index: 32;
+    height: var(--mia-mobile-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 12px;
+    background: white;
+    color: #112d56;
+    border-bottom: 1px solid #dfe7ef;
+  }
+  #miaMobile strong { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+  #miaMobile a { width: auto; padding: 0; }
+  #miaMobile button { background: #edf5ff; }
+  #miaRail { visibility: hidden; width: min(286px,88vw); z-index: 1001; }
+  .mia-drawer #miaRail { visibility: visible; box-shadow: 0 10px 40px #04153238; }
+  #miaShade:not([hidden]) { display: block; position: fixed; inset: 0; background: #0617308c; z-index: 1000; }
+  #miaRail :is(a,button) { min-height: 44px; }
+  #miaRail summary { min-height: 35px; }
+}
+@media print {
+  body.mia-admin { padding-inline-start: 0; padding-top: 0; }
+  #miaRail, #miaMobile, #miaShade { display: none !important; }
+}
