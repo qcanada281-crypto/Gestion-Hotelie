@@ -8,7 +8,10 @@ Set-StrictMode -Version Latest
 
 $project = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $files = @(
+    'api/auth.php',
     'api/mia_auth.php',
+    'api/mia_employee_registration.php',
+    'api/mia_guest_requests.php',
     'api/mia_users.php',
     'app/Core/Csrf.php',
     'public/assets/js/home-data.js'
