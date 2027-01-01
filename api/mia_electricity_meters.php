@@ -125,7 +125,7 @@ function eoverview(PDO $pdo, int $establishmentId, array $period): array {
     $historyQuery = $pdo->prepare('SELECT r.id,r.meter_id,r.reading_date,r.reading_kwh,r.status,r.corrected_at,r.correction_reason,r.corrects_reading_id,u.name AS corrected_by_name FROM electricity_meter_readings r LEFT JOIN users u ON u.id=r.corrected_by JOIN electricity_meters m ON m.id=r.meter_id WHERE m.establishment_id=? AND r.reading_date BETWEEN ? AND ? AND (r.status="corrected" OR r.corrects_reading_id IS NOT NULL) ORDER BY r.reading_date DESC,r.id DESC');
     $historyQuery->execute([$establishmentId, $start->format('Y-m-d'), $end->format('Y-m-d')]);
     $establishment = $pdo->prepare('SELECT name FROM establishments WHERE id=?'); $establishment->execute([$establishmentId]);
-    usort($readings, static fn(array $a, array $b): int => strcmp($b['reading_date'].$b['id'], $a['reading_date'].$a['id']));
+    usort($readings, static fn(array $a, array $b): int => strcmp($b['reading_date'], $a['reading_date']) ?: ((int)$b['id'] <=> (int)$a['id']));
     return [
         'establishment_name'=>$establishment->fetchColumn() ?: 'MIA HOTELS',
         'period'=>['type'=>$type,'start'=>$start->format('Y-m-d'),'end'=>$end->format('Y-m-d'),'label'=>$label],
@@ -187,18 +187,27 @@ function ereading(PDO $pdo,array $user,array $body,bool $correction=false):never
             $q=$pdo->prepare('INSERT INTO electricity_meter_readings(meter_id,reading_date,reading_kwh,photo_path,entered_by) VALUES(?,?,?,?,?)');$q->execute([$meterId,$date,$value,$photoPath,(int)$user['id']]);$newId=(int)$pdo->lastInsertId();
             eaudit($pdo,$user,'electricity_reading.created','electricity_meter_reading',(string)$newId,['meter_id'=>$meterId,'reading_date'=>$date,'reading_kwh'=>$value]);
         }
-        $pdo->commit();Response::json(['success'=>true,'data'=>['id'=>$newId]],201);
+        $prevStmt=$pdo->prepare('SELECT reading_kwh FROM electricity_meter_readings WHERE meter_id=? AND status="active" AND reading_date<? ORDER BY reading_date DESC,id DESC LIMIT 1');
+        $prevStmt->execute([$meterId,$date]);
+        $prevVal=$prevStmt->fetchColumn();
+        $consumption=$prevVal===false?null:round($value-(float)$prevVal,3);
+        $pdo->commit();Response::json(['success'=>true,'data'=>['id'=>$newId,'consumption_kwh'=>$consumption]],201);
     } catch(Throwable $e) {
         if($pdo->inTransaction())$pdo->rollBack();if($photoPath!==null){$file=dirname(__DIR__).'/public/'.$photoPath;if(is_file($file))@unlink($file);}
         if($e instanceof PDOException&&$e->getCode()==='23000')ee('Un relevé actif existe déjà pour ce compteur et cette date',409);throw $e;
     }
 }
 try {
-    $pdo=database('mia_hotels');$user=MiaAccess::superAdmin($pdo);
+    $pdo=database('mia_hotels');$user=MiaAccess::user($pdo);
+    $canManage=MiaAccess::can($user,'compliance.manage')||MiaAccess::can($user,'equipment.manage')||MiaAccess::can($user,'reports.view');
+    $canRecord=$canManage||MiaAccess::can($user,'compliance.record')||MiaAccess::can($user,'work_orders.execute');
+    if(!$canRecord)ee('Accès interdit',403);
     if($_SERVER['REQUEST_METHOD']==='GET'){
         if(($_GET['action']??'')==='previous'){$q=$pdo->prepare('SELECT r.reading_date,r.reading_kwh FROM electricity_meter_readings r JOIN electricity_meters m ON m.id=r.meter_id WHERE r.meter_id=? AND m.establishment_id=? AND r.status="active" AND r.reading_date<? ORDER BY r.reading_date DESC,id DESC LIMIT 1');$q->execute([(int)($_GET['meter_id']??0),(int)$user['establishment_id'],edate((string)($_GET['date']??''))->format('Y-m-d')]);Response::json(['success'=>true,'data'=>$q->fetch()?:null]);}
-        $current=eoverview($pdo,(int)$user['establishment_id'],eperiod((string)($_GET['period']??'day'),(string)($_GET['date']??date('Y-m-d'))));$previous=eoverview($pdo,(int)$user['establishment_id'],epreviousPeriod($current));$current['comparison']=ecomparison($current,$previous);Response::json(['success'=>true,'data'=>$current,'user'=>['name'=>$user['name']]]);
+        $current=eoverview($pdo,(int)$user['establishment_id'],eperiod((string)($_GET['period']??'day'),(string)($_GET['date']??date('Y-m-d'))));$previous=eoverview($pdo,(int)$user['establishment_id'],epreviousPeriod($current));$current['comparison']=ecomparison($current,$previous);$current['can_manage']=$canManage;Response::json(['success'=>true,'data'=>$current,'user'=>['name'=>$user['name']]]);
     }
     if($_SERVER['REQUEST_METHOD']!=='POST')ee('Méthode non autorisée',405);MiaAccess::requireCsrf();$body=ebody();
-    match($body['action']??''){'create_meter'=>ecreateMeter($pdo,$user,$body),'update_meter'=>eupdateMeter($pdo,$user,$body),'toggle_meter'=>etoggle($pdo,$user,$body),'create_reading'=>ereading($pdo,$user,$body),'correct_reading'=>ereading($pdo,$user,$body,true),default=>ee('Action inconnue')};
+    $action=$body['action']??'';
+    if(in_array($action,['create_meter','update_meter','toggle_meter','correct_reading'],true)&&!$canManage)ee('Accès interdit',403);
+    match($action){'create_meter'=>ecreateMeter($pdo,$user,$body),'update_meter'=>eupdateMeter($pdo,$user,$body),'toggle_meter'=>etoggle($pdo,$user,$body),'create_reading'=>ereading($pdo,$user,$body),'correct_reading'=>ereading($pdo,$user,$body,true),default=>ee('Action inconnue')};
 } catch(Throwable $e) { Response::error('Impossible de traiter la demande',500); }
