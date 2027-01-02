@@ -147,13 +147,14 @@ try {
     $stmt->execute($params);
     $rows = $stmt->fetchAll();
 
-    $empSpec = isset($userCols['specialty']) ? ', specialty' : '';
-    $empStatus = isset($userCols['status']) ? ' AND status = "active"' : '';
+    $empSpec = isset($userCols['specialty']) ? ', u.specialty' : '';
+    $empStatus = isset($userCols['status']) ? ' AND u.status = "active"' : '';
     $empStmt = $pdo->prepare(
-        "SELECT id, name{$empSpec}
-         FROM users
-         WHERE establishment_id = ?{$empStatus}
-         ORDER BY name"
+        "SELECT DISTINCT u.id, u.name{$empSpec}
+         FROM users u
+         JOIN establishment_users eu ON eu.user_id = u.id AND eu.establishment_id = ? AND eu.active = 1
+         WHERE 1=1{$empStatus}
+         ORDER BY u.name"
     );
     $empStmt->execute([$eid]);
     $employees = $empStmt->fetchAll();
