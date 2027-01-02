@@ -93,6 +93,7 @@
   font-weight: 700;
   color: #475569;
 }
+.tr-filters label[hidden] { display: none; }
 .tr-filters input, .tr-filters select {
   min-height: 38px;
   padding: 0 10px;

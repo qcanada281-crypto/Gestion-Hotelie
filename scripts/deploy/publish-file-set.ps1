@@ -112,6 +112,7 @@ $files = @(switch ($Batch) {
             'public/traceability.html',
             'public/assets/css/home-modern.css',
             'public/assets/css/traceability.css',
+            'public/assets/js/admin-shell.js',
             'public/assets/js/traceability.js',
             'public/assets/js/messages.js',
             'public/assets/css/incident-workflow.css',

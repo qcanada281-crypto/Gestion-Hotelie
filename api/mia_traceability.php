@@ -56,15 +56,27 @@ try {
 
     $search = trim((string) ($_GET['q'] ?? ''));
 
+    $colRows = $pdo->query('SHOW COLUMNS FROM work_orders')->fetchAll(PDO::FETCH_COLUMN);
+    $cols = array_flip(is_array($colRows) ? $colRows : []);
+    $has = static fn(string $name): bool => isset($cols[$name]);
+    $colOrNull = static fn(string $name): string => $has($name) ? "w.$name" : "NULL AS $name";
+
+    $dateExpr = $has('resolved_at') && $has('started_at')
+        ? 'DATE(COALESCE(w.resolved_at, w.started_at, w.created_at))'
+        : 'DATE(w.created_at)';
+    $orderExpr = ($has('resolved_at') && $has('waiting_started_at') && $has('started_at'))
+        ? 'COALESCE(w.resolved_at, w.waiting_started_at, w.started_at, w.created_at)'
+        : 'w.created_at';
+
     $where = ['w.establishment_id = ?'];
     $params = [$eid];
 
     if ($fromDate !== null) {
-        $where[] = 'DATE(COALESCE(w.resolved_at, w.started_at, w.created_at)) >= ?';
+        $where[] = "$dateExpr >= ?";
         $params[] = $fromDate;
     }
     if ($toDate !== null) {
-        $where[] = 'DATE(COALESCE(w.resolved_at, w.started_at, w.created_at)) <= ?';
+        $where[] = "$dateExpr <= ?";
         $params[] = $toDate;
     }
     if ($status !== 'all') {
@@ -77,8 +89,15 @@ try {
     }
     if ($search !== '') {
         $like = '%' . $search . '%';
-        $where[] = '(w.number LIKE ? OR w.title LIKE ? OR COALESCE(w.cause,"") LIKE ? OR COALESCE(w.action_done,"") LIKE ? OR COALESCE(w.parts_used,"") LIKE ? OR COALESCE(w.waiting_reason,"") LIKE ? OR COALESCE(u.name,"") LIKE ?)';
-        array_push($params, $like, $like, $like, $like, $like, $like, $like);
+        $searchCols = ['w.number LIKE ?', 'w.title LIKE ?', 'COALESCE(u.name,"") LIKE ?'];
+        array_push($params, $like, $like, $like);
+        foreach (['cause', 'action_done', 'parts_used', 'waiting_reason'] as $optCol) {
+            if ($has($optCol)) {
+                $searchCols[] = "COALESCE(w.$optCol,\"\") LIKE ?";
+                $params[] = $like;
+            }
+        }
+        $where[] = '(' . implode(' OR ', $searchCols) . ')';
     }
 
     $sql = 'SELECT
@@ -88,17 +107,17 @@ try {
                 w.description,
                 w.priority,
                 w.status,
-                w.cause,
-                w.action_done,
-                w.parts_used,
-                w.waiting_reason,
-                w.after_photo_path,
+                ' . $colOrNull('cause') . ',
+                ' . $colOrNull('action_done') . ',
+                ' . $colOrNull('parts_used') . ',
+                ' . $colOrNull('waiting_reason') . ',
+                ' . $colOrNull('after_photo_path') . ',
                 w.created_at,
-                w.assigned_at,
-                w.started_at,
-                w.waiting_started_at,
-                w.resolved_at,
-                w.resolution_seconds,
+                ' . $colOrNull('assigned_at') . ',
+                ' . $colOrNull('started_at') . ',
+                ' . $colOrNull('waiting_started_at') . ',
+                ' . $colOrNull('resolved_at') . ',
+                ' . $colOrNull('resolution_seconds') . ',
                 u.id AS technician_id,
                 u.name AS technician_name,
                 u.specialty AS technician_specialty,
@@ -114,7 +133,7 @@ try {
                 ON c.establishment_id = w.establishment_id
                 AND c.guest_request_id = g.id
             WHERE ' . implode(' AND ', $where) . '
-            ORDER BY COALESCE(w.resolved_at, w.waiting_started_at, w.started_at, w.created_at) DESC, w.id DESC
+            ORDER BY ' . $orderExpr . ' DESC, w.id DESC
             LIMIT 300';
 
     $stmt = $pdo->prepare($sql);

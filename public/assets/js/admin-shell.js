@@ -51,6 +51,7 @@
     ['chat','Messages','الرسائل','messages.html']]],
     ['Supervision','الإشراف',[
     ['chart','Rapports & KPI','التقارير والمؤشرات','reports.html'],
+    ['clock','Traçabilité','سجل تتبع التدخلات','traceability.html'],
     ['shield','Audit & activité','سجل النشاط','admin-activity.html']]]
  ];
   const icon = key => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[key]}"/></svg>`;
