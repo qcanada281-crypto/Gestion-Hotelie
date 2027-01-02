@@ -10,6 +10,8 @@ $project = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $files = @(
     'app/Core/IncidentWorkflow.php',
     'api/mia_incident_chat.php',
+    'public/home.html',
+    'public/dashboard.html',
     'public/messages.html',
     'public/assets/js/messages.js',
     'public/assets/css/incident-workflow.css',
