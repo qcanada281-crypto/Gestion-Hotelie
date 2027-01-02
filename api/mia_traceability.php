@@ -56,10 +56,17 @@ try {
 
     $search = trim((string) ($_GET['q'] ?? ''));
 
-    $colRows = $pdo->query('SHOW COLUMNS FROM work_orders')->fetchAll(PDO::FETCH_COLUMN);
-    $cols = array_flip(is_array($colRows) ? $colRows : []);
+    $tableCols = static function (PDO $db, string $table): array {
+        $rows = $db->query("SHOW COLUMNS FROM `$table`")->fetchAll(PDO::FETCH_COLUMN);
+        return array_flip(is_array($rows) ? $rows : []);
+    };
+    $cols = $tableCols($pdo, 'work_orders');
+    $userCols = $tableCols($pdo, 'users');
+    $convCols = $tableCols($pdo, 'incident_conversations');
     $has = static fn(string $name): bool => isset($cols[$name]);
     $colOrNull = static fn(string $name): string => $has($name) ? "w.$name" : "NULL AS $name";
+    $userSpec = isset($userCols['specialty']) ? 'u.specialty AS technician_specialty' : 'NULL AS technician_specialty';
+    $convAck = isset($convCols['acknowledged_at']) ? 'c.acknowledged_at' : 'NULL AS acknowledged_at';
 
     $dateExpr = $has('resolved_at') && $has('started_at')
         ? 'DATE(COALESCE(w.resolved_at, w.started_at, w.created_at))'
@@ -120,9 +127,9 @@ try {
                 ' . $colOrNull('resolution_seconds') . ',
                 u.id AS technician_id,
                 u.name AS technician_name,
-                u.specialty AS technician_specialty,
+                ' . $userSpec . ',
                 c.id AS conversation_id,
-                c.acknowledged_at,
+                ' . $convAck . ',
                 g.room_number
             FROM work_orders w
             LEFT JOIN users u ON u.id = w.assigned_technician_id
@@ -140,11 +147,13 @@ try {
     $stmt->execute($params);
     $rows = $stmt->fetchAll();
 
+    $empSpec = isset($userCols['specialty']) ? ', specialty' : '';
+    $empStatus = isset($userCols['status']) ? ' AND status = "active"' : '';
     $empStmt = $pdo->prepare(
-        'SELECT id, name, specialty
+        "SELECT id, name{$empSpec}
          FROM users
-         WHERE establishment_id = ? AND status = "active"
-         ORDER BY name'
+         WHERE establishment_id = ?{$empStatus}
+         ORDER BY name"
     );
     $empStmt->execute([$eid]);
     $employees = $empStmt->fetchAll();
@@ -182,6 +191,10 @@ try {
     ]);
 } catch (Throwable $e) {
     error_log('Traceability API: ' . get_class($e) . ' [' . $e->getCode() . '] ' . $e->getMessage());
-    $suffix = (isset($user) && ($user['role'] ?? '') === 'super_admin') ? ' (' . (new ReflectionClass($e))->getShortName() . ':' . $e->getCode() . ')' : '';
-    Response::error('Journal de traçabilité indisponible' . $suffix, 503);
+    $detail = '';
+    if (isset($user) && ($user['role'] ?? '') === 'super_admin') {
+        $msg = preg_replace('/\s+/', ' ', (string) $e->getMessage());
+        $detail = ' (' . (new ReflectionClass($e))->getShortName() . ':' . $e->getCode() . ' - ' . mb_substr((string) $msg, 0, 120) . ')';
+    }
+    Response::error('Journal de traçabilité indisponible' . $detail, 503);
 }
