@@ -38,7 +38,8 @@
     return window.MiaActions(kind,order,context);
   }
   async function poll(){
-    if(!context||checking||document.hidden)return;
+    const notifyBg=typeof Notification!=='undefined'&&Notification.permission==='granted';
+    if(!context||checking||(document.hidden&&!notifyBg))return;
     checking=true;
     try{
       const result=await get('api/mia_home.php?guests=1&since='+(latestGuestId??0));
@@ -51,7 +52,7 @@
     }catch{/* The main refresh reports persistent connectivity problems. */}
     finally{checking=false;}
   }
-  setInterval(poll,5000);
+  setInterval(poll,4000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll();});
   window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
   window.MiaHome={load,action};
