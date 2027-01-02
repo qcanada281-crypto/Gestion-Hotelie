@@ -71,7 +71,7 @@ final class IncidentWorkflow
         $techId = (int) ($conversation['assigned_user_id'] ?? 0) ?: null;
 
         $insert = $pdo->prepare(
-            'INSERT INTO work_orders(establishment_id,number,title,description,priority,status,assigned_technician_id,assigned_at,response_due_at,resolution_due_at,created_by)
+            'INSERT INTO work_orders(establishment_id,number,title,description,priority,status,assigned_technician_id,assigned_at,response_due_at,resolution_due_at,requester_id)
              VALUES(?,?,?,?,?,?,?,?,?,?,?)'
         );
         $insert->execute([
