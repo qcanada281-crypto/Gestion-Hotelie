@@ -15,6 +15,7 @@ $files = @(
     'public/assets/css/incident-workflow.css',
     'public/assets/js/incident-workflow.js',
     'public/assets/js/home-modern.js',
+    'public/assets/js/landing.js',
     'public/quick-report.html',
     'public/assets/css/quick-report.css',
     'public/assets/js/quick-report.js'

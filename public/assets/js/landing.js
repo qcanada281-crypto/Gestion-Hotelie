@@ -94,7 +94,7 @@
   const successToast = document.getElementById('guestSuccessToast');
   const closeReport = () => { if (reportDialog?.open) reportDialog.close(); };
   const fileAsDataUrl = file => new Promise((resolve,reject)=>{if(!file)return resolve('');const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=reject;reader.readAsDataURL(file);});
-  reportButton?.addEventListener('click', () => { reportStatus.textContent = ''; reportDialog?.showModal(); reportForm?.elements.room_number.focus(); });
+  reportButton?.addEventListener('click', () => { location.assign('quick-report.html'); });
   document.getElementById('guestReportClose')?.addEventListener('click', closeReport);
   document.getElementById('guestReportCancel')?.addEventListener('click', closeReport);
   reportDialog?.addEventListener('click', event => { if (event.target === reportDialog) closeReport(); });
