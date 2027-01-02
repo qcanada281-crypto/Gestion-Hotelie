@@ -1,0 +1,168 @@
+<?php
+declare(strict_types=1);
+
+require_once dirname(__DIR__) . '/config/database.php';
+require_once dirname(__DIR__) . '/app/Core/Response.php';
+require_once dirname(__DIR__) . '/app/Core/Auth.php';
+require_once dirname(__DIR__) . '/app/Core/MiaAccess.php';
+
+try {
+    $pdo = database('mia_hotels');
+    $user = MiaAccess::requirePermission($pdo, 'work_orders.manage');
+    $eid = (int) $user['establishment_id'];
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+        Response::error('Méthode non autorisée', 405);
+    }
+
+    $period = (string) ($_GET['period'] ?? 'month');
+    if (!in_array($period, ['today', 'week', 'month', 'custom', 'all'], true)) {
+        $period = 'month';
+    }
+
+    $today = new DateTimeImmutable('today');
+    $fromDate = null;
+    $toDate = null;
+
+    if ($period === 'today') {
+        $fromDate = $today->format('Y-m-d');
+        $toDate = $today->format('Y-m-d');
+    } elseif ($period === 'week') {
+        $fromDate = $today->modify('-6 days')->format('Y-m-d');
+        $toDate = $today->format('Y-m-d');
+    } elseif ($period === 'month') {
+        $fromDate = $today->format('Y-m-01');
+        $toDate = $today->format('Y-m-d');
+    } elseif ($period === 'custom') {
+        $rawFrom = (string) ($_GET['from'] ?? '');
+        $rawTo = (string) ($_GET['to'] ?? '');
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawFrom)) {
+            $fromDate = $rawFrom;
+        }
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $rawTo)) {
+            $toDate = $rawTo;
+        }
+    }
+
+    $status = (string) ($_GET['status'] ?? 'all');
+    if (!in_array($status, ['all', 'new', 'assigned', 'in_progress', 'waiting', 'resolved', 'closed'], true)) {
+        $status = 'all';
+    }
+
+    $employeeId = filter_var($_GET['employee_id'] ?? 0, FILTER_VALIDATE_INT);
+    if ($employeeId === false || $employeeId < 0) {
+        $employeeId = 0;
+    }
+
+    $search = trim((string) ($_GET['q'] ?? ''));
+
+    $where = ['w.establishment_id = ?'];
+    $params = [$eid];
+
+    if ($fromDate !== null) {
+        $where[] = 'DATE(COALESCE(w.resolved_at, w.started_at, w.created_at)) >= ?';
+        $params[] = $fromDate;
+    }
+    if ($toDate !== null) {
+        $where[] = 'DATE(COALESCE(w.resolved_at, w.started_at, w.created_at)) <= ?';
+        $params[] = $toDate;
+    }
+    if ($status !== 'all') {
+        $where[] = 'w.status = ?';
+        $params[] = $status;
+    }
+    if ($employeeId > 0) {
+        $where[] = 'w.assigned_technician_id = ?';
+        $params[] = $employeeId;
+    }
+    if ($search !== '') {
+        $like = '%' . $search . '%';
+        $where[] = '(w.number LIKE ? OR w.title LIKE ? OR COALESCE(w.cause,"") LIKE ? OR COALESCE(w.action_done,"") LIKE ? OR COALESCE(w.parts_used,"") LIKE ? OR COALESCE(w.waiting_reason,"") LIKE ? OR COALESCE(u.name,"") LIKE ?)';
+        array_push($params, $like, $like, $like, $like, $like, $like, $like);
+    }
+
+    $sql = 'SELECT
+                w.id,
+                w.number,
+                w.title,
+                w.description,
+                w.priority,
+                w.status,
+                w.cause,
+                w.action_done,
+                w.parts_used,
+                w.waiting_reason,
+                w.after_photo_path,
+                w.created_at,
+                w.assigned_at,
+                w.started_at,
+                w.waiting_started_at,
+                w.resolved_at,
+                w.resolution_seconds,
+                u.id AS technician_id,
+                u.name AS technician_name,
+                u.specialty AS technician_specialty,
+                c.id AS conversation_id,
+                c.acknowledged_at,
+                g.room_number
+            FROM work_orders w
+            LEFT JOIN users u ON u.id = w.assigned_technician_id
+            LEFT JOIN guest_emergency_requests g
+                ON g.establishment_id = w.establishment_id
+                AND w.number = CONCAT("URG-", LPAD(g.id, 6, "0"))
+            LEFT JOIN incident_conversations c
+                ON c.establishment_id = w.establishment_id
+                AND c.guest_request_id = g.id
+            WHERE ' . implode(' AND ', $where) . '
+            ORDER BY COALESCE(w.resolved_at, w.waiting_started_at, w.started_at, w.created_at) DESC, w.id DESC
+            LIMIT 300';
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+    $rows = $stmt->fetchAll();
+
+    $empStmt = $pdo->prepare(
+        'SELECT id, name, specialty
+         FROM users
+         WHERE establishment_id = ? AND status = "active"
+         ORDER BY name'
+    );
+    $empStmt->execute([$eid]);
+    $employees = $empStmt->fetchAll();
+
+    $summary = [
+        'total' => count($rows),
+        'resolved' => 0,
+        'waiting' => 0,
+        'in_progress' => 0,
+        'with_parts' => 0,
+    ];
+    foreach ($rows as $row) {
+        if ($row['status'] === 'resolved' || $row['status'] === 'closed') {
+            $summary['resolved']++;
+        } elseif ($row['status'] === 'waiting') {
+            $summary['waiting']++;
+        } elseif ($row['status'] === 'in_progress') {
+            $summary['in_progress']++;
+        }
+        if (!empty($row['parts_used'])) {
+            $summary['with_parts']++;
+        }
+    }
+
+    Response::json([
+        'success' => true,
+        'data' => [
+            'items' => $rows,
+            'employees' => $employees,
+            'summary' => $summary,
+            'period' => $period,
+            'from' => $fromDate,
+            'to' => $toDate,
+        ],
+    ]);
+} catch (Throwable $e) {
+    error_log('Traceability API: ' . get_class($e) . ' [' . $e->getCode() . '] ' . $e->getMessage());
+    $suffix = (isset($user) && ($user['role'] ?? '') === 'super_admin') ? ' (' . (new ReflectionClass($e))->getShortName() . ':' . $e->getCode() . ')' : '';
+    Response::error('Journal de traçabilité indisponible' . $suffix, 503);
+}

@@ -56,7 +56,7 @@ function sidebar(){
  ['Personnel','الموظفون',[
  ['people','Employés','الموظفون','employees.html'],['orders','Demandes de comptes','طلبات الحسابات','employee-requests.html',data.pending],['clock','Équipes & gardes','الفرق والمناوبات','staff-shifts.html']]],
  ['Supervision','الإشراف',[
- ['chart','Rapports & KPI','التقارير والمؤشرات','reports.html'],['shield','Audit & activité','سجل النشاط','admin-activity.html']]]
+ ['chart','Rapports & KPI','التقارير والمؤشرات','reports.html'],['clock','Traçabilité','سجل تتبع التدخلات','traceability.html'],['shield','Audit & activité','سجل النشاط','admin-activity.html']]]
  ];
  return `<div class="brand"><img src="assets/mia-premium-192.png" width="40" height="40" alt="MIA"><span>MIA HOTELS<small>${t('Service technique','القسم التقني')}</small></span>${btn('menu',t('Menu','القائمة'),'menu','icon')}</div>
  <nav>${link('#top','home',t('Vue générale','نظرة عامة'))}
@@ -136,11 +136,12 @@ function render(){
  <div class="notifications">${btn('notify',t('Notifications','الإشعارات'),'bell','icon')+ (notice?`<b>${notice}</b>`:'')}
  <div class="panel dropdown" hidden>
  <h2>${t('Notifications','الإشعارات')}</h2>
- ${typeof Notification!=='undefined'&&Notification.permission==='default'?btn('enableNotify',t('Activer les notifications bureau','تفعيل الإشعارات الفورية'),'bell','primary'):typeof Notification!=='undefined'&&Notification.permission==='granted'?`<small style="display:block;padding:6px 10px;color:#047857;font-weight:700">✓ ${t('Notifications activées','الإشعارات الفورية مفعّلة')}</small>`:''}
- ${guests.map(guestLink).join('')||`<p class="empty" style="padding:8px 10px;margin:0">${t('Aucun signalement en attente.','لا توجد بلاغات معلقة.')}</p>`}
- ${['guests','pending','unread'].some(unavailable)?`<small>— ${missing}</small>`:''}
  ${link('employee-requests.html','people',t('Demandes de comptes','طلبات الحسابات'),data.pending)}
  ${link('messages.html','chat',chat,data.unread)}
+ <a class="notif-urgent${guests.length?' has-urgent':''}" href="#guests" data-cmd="jumpGuests">${i('alert')}<span>${t('Signalements urgents','بلاغات الأعطال العاجلة')}</span>${guests.length?`<b class="badge-red">${guests.length}</b>`:`<b class="badge-zero">0</b>`}</a>
+ ${guests.length?`<div class="notif-urgent-list">${guests.slice(0,3).map(guestLink).join('')}</div>`:''}
+ ${['guests','pending','unread'].some(unavailable)?`<small>— ${missing}</small>`:''}
+ ${typeof Notification!=='undefined'&&Notification.permission==='default'?btn('enableNotify',t('Activer les notifications bureau','تفعيل الإشعارات الفورية'),'bell','primary notif-enable'):typeof Notification!=='undefined'&&Notification.permission==='granted'?`<small class="notif-enabled">✓ ${t('Notifications activées','الإشعارات الفورية مفعّلة')}</small>`:''}
  </div></div></div>
  <main>
  ${premium ? '' : `<div class="welcome"><div><small>${esc(date)}</small><h1>${t('Bonjour, ','مرحبا، ')}${esc(role)}</h1></div>
@@ -229,6 +230,7 @@ root.addEventListener('click',async e=>{
      root.querySelectorAll('[data-group]').forEach(d=>d.open=compact||localStorage.getItem('miaGroup'+d.dataset.group)!=='0');
    }
  }else if(cmd==='notify')$('.dropdown').hidden=!$('.dropdown').hidden;
+ else if(cmd==='jumpGuests'){$('.dropdown').hidden=true;$('#guests')?.scrollIntoView({behavior:'smooth'});}
  else if(cmd==='enableNotify'){
    try{
      if(typeof Notification!=='undefined'){

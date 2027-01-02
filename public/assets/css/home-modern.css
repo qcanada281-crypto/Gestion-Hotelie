@@ -210,3 +210,10 @@ body{margin:0;background:#f3f6fa;color:#132b49;font:14px/1.45 "Segoe UI",Tahoma,
 #hm #personDetails .job{width:100%;justify-content:start;text-align:start;border-top:1px solid var(--line);padding:10px 4px;border-radius:0}
 #hm #personDetails a{color:var(--action)}
 #hm #personDetails>a{padding:8px 12px;background:#eaf3fb;margin-top:10px}
+#hm .dropdown .notif-urgent.has-urgent{color:#b91c1c;background:#fff5f5;border-radius:8px;padding-inline:8px;font-weight:700}
+#hm .dropdown .badge-red{background:#dc2626;color:#fff}
+#hm .dropdown .badge-zero{background:#cbd5e1;color:#334155}
+#hm .dropdown .notif-urgent-list{border-top:1px solid #ebf0f6;padding-top:4px;margin-top:4px}
+#hm .dropdown .notif-urgent-list a{font-size:12px;padding:7px 6px}
+#hm .dropdown .notif-enable{width:100%;margin-top:10px;justify-content:center}
+#hm .dropdown .notif-enabled{display:block;padding:8px 6px 2px;color:#047857;font-weight:700}

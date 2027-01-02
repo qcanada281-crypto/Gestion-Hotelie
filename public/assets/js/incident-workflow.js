@@ -14,12 +14,14 @@
     { key: 'missing_part', fr: '🔩 En attente de pièce', ar: '🔩 بانتظار قطعة غيار' },
     { key: 'external_contractor', fr: '🏢 Prestataire externe', ar: '🏢 بانتظار الشركة المتعاقدة' },
     { key: 'room_occupied', fr: '🚪 Chambre occupée / accès refusé', ar: '🚪 الغرفة مشغولة / تعذّر الدخول' },
+    { key: 'other', fr: '📝 Autre motif (préciser ci-dessous)', ar: '📝 سبب آخر (وضّح في الأسفل)' },
   ];
 
   let currentConv = null;
   let currentViewer = null;
   let currentLang = 'fr';
   let partsCache = [];
+  let selectedWaitReason = 'missing_part';
   let bar = null;
   let doneBadge = null;
   let waitDialog = null;
@@ -60,9 +62,16 @@
     waitDialog = document.createElement('dialog');
     waitDialog.className = 'iw-dialog';
     waitDialog.innerHTML = `
-      <div class="iw-head"><h3></h3><button type="button" class="iw-close" aria-label="Fermer">×</button></div>
-      <div class="iw-reasons"></div>
-      <p class="iw-msg" role="alert"></p>
+      <form id="iwWaitForm">
+        <div class="iw-head"><h3></h3><button type="button" class="iw-close" aria-label="Fermer">×</button></div>
+        <div class="iw-reasons"></div>
+        <div class="iw-field" style="margin-top:12px">
+          <span data-lbl="waitNote"></span>
+          <textarea name="waiting_note" rows="2" maxlength="500"></textarea>
+        </div>
+        <p class="iw-msg" role="alert"></p>
+        <button type="submit" class="iw-submit iw-submit-wait"></button>
+      </form>
     `;
     document.body.append(waitDialog);
 
@@ -71,6 +80,11 @@
     resolveDialog.innerHTML = `
       <form id="iwResolveForm">
         <div class="iw-head"><h3></h3><button type="button" class="iw-close" aria-label="Fermer">×</button></div>
+        <div class="iw-tech-pill" id="iwTechPill"></div>
+        <div class="iw-grid-2">
+          <label class="iw-field"><span data-lbl="location"></span><input type="text" name="location" maxlength="120" required></label>
+          <label class="iw-field"><span data-lbl="service"></span><input type="text" name="service_type" maxlength="120" required></label>
+        </div>
         <div class="iw-field">
           <span data-lbl="action"></span>
           <div class="iw-chips"></div>
@@ -79,7 +93,10 @@
         <div class="iw-field">
           <span data-lbl="parts"></span>
           <div id="iwPartsList"></div>
-          <button type="button" class="iw-add-part" id="iwAddPart"></button>
+          <div class="iw-part-actions">
+            <button type="button" class="iw-add-part" id="iwAddPart"></button>
+            <button type="button" class="iw-add-part" id="iwAddManualPart"></button>
+          </div>
         </div>
         <div class="iw-field">
           <span data-lbl="photo"></span>
@@ -104,10 +121,24 @@
       if (mode === 'resolve') await openResolve();
     });
 
-    waitDialog.querySelector('.iw-reasons').addEventListener('click', async e => {
+    waitDialog.querySelector('.iw-reasons').addEventListener('click', e => {
       const btn = e.target.closest('[data-reason]');
       if (!btn) return;
-      const ok = await submitProgress({ status: 'waiting', waiting_reason: btn.dataset.reason }, btn, waitDialog.querySelector('.iw-msg'));
+      selectedWaitReason = btn.dataset.reason;
+      waitDialog.querySelectorAll('.iw-reason-btn').forEach(b => b.classList.toggle('active', b === btn));
+    });
+
+    waitDialog.querySelector('#iwWaitForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const msg = waitDialog.querySelector('.iw-msg');
+      msg.textContent = '';
+      const note = form.elements.waiting_note.value.trim();
+      const ok = await submitProgress({
+        status: 'waiting',
+        waiting_reason: selectedWaitReason || 'other',
+        waiting_note: note,
+      }, form.querySelector('.iw-submit'), msg);
       if (ok) waitDialog.close();
     });
 
@@ -120,6 +151,7 @@
     });
 
     resolveDialog.querySelector('#iwAddPart').addEventListener('click', () => addPartRow());
+    resolveDialog.querySelector('#iwAddManualPart').addEventListener('click', () => addManualPartRow());
 
     resolveDialog.querySelector('#iwPartsList').addEventListener('click', e => {
       if (e.target.closest('.iw-part-remove')) e.target.closest('.iw-part-row').remove();
@@ -149,14 +181,21 @@
         msg.textContent = tr('Indiquez le travail effectué.', 'حدد العمل المنجز.');
         return;
       }
-      const parts = [...resolveDialog.querySelectorAll('.iw-part-row')].map(row => ({
+      const parts = [...resolveDialog.querySelectorAll('.iw-part-row[data-kind="stock"]')].map(row => ({
         item_id: Number(row.querySelector('select').value),
         quantity: Number(row.querySelector('input').value),
       })).filter(p => p.item_id > 0 && p.quantity > 0);
+      const manualParts = [...resolveDialog.querySelectorAll('.iw-part-row[data-kind="manual"]')].map(row => ({
+        name: row.querySelector('input[type="text"]').value.trim(),
+        quantity: Number(row.querySelector('input[type="number"]').value) || 1,
+      })).filter(p => p.name.length > 0 && p.quantity > 0);
       const ok = await submitProgress({
         status: 'resolved',
+        location: form.elements.location.value.trim(),
+        service_type: form.elements.service_type.value.trim(),
         action_done: actionDone,
         parts,
+        manual_parts: manualParts,
         zone_cleaned: form.elements.zone_cleaned.checked,
         after_photo: afterPhotoData,
       }, form.querySelector('.iw-submit'), msg);
@@ -168,23 +207,46 @@
     const list = resolveDialog.querySelector('#iwPartsList');
     const row = document.createElement('div');
     row.className = 'iw-part-row';
+    row.dataset.kind = 'stock';
     const opts = partsCache.map(p => `<option value="${Number(p.id)}">${esc(p.name)} (${Number(p.quantity)} ${esc(p.unit)})</option>`).join('');
     row.innerHTML = `<select><option value="">${tr('Choisir une pièce…', 'اختر قطعة…')}</option>${opts}</select><input type="number" min="0.1" step="0.1" value="1" aria-label="Quantité"><button type="button" class="iw-part-remove" aria-label="Retirer">×</button>`;
     list.append(row);
   }
 
+  function addManualPartRow() {
+    const list = resolveDialog.querySelector('#iwPartsList');
+    const row = document.createElement('div');
+    row.className = 'iw-part-row';
+    row.dataset.kind = 'manual';
+    row.innerHTML = `<input type="text" maxlength="120" placeholder="${tr('Nom de la pièce…', 'اسم القطعة المستعملة…')}"><input type="number" min="1" step="1" value="1" aria-label="Quantité"><button type="button" class="iw-part-remove" aria-label="Retirer">×</button>`;
+    list.append(row);
+  }
+
   function openWait() {
+    selectedWaitReason = 'missing_part';
     waitDialog.querySelector('h3').textContent = tr('Motif d’attente', 'سبب الانتظار');
+    waitDialog.querySelector('[data-lbl="waitNote"]').textContent = tr('Explication manuelle (optionnel)', 'توضيح إضافي (اختياري)');
+    waitDialog.querySelector('[name="waiting_note"]').value = '';
+    waitDialog.querySelector('[name="waiting_note"]').placeholder = tr('Ex. pièce non disponible au stock, chambre occupée jusqu’à 16h…', 'مثال: القطعة غير متوفرة حالياً أو الغرفة مشغولة حتى الساعة 16:00…');
+    waitDialog.querySelector('.iw-submit-wait').textContent = tr('Confirmer la mise en attente', 'تأكيد حالة الانتظار');
     waitDialog.querySelector('.iw-msg').textContent = '';
-    waitDialog.querySelector('.iw-reasons').innerHTML = WAIT_REASONS.map(r => `<button type="button" class="iw-reason-btn" data-reason="${r.key}">${esc(tr(r.fr, r.ar))}</button>`).join('');
+    waitDialog.querySelector('.iw-reasons').innerHTML = WAIT_REASONS.map(r => `<button type="button" class="iw-reason-btn${r.key === selectedWaitReason ? ' active' : ''}" data-reason="${r.key}">${esc(tr(r.fr, r.ar))}</button>`).join('');
     waitDialog.showModal();
   }
 
   async function openResolve() {
+    const techName = currentConv?.technician_name || currentViewer?.name || '';
+    const room = currentConv?.room_number ? `${tr('Chambre', 'الغرفة')} ${currentConv.room_number}` : '';
     resolveDialog.querySelector('h3').textContent = tr('Terminer l’intervention', 'تأكيد إنجاز التدخل');
+    resolveDialog.querySelector('#iwTechPill').textContent = `${tr('Intervenant :', 'الموظف المنفذ:')} ${techName}`;
+    resolveDialog.querySelector('[data-lbl="location"]').textContent = tr('Lieu / Chambre', 'المكان / الغرفة');
+    resolveDialog.querySelector('[data-lbl="service"]').textContent = tr('Type de service', 'نوع الخدمة');
+    resolveDialog.querySelector('[name="location"]').value = room;
+    resolveDialog.querySelector('[name="service_type"]').value = currentConv?.incident_type || '';
     resolveDialog.querySelector('[data-lbl="action"]').textContent = tr('Travail effectué', 'العمل المنجز');
-    resolveDialog.querySelector('[data-lbl="parts"]').textContent = tr('Pièces utilisées (stock)', 'قطع الغيار المستعملة (من المخزون)');
-    resolveDialog.querySelector('#iwAddPart').textContent = tr('+ Ajouter une pièce', '+ إضافة قطعة غيار');
+    resolveDialog.querySelector('[data-lbl="parts"]').textContent = tr('Pièces de rechange utilisées', 'قطع الغيار المستعملة');
+    resolveDialog.querySelector('#iwAddPart').textContent = tr('+ Du stock', '+ من المخزون');
+    resolveDialog.querySelector('#iwAddManualPart').textContent = tr('+ Saisie manuelle', '+ إضافة قطعة يدوياً');
     resolveDialog.querySelector('[data-lbl="photo"]').textContent = tr('Photo après réparation (optionnel)', 'صورة بعد الإصلاح (اختياري)');
     resolveDialog.querySelector('[data-lbl="clean"]').textContent = tr('Zone nettoyée', 'تم تنظيف المكان');
     resolveDialog.querySelector('.iw-submit').textContent = tr('Confirmer la fin ✓', 'تأكيد الإنجاز ✓');
@@ -253,8 +315,11 @@
     bar.hidden = !canAct;
     if (!canAct) return;
 
-    bar.querySelector('[data-iw="start"]').hidden = reqStatus === 'in_progress';
-    bar.querySelector('[data-iw="start"]').textContent = tr('🟡 Démarrer', '🟡 بدأ العمل');
+    const started = reqStatus === 'in_progress' || reqStatus === 'waiting';
+    bar.querySelector('[data-iw="start"]').hidden = started;
+    bar.querySelector('[data-iw="wait"]').hidden = !started;
+    bar.querySelector('[data-iw="resolve"]').hidden = !started;
+    bar.querySelector('[data-iw="start"]').textContent = tr('📋 Pris en charge — Démarrer', '📋 تم الاطلاع على الطلب — بدء العمل');
     bar.querySelector('[data-iw="wait"]').textContent = tr('🟠 En attente', '🟠 في الانتظار');
     bar.querySelector('[data-iw="resolve"]').textContent = tr('🟢 Terminé ✓', '🟢 تم الإنجاز ✓');
   }

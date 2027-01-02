@@ -14,6 +14,7 @@ final class IncidentWorkflow
         'missing_part' => 'En attente de pièce',
         'external_contractor' => 'En attente de prestataire externe',
         'room_occupied' => 'Accès chambre refusé / occupée',
+        'other' => 'Autre motif',
     ];
 
     public static function availableParts(PDO $pdo, int $establishmentId): array
@@ -124,18 +125,34 @@ final class IncidentWorkflow
                     ->execute([$reqId, $eid]);
                 $pdo->prepare('UPDATE work_orders SET status="in_progress", started_at=COALESCE(started_at, ?) WHERE id=?')
                     ->execute([$nowStr, $woId]);
-                $systemMsg = "🟡 Intervention démarrée / بدأ العمل — $ref";
-                $auditMeta = ['status' => 'in_progress', 'work_order_id' => $woId];
+                $systemMsg = "🟡 Pris en charge / تم الاطلاع على الطلب — $ref";
+                $auditMeta = ['status' => 'in_progress', 'work_order_id' => $woId, 'room' => $conversation['room_number'], 'service_type' => $conversation['incident_type']];
             } elseif ($status === 'waiting') {
                 $reasonKey = (string) ($payload['waiting_reason'] ?? '');
+                $waitingNote = trim((string) ($payload['waiting_note'] ?? ''));
+                if ($reasonKey === '' && $waitingNote !== '') {
+                    $reasonKey = 'other';
+                }
                 if (!isset(self::WAITING_REASONS[$reasonKey])) {
                     throw new InvalidArgumentException('Choisissez un motif d’attente valide.');
                 }
+                if (mb_strlen($waitingNote) > 500) {
+                    throw new InvalidArgumentException('Explication trop longue (max 500 caractères).');
+                }
                 $reasonLabel = self::WAITING_REASONS[$reasonKey];
+                $storedReason = $waitingNote !== '' ? mb_substr($reasonLabel . ' — ' . $waitingNote, 0, 250) : $reasonLabel;
                 $pdo->prepare('UPDATE work_orders SET status="waiting", waiting_reason=?, waiting_started_at=COALESCE(waiting_started_at, ?) WHERE id=?')
-                    ->execute([$reasonLabel, $nowStr, $woId]);
-                $systemMsg = "🟠 En attente / في الانتظار : $reasonLabel";
-                $auditMeta = ['status' => 'waiting', 'reason' => $reasonKey, 'work_order_id' => $woId];
+                    ->execute([$storedReason, $nowStr, $woId]);
+                $systemMsg = "🟠 En attente / في الانتظار : $reasonLabel" . ($waitingNote !== '' ? "\nMotif / التفسير: $waitingNote" : '');
+                $auditMeta = [
+                    'status' => 'waiting',
+                    'reason' => $reasonKey,
+                    'reason_label' => $reasonLabel,
+                    'waiting_note' => $waitingNote,
+                    'room' => $conversation['room_number'],
+                    'service_type' => $conversation['incident_type'],
+                    'work_order_id' => $woId,
+                ];
             } else {
                 $actionDone = trim((string) ($payload['action_done'] ?? ''));
                 if (mb_strlen($actionDone) < 2) {
@@ -144,12 +161,18 @@ final class IncidentWorkflow
                 if (mb_strlen($actionDone) > 1000) {
                     throw new InvalidArgumentException('Description trop longue (max 1000 caractères).');
                 }
+                $location = mb_substr(trim((string) ($payload['location'] ?? '')), 0, 120);
+                if ($location === '') {
+                    $location = 'Chambre ' . trim((string) ($conversation['room_number'] ?? ''));
+                }
+                $serviceType = mb_substr(trim((string) ($payload['service_type'] ?? '')), 0, 120);
                 $cause = trim((string) ($payload['cause'] ?? ''));
                 if ($cause === '') {
-                    $cause = (string) ($conversation['incident_type'] ?? 'Intervention technique');
+                    $cause = $serviceType !== '' ? $serviceType : (string) ($conversation['incident_type'] ?? 'Intervention technique');
                 }
                 $zoneCleaned = !empty($payload['zone_cleaned']);
                 $partsInput = is_array($payload['parts'] ?? null) ? $payload['parts'] : [];
+                $manualPartsInput = is_array($payload['manual_parts'] ?? null) ? $payload['manual_parts'] : [];
 
                 foreach ($partsInput as $entry) {
                     $itemId = (int) ($entry['item_id'] ?? 0);
@@ -172,9 +195,18 @@ final class IncidentWorkflow
                         $uid,
                         $woId,
                         $techId,
-                        "Intervention $ref · Chambre {$conversation['room_number']}"
+                        "Intervention $ref · $location"
                     );
                     $partsSummary[] = "{$itemRow['name']} × {$qty} {$itemRow['unit']}";
+                }
+
+                foreach ($manualPartsInput as $entry) {
+                    $partName = mb_substr(trim((string) ($entry['name'] ?? '')), 0, 120);
+                    $qty = (float) ($entry['quantity'] ?? 1);
+                    if ($partName === '' || !is_finite($qty) || $qty <= 0) {
+                        continue;
+                    }
+                    $partsSummary[] = "{$partName} × {$qty}";
                 }
 
                 if (!empty($payload['after_photo'])) {
@@ -196,6 +228,7 @@ final class IncidentWorkflow
 
                 $lines = [
                     "🟢 Terminé / تم الإنجاز — $ref",
+                    "Lieu / المكان: $location · Service / الخدمة: $cause",
                     "Travail / العمل: $actionDone",
                 ];
                 if ($partsText !== null) $lines[] = "Pièces / قطع الغيار: $partsText";
@@ -207,6 +240,8 @@ final class IncidentWorkflow
                     'status' => 'resolved',
                     'work_order_id' => $woId,
                     'room' => $conversation['room_number'],
+                    'location' => $location,
+                    'service_type' => $cause,
                     'action_done' => $actionDone,
                     'parts' => $partsSummary,
                     'zone_cleaned' => $zoneCleaned,

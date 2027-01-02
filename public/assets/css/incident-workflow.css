@@ -52,7 +52,7 @@
 .iw-close { width: 36px; height: 36px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; font-size: 22px; cursor: pointer; }
 .iw-field { display: grid; gap: 6px; margin-bottom: 14px; }
 .iw-field > span { font-size: 13px; font-weight: 700; color: #334155; }
-.iw-field textarea, .iw-field select, .iw-field input[type="number"], .iw-field input[type="file"] {
+.iw-field textarea, .iw-field select, .iw-field input[type="text"], .iw-field input[type="number"], .iw-field input[type="file"] {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid #cbd5e1;
@@ -61,6 +61,23 @@
   font: inherit;
   font-size: 14px;
 }
+.iw-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 520px) { .iw-grid-2 { grid-template-columns: 1fr; } }
+.iw-tech-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #0f243d;
+  font-size: 12px;
+  font-weight: 700;
+}
+.iw-part-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.iw-reason-btn.active { border-color: #d97706; background: #fef3c7; color: #92400e; }
+.iw-submit-wait { background: #d97706; margin-top: 10px; }
 .iw-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 6px; }
 .iw-chip {
   padding: 8px 12px;
