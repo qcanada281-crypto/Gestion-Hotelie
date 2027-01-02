@@ -103,6 +103,7 @@ $files = @(switch ($Batch) {
         @(
             'app/Core/IncidentWorkflow.php',
             'api/mia_incident_chat.php',
+            'api/mia_work_orders.php',
             'public/home.html',
             'public/dashboard.html',
             'public/messages.html',
