@@ -113,13 +113,13 @@
    f.innerHTML=`<h2 id="taskTitle">${titles[kind]}</h2><strong>${esc(item.code+' · '+name(item)+(order?' · '+order.number:''))}</strong>
      ${fields}<p role="alert" id="taskError"></p><menu>${button('cancel',tr('Annuler','إلغاء'))}
      <button type="submit" class="${kind==='delete'?'lot-danger':''}">${kind==='delete'?titles.delete:tr('Enregistrer','حفظ')}</button></menu>`;
-   $('[data-cancel]',f).onclick=()=>$('#taskDialog').close();
+   f.querySelector('[data-cancel]').onclick=()=>$('#taskDialog').close();
    if(kind==='create')f.elements.equipment_id.onchange=()=>{
      const e=detail.equipment.find(x=>+x.id===+f.elements.equipment_id.value);
      if(e?.location_id)f.elements.location_id.value=e.location_id;
    };
    $('#taskDialog').showModal();
-   if(kind==='delete')$('[data-cancel]',f).focus();
+   if(kind==='delete')f.querySelector('[data-cancel]').focus();
  }
 
  $('#taskDialog').oncancel=e=>{if(busy)e.preventDefault();};
@@ -148,23 +148,23 @@
    if(kind==='delete')$('#lotDetails').close();
    $('#message').textContent=tr('Modification enregistrée.','تم الحفظ.');
    try{await load();}catch(error){$('#message').textContent=error.message;}
-   if(kind!=='delete')showDetails(item.id,kind==='cost'&&detail?.history,kind==='cost'?detail.page:1);
+   if(kind!=='delete') await showDetails(item.id,kind==='cost'&&detail?.history,kind==='cost' ? detail?.page ?? 1 : 1);
  };
- $('#lotsList').onclick=e=>{
+ $('#lotsList').onclick=async e=>{
    const data=e.target.closest('button')?.dataset;
    if(!data)return;
    const item=items.find(x=>+x.id===Number(data.edit||data.add||data.create||data.details));
    if(!item)return;
    if(data.edit)edit(item);
    else if(data.add)openTask('add',item);
-   else showDetails(item.id,false,1,!!data.create);
+   else await showDetails(item.id,false,1,!!data.create);
  };
- $('#detailContent').onclick=e=>{
+ $('#detailContent').onclick=async e=>{
    const d=e.target.closest('button')?.dataset;
    if(!d||!detail)return;
    const {item,orders,history}=detail;
-   if(d.view)showDetails(item.id,d.view==='history');
-   if(d.page)showDetails(item.id,history,Number(d.page));
+   if(d.view) await showDetails(item.id,d.view==='history');
+   else if(d.page) await showDetails(item.id,history,Number(d.page));
    if(d.delete)openTask('delete',item);
    if(d.assign||d.cost)openTask(d.assign?'assign':'cost',item,orders.find(o=>+o.id===Number(d.assign||d.cost)));
  };

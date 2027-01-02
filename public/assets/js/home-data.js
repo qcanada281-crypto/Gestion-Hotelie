@@ -53,7 +53,7 @@
     finally{checking=false;}
   }
   setInterval(poll,4000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)void poll();});
   window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
   window.MiaHome={load,action};
 })();

@@ -419,5 +419,7 @@ try {
     Response::error('Method not allowed',405);
 } catch (Throwable $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
-    Response::error('Unable to process request',500);
+    error_log('MIA work orders: ' . get_class($e) . ' [' . $e->getCode() . '] ' . $e->getMessage());
+    $suffix = (isset($user) && ($user['role'] ?? '') === 'super_admin') ? ' (' . (new ReflectionClass($e))->getShortName() . ':' . $e->getCode() . ')' : '';
+    Response::error('Unable to process request' . $suffix, 500);
 }

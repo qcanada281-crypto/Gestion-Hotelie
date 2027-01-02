@@ -16,7 +16,7 @@
       try { await running; } finally { running = null; }
     }
     setInterval(refresh, 3000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) void refresh(); });
     window.addEventListener('online', refresh);
     return refresh;
   };

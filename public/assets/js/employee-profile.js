@@ -115,5 +115,5 @@
     try{const response=await fetch('api/mia_auth.php?action=logout',{method:'POST',headers:{'X-CSRF-Token':csrf}});if(!response.ok)throw new Error();location.replace('login.html');}
     catch{status.hidden=false;status.classList.add('error');status.textContent='Déconnexion impossible. Réessayez.';button.disabled=false;}
   });
-  load();
+  void load();
 })();

@@ -14,6 +14,8 @@
   const labels=ar?{current:'جارية',later:'تبدأ لاحقاً',ended:'انتهت',empty:'لا يوجد موظفون معيّنون',next:'اليوم التالي'}:{current:'En cours',later:'À venir',ended:'Terminée',empty:'Aucun employé affecté',next:'lendemain'};
   box.innerHTML=visible.map(s=>{const names=s.members.map(m=>m.name).join(' · ')||labels.empty,night=toMin(s.end_time)<toMin(s.start_time);return `<div class="shift-row"><span class="shift-time" dir="ltr">${esc(s.start_time.slice(0,5))}<br><small>${esc(s.end_time.slice(0,5))}${night?' *':''}</small></span><div class="shift-info"><strong>${esc(s.title)}</strong><small>${esc(names)}${night?' · '+esc(labels.next):''}</small></div><div class="avatars" aria-hidden="true">${s.members.slice(0,3).map(m=>`<span>${esc(m.name.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase())}</span>`).join('')}${s.members.length>3?`<span>+${s.members.length-3}</span>`:''}</div><span class="status-tag ${s.status==='current'?'progress':''}">${labels[s.status]}</span></div>`}).join('');
  }
- async function load(){try{const r=await fetch('api/mia_staff_shifts.php',{cache:'no-store'}),j=await r.json();if(!r.ok)throw Error();data=j.data;offset=new Date(data.now).getTime()-Date.now();error=false;}catch{error=true;}render();}
- document.querySelector('#langButton')?.addEventListener('click',()=>requestAnimationFrame(render));load();setInterval(load,60000);
+ async function load(){try{const r=await fetch('api/mia_staff_shifts.php',{cache:'no-store'}),j=await r.json();if(!r.ok)throw Error();data=j.data;offset=new Date(data.now).getTime()-Date.now();error=false;render();}catch{error=true;render();}}
+ document.querySelector('#langButton')?.addEventListener('click',()=>requestAnimationFrame(render));
+ void load();
+ setInterval(load,60000);
 })();

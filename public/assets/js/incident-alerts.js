@@ -47,7 +47,7 @@
     busy = true;
     try {
       const response = await fetch('api/mia_incident_alerts.php', { cache: 'no-store' });
-      if (response.status === 403) { alerts = []; unavailable = false; render(); return; }
+      if (response.status === 403) { alerts = []; unavailable = false; return; }
       if (!response.ok) throw new Error('Alerts unavailable');
       const data = await response.json();
       if (!Array.isArray(data.data?.alerts)) throw new Error('Invalid alerts');
@@ -62,6 +62,6 @@
   }
 
   document.querySelector('#langButton')?.addEventListener('click', () => requestAnimationFrame(render));
-  refresh();
+  void refresh();
   setInterval(refresh, 30000);
 })();

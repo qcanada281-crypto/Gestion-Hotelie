@@ -136,7 +136,8 @@ function render(){
  <div class="notifications">${btn('notify',t('Notifications','الإشعارات'),'bell','icon')+ (notice?`<b>${notice}</b>`:'')}
  <div class="panel dropdown" hidden>
  <h2>${t('Notifications','الإشعارات')}</h2>
- ${guests.map(guestLink).join('')}
+ ${typeof Notification!=='undefined'&&Notification.permission==='default'?btn('enableNotify',t('Activer les notifications bureau','تفعيل الإشعارات الفورية'),'bell','primary'):typeof Notification!=='undefined'&&Notification.permission==='granted'?`<small style="display:block;padding:6px 10px;color:#047857;font-weight:700">✓ ${t('Notifications activées','الإشعارات الفورية مفعّلة')}</small>`:''}
+ ${guests.map(guestLink).join('')||`<p class="empty" style="padding:8px 10px;margin:0">${t('Aucun signalement en attente.','لا توجد بلاغات معلقة.')}</p>`}
  ${['guests','pending','unread'].some(unavailable)?`<small>— ${missing}</small>`:''}
  ${link('employee-requests.html','people',t('Demandes de comptes','طلبات الحسابات'),data.pending)}
  ${link('messages.html','chat',chat,data.unread)}
@@ -228,8 +229,17 @@ root.addEventListener('click',async e=>{
      root.querySelectorAll('[data-group]').forEach(d=>d.open=compact||localStorage.getItem('miaGroup'+d.dataset.group)!=='0');
    }
  }else if(cmd==='notify')$('.dropdown').hidden=!$('.dropdown').hidden;
+ else if(cmd==='enableNotify'){
+   try{
+     if(typeof Notification!=='undefined'){
+       const perm=await Notification.requestPermission();
+       render();
+       if(perm==='granted')window.showGuestNotificationToast?.([{id:0,room_number:'MIA',incident_type:t('Notifications activées','تم تفعيل الإشعارات')}],ar?'ar':'fr');
+     }
+   }catch{}
+ }
  else if(cmd==='lang'){ar=!ar;localStorage.setItem('miaLanguage',ar?'ar':'fr');language();render();}
- else if(cmd==='reload')reload();
+ else if(cmd==='reload')await reload();
  else if(cmd==='person')showPerson(+v);
  else if(cmd==='closePerson')$('#personDetails').close();
  else if(cmd==='team')$('#team').scrollIntoView();
@@ -253,8 +263,9 @@ document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){e.preventDefault();$('input')?.focus();}
 });
 document.addEventListener('mia:reload',reload);
-language();reload();
+language();
+void reload();
 setInterval(()=>{
- if(!document.hidden&&!document.querySelector('dialog[open]')&&!root.contains(document.activeElement)&&!root.classList.contains('menuOpen')&&$('.dropdown')?.hidden)reload();
+ if(!document.hidden&&!document.querySelector('dialog[open]')&&!root.contains(document.activeElement)&&!root.classList.contains('menuOpen')&&$('.dropdown')?.hidden)void reload();
 },60000);
 })();

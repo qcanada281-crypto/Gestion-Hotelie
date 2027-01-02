@@ -5,6 +5,13 @@ const os = require('node:os');
 const path = require('node:path');
 const { buildStatic } = require('../scripts/build-vercel-static');
 
+function cleanup(root) {
+  const tempBase = fs.realpathSync(os.tmpdir());
+  const resolved = fs.realpathSync(root);
+  if (path.dirname(resolved) !== tempBase || !path.basename(resolved).startsWith('mia-vercel-test-')) throw new Error('Unsafe test cleanup path');
+  fs.rmSync(resolved, { recursive: true });
+}
+
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mia-vercel-test-'));
 try {
   const output = path.join(root, 'output');
@@ -38,8 +45,5 @@ try {
   assert.equal(fs.existsSync(path.join(root, 'sample-output', 'uploads')), false);
   console.log('Passed: Vercel output keeps the public interface and excludes PHP, uploads and hidden files.');
 } finally {
-  const tempBase = fs.realpathSync(os.tmpdir());
-  const resolved = fs.realpathSync(root);
-  if (path.dirname(resolved) !== tempBase || !path.basename(resolved).startsWith('mia-vercel-test-')) throw new Error('Unsafe test cleanup path');
-  fs.rmSync(resolved, { recursive: true });
+  cleanup(root);
 }

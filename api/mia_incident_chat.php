@@ -154,6 +154,7 @@ try {
     }
     Response::error('Action invalide',422);
 } catch (Throwable $e) {
-    error_log('Incident chat: '.$e->getMessage());
-    Response::error('Messagerie indisponible',503);
+    error_log('Incident chat: ' . get_class($e) . ' [' . $e->getCode() . '] ' . $e->getMessage());
+    $suffix = (isset($user) && ($user['role'] ?? '') === 'super_admin') ? ' (' . (new ReflectionClass($e))->getShortName() . ':' . $e->getCode() . ')' : '';
+    Response::error('Messagerie indisponible' . $suffix, 503);
 }

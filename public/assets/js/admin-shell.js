@@ -182,6 +182,6 @@
   // Keep the page's original navigation if the session cannot be confirmed.
   fetch('api/mia_auth.php?action=session',{cache:'no-store'})
     .then(response => response.ok ? response.json() : null)
-    .catch(() => null)
-    .then(session => { if (session) mount(session); });
+    .then(session => { if (session) mount(session); })
+    .catch(() => console.warn('Navigation administrateur indisponible.'));
 })();

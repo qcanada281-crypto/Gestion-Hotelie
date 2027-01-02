@@ -6,8 +6,11 @@ final class Auth
     public static function start(): void
     {
         if (session_status() !== PHP_SESSION_ACTIVE) {
-            session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => true]);
-            session_start();
+            session_start([
+                'cookie_secure' => true,
+                'cookie_httponly' => true,
+                'cookie_samesite' => 'Lax',
+            ]);
         }
     }
 

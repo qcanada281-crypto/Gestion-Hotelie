@@ -10,7 +10,48 @@ const { execFileSync, execFile } = require('child_process');
 const { promisify } = require('util');
 const exec = promisify(execFile);
 const traceCommands = ['AUTH', 'USER', 'PASS', 'PBSZ', 'PROT', 'TYPE', 'OPTS', 'RNFR', 'RNTO',
-  'DELE', 'PWD', 'CWD', 'SYST', 'FEAT', 'EPSV', 'PASV', 'STOR', 'RETR', 'NLST', 'SIZE', 'QUIT'];
+  'DELE', 'PWD', 'CWD', 'SYST', 'FEAT', 'EPSV', 'PASV', 'STOR', 'RETR', 'NLST', 'LIST', 'SIZE', 'QUIT'];
+
+function pinLoopbackKey(source, pin) {
+  return source.replace('--ssl-reqd', '--ssl-reqd --insecure --pinnedpubkey sha256//' + pin);
+}
+
+async function testFileBatch(fixture, port, pin, files) {
+  const batchFiles = ['api/mia_electricity_meters.php', 'public/assets/js/electricity-meters.js',
+    'public/assets/js/electricity-meters-phase2.js'];
+  for (const file of batchFiles) {
+    fs.mkdirSync(path.dirname(path.join(fixture, file)), { recursive: true });
+    fs.writeFileSync(path.join(fixture, file), 'fixture ' + file);
+    files.set(path.basename(file), Buffer.from('old'));
+  }
+  const scripts = path.join(fixture, 'scripts/deploy');
+  const wrapper = 'upload-electricity-fixes.ps1';
+  fs.copyFileSync(path.join(__dirname, wrapper), path.join(scripts, wrapper));
+  const endpoint = '127.0.0.1:' + port;
+  const batch = fs.readFileSync(path.join(__dirname, 'publish-file-set.ps1'), 'utf8');
+  const source = pinLoopbackKey(batch.replace('ftpupload.net', endpoint), pin);
+  if (source.includes('ftpupload.net') || !source.includes(endpoint)) throw Error('Batch test isolation failed');
+  fs.writeFileSync(path.join(scripts, 'publish-file-set.ps1'), source);
+  const harness = path.join(scripts, 'run-batch.ps1');
+  fs.writeFileSync(harness, `
+    $ErrorActionPreference = 'Stop'
+    function Read-Host([string]$Prompt, [switch]$AsSecureString) {
+      if ($AsSecureString) {
+        $value = New-Object Security.SecureString
+        foreach ($character in [Guid]::NewGuid().ToString('N').ToCharArray()) { $value.AppendChar($character) }
+        return $value
+      }
+      if ($Prompt -like 'Type DEPLOY*') { return 'DEPLOY' }
+      return 'fixture'
+    }
+    & (Join-Path $PSScriptRoot '${wrapper}') -FtpHost '${endpoint}'
+  `);
+  await exec('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', harness], { timeout: 45000 });
+  for (const file of batchFiles) {
+    if (files.get(path.basename(file)).toString() !== 'fixture ' + file) throw Error('File batch mismatch: ' + file);
+  }
+  console.log('PASS: fixed file list, staged upload and verified replacement on loopback.');
+}
 
 async function main() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mia-ftps-test-'));
@@ -107,6 +148,8 @@ async function main() {
             const p = passive.address().port;
             send(cmd === 'EPSV' ? `229 Entering Extended Passive Mode (|||${p}|)` : `227 Entering Passive Mode (127,0,0,1,${p >> 8},${p & 255})`);
           });
+        } else if (cmd === 'LIST') {
+          pending = 'NLST'; send('150 Opening data connection'); transfer();
         } else if (cmd === 'STOR' || cmd === 'RETR' || cmd === 'NLST') {
           target = path.posix.basename(line.slice(cmd.length + 1));
           if (cmd !== 'NLST' && !files.has(target) && !(cmd === 'STOR' && /^mia-stage-[a-f0-9]{32}\./.test(target))) { send('550 Unknown file'); continue; }
@@ -205,7 +248,7 @@ async function main() {
     // Trust only the ephemeral public key on the loopback endpoint.
     const pub = new crypto.X509Certificate(fs.readFileSync(cert)).publicKey.export({type:'spki',format:'der'});
     const pin = crypto.createHash('sha256').update(pub).digest('base64');
-    const labStage = stageSource.replace('--ssl-reqd', '--ssl-reqd --insecure --pinnedpubkey sha256//' + pin);
+    const labStage = pinLoopbackKey(stageSource, pin);
     fs.writeFileSync(path.join(fixture, 'scripts/deploy/staged-ftps.ps1'), labStage);
     const names = ['a.css', 'b.js', 'c.html'];
     files.clear();
@@ -296,6 +339,7 @@ async function main() {
     assert(fs.readFileSync(path.join(prepared, retry, 'initial-baseline.json'), 'utf8') === JSON.stringify(reference),
       'Initial reference lost after multiple successful uploads');
     console.log('PASS: deployment retry verified all three files and updated both sets of hashes.');
+    await testFileBatch(fixture, port, pin, files);
     console.log('InfinityFree was not contacted.');
   } finally {
     for (const s of children) s.destroy();

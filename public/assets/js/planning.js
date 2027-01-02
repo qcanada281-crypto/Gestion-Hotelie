@@ -99,15 +99,32 @@
     try {
       const res = await post({ action: 'generate_due' });
       $('#message').textContent = `${res.data.count} ordre(s) de travail préventif(s) généré(s).`;
-      load();
+      await load();
     } catch (err) {
       $('#message').textContent = err.message;
     }
   };
-  $('#planForm').onsubmit = e => {
+  const dialog = $('#planDialog');
+  $('#cancelPlan').onclick = () => dialog.close();
+  dialog.addEventListener('close', () => { $('#planError').textContent = ''; });
+  $('#planForm').onsubmit = async e => {
     e.preventDefault();
-    const payload = Object.fromEntries(new FormData(e.target));
-    post(payload).then(() => { $('#planDialog').close(); e.target.reset(); load(); }).catch(x => $('#message').textContent = x.message);
+    const save = $('#savePlan');
+    if (save.disabled) return;
+    save.disabled = true;
+    $('#planError').textContent = '';
+    try {
+      const payload = Object.fromEntries(new FormData(e.target));
+      await post(payload);
+      dialog.close();
+      e.target.reset();
+      await load();
+    } catch (error) {
+      const feedback = dialog.open ? $('#planError') : $('#message');
+      feedback.textContent = error.message;
+    } finally {
+      save.disabled = false;
+    }
   };
   $('#planningList').onclick = e => {
     const pBtn = e.target.closest('button[data-postpone]');

@@ -83,7 +83,7 @@ function showDetails(employee){
   $('#employeeDetailContent').innerHTML=`<div class="detail-person"><span class="employee-avatar detail-avatar">${avatar(employee)}</span><div><strong>${escapeHtml(employee.name)}</strong><small>${escapeHtml(employee.email||'—')}</small></div><span class="status-chip ${employee.status==='active'?'active':'inactive'}">${escapeHtml(statusLabel(employee.status))}</span></div><div class="employee-detail-grid">${fields.map(([label,value])=>`<div><small>${escapeHtml(label)}</small><strong dir="auto">${escapeHtml(value||'—')}</strong></div>`).join('')}</div>`;
   const change=$('#changePassword');
   change.hidden=!employee.canReset || employee.establishmentId!==state.establishment;
-  change.textContent=tr('Changer le mot de passe','????? ???? ??????');
+  change.textContent=tr('Changer le mot de passe','تغيير كلمة المرور');
   change.onclick=()=>openPasswordDialog(employee);
   $('#employeeDetailDialog').showModal();
 }
@@ -93,12 +93,12 @@ function openPasswordDialog(employee){
   form.reset();
   form.dataset.id=employee.id;
   $('#passwordTitle').textContent=$('#changePassword').textContent;
-  $('#passwordEmployee').textContent=employee.name+' ? '+employee.email+' ? '+statusLabel(employee.status);
-  $('#passwordLabel').textContent=tr('Nouveau mot de passe','???? ?????? ???????');
-  $('#confirmLabel').textContent=tr('Confirmer le mot de passe','????? ???? ??????');
-  $('#passwordHint').textContent=tr('8 caract?res minimum, 72 octets maximum. Le statut du compte reste inchang?.','8 ???? ??? ????? ?72 ???? ??? ????. ?? ????? ???? ??????.');
-  $('#cancelPassword').textContent=tr('Annuler','?????');
-  $('#savePassword').textContent=tr('Enregistrer','???');
+  $('#passwordEmployee').textContent=[employee.name, employee.email, statusLabel(employee.status)].join(' · ');
+  $('#passwordLabel').textContent=tr('Nouveau mot de passe','كلمة المرور الجديدة');
+  $('#confirmLabel').textContent=tr('Confirmer le mot de passe','تأكيد كلمة المرور');
+  $('#passwordHint').textContent=tr('8 caractères minimum, 72 octets maximum. Le statut du compte reste inchangé.','8 أحرف على الأقل و72 بايت على الأكثر. لن تتغير حالة الحساب.');
+  $('#cancelPassword').textContent=tr('Annuler','إلغاء');
+  $('#savePassword').textContent=tr('Enregistrer','حفظ');
   $('#passwordError').textContent='';
   $('#passwordDialog').showModal();
 }
@@ -110,12 +110,12 @@ $('#passwordForm').addEventListener('submit',async event=>{
   if(save.disabled)return;
   const password=form.elements.newPassword.value;
   if(password!==form.elements.confirmation.value){
-    error.textContent=tr('Les mots de passe ne correspondent pas.','????? ?????? ??? ?????????.');
+    error.textContent=tr('Les mots de passe ne correspondent pas.','كلمتا المرور غير متطابقتين.');
     form.elements.confirmation.focus();
     return;
   }
   if(!password.trim() || [...password].length<8 || new TextEncoder().encode(password).length>72){
-    error.textContent=tr('Choisissez un mot de passe valide.','???? ???? ???? ?????.');
+    error.textContent=tr('Choisissez un mot de passe valide.','اختر كلمة مرور صالحة.');
     return;
   }
   save.disabled=$('#cancelPassword').disabled=true;
@@ -125,15 +125,15 @@ $('#passwordForm').addEventListener('submit',async event=>{
       headers:{'Content-Type':'application/json','X-CSRF-Token':state.csrf},
       body:JSON.stringify({action:'reset_password',id:Number(form.dataset.id),password})});
     if(response.status===403){
-      error.textContent=tr('Acc?s refus? ou session expir?e. Actualisez la page.','?? ???? ???????? ?? ????? ??????. ???? ??????.');
+      error.textContent=tr('Accès refusé ou session expirée. Actualisez la page.','رُفض الوصول أو انتهت الجلسة. حدّث الصفحة.');
       return;
     }
     if(!response.ok || !(await response.json()).success)throw new Error();
     form.reset();
     $('#passwordDialog').close();
-    alert(tr('Mot de passe modifi?. Le statut du compte reste inchang?.','?? ????? ???? ?????? ??? ????? ???? ??????.'));
+    alert(tr('Mot de passe modifié. Le statut du compte reste inchangé.','تم تغيير كلمة المرور دون تغيير حالة الحساب.'));
   }catch{
-    error.textContent=tr('Impossible de confirmer la modification. V?rifiez la connexion.','???? ????? ???????. ???? ?? ???????.');
+    error.textContent=tr('Impossible de confirmer la modification. Vérifiez la connexion.','تعذر تأكيد التغيير. تحقق من الاتصال.');
   }finally{save.disabled=$('#cancelPassword').disabled=false;}
 });
 async function saveEmployee(event){
@@ -158,7 +158,14 @@ $$('[data-close]').forEach(button=>button.addEventListener('click',()=>$('#'+but
 $('#employeeForm').elements.photo.addEventListener('change',event=>{const file=event.target.files[0];setPhotoPreview('');if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){event.target.value='';alert(tr('Photo JPG, PNG ou WebP de 5 Mo maximum.','اختر صورة JPG أو PNG أو WebP بحجم لا يتجاوز 5 ميغابايت.'));return;}previewUrl=URL.createObjectURL(file);const image=document.createElement('img');image.src=previewUrl;image.alt='';$('#employeePhotoPreview').replaceChildren(image);});
 $('#employeeDialog').addEventListener('close',()=>setPhotoPreview(''));
 for(const id of ['employeeSearch','statusFilter','roleFilter','specialtyFilter'])$('#'+id).addEventListener(id==='employeeSearch'?'input':'change',render);
-document.addEventListener('click',event=>{const view=event.target.closest('.view-action'),edit=event.target.closest('.edit-action'),status=event.target.closest('.status-action');if(view)showDetails(selectEmployee(view));if(edit)openEmployeeDialog(selectEmployee(edit));if(status)toggleStatus(selectEmployee(status));});
+document.addEventListener('click', async event => {
+  const view = event.target.closest('.view-action');
+  const edit = event.target.closest('.edit-action');
+  const status = event.target.closest('.status-action');
+  if (view) showDetails(selectEmployee(view));
+  if (edit) openEmployeeDialog(selectEmployee(edit));
+  if (status) await toggleStatus(selectEmployee(status));
+});
 $('#searchForm').addEventListener('submit',event=>event.preventDefault());$('#exportButton').addEventListener('click',exportCsv);
 function applyLanguage(){
   const arabic=ar();document.documentElement.lang=state.language;document.documentElement.dir=arabic?'rtl':'ltr';localStorage.setItem('miaLanguage',state.language);$('#langButton').textContent=arabic?'AR':'FR';
@@ -168,11 +175,15 @@ function applyLanguage(){
   const today=new Intl.DateTimeFormat(arabic?'ar-MA':'fr-FR',{weekday:'long',day:'numeric',month:'long'}).format(new Date());$('#todayLabel').textContent=today.charAt(0).toUpperCase()+today.slice(1);render();
 }
 $('#langButton').addEventListener('click',()=>{state.language=ar()?'fr':'ar';applyLanguage();});
-document.addEventListener('keydown',event=>{if(event.key==='Escape')setSidebar(false);});applyLanguage();loadEmployees().then(()=>{
+document.addEventListener('keydown',event=>{if(event.key==='Escape')setSidebar(false);});
+applyLanguage();
+loadEmployees().then(()=>{
     const url=new URL(location.href);
     if(url.searchParams.get('quick')!=='add')return;
     url.searchParams.delete('quick');
     history.replaceState(history.state,'',url);
     if(state.ready)openEmployeeDialog();
+  }).catch(error => {
+    $('#directoryStatus').textContent = error.message || tr('Chargement impossible.', 'تعذر التحميل.');
   });
 })();

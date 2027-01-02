@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" href="assets/mia-premium-192.png">
 <link rel="stylesheet" href="assets/css/core-premium.css?v=1">
 <link rel="stylesheet" href="assets/css/admin-shell.css?v=1">
-<script src="assets/js/admin-shell.js?v=1" defer></script>
+<script src="assets/js/admin-shell.js?v=20270102-fixes" defer></script>
 </head>
 <body class="core-premium">
 <div class="app-shell">
@@ -140,17 +140,17 @@
   </dialog>
   <dialog class="modal employee-modal" id="passwordDialog" aria-labelledby="passwordTitle">
     <form class="create-form" id="passwordForm">
-      <div class="dialog-head"><h2 id="passwordTitle"></h2></div>
+      <div class="dialog-head"><h2 id="passwordTitle">Changer le mot de passe</h2></div>
       <p class="assignment-note" id="passwordEmployee" dir="auto"></p>
       <div class="dialog-grid employee-dialog-grid">
-        <label><span id="passwordLabel"></span><input type="password" name="newPassword" autocomplete="new-password" required minlength="8"></label>
-        <label><span id="confirmLabel"></span><input type="password" name="confirmation" autocomplete="new-password" required minlength="8"></label>
+        <label for="newPassword"><span id="passwordLabel">Nouveau mot de passe</span><input id="newPassword" type="password" name="newPassword" aria-describedby="passwordHint" autocomplete="new-password" required minlength="8"></label>
+        <label for="confirmPassword"><span id="confirmLabel">Confirmer le mot de passe</span><input id="confirmPassword" type="password" name="confirmation" autocomplete="new-password" required minlength="8"></label>
       </div>
       <p id="passwordHint"></p>
       <p id="passwordError" role="alert"></p>
       <div class="form-actions">
-        <button class="secondary-button" type="button" data-close="passwordDialog" id="cancelPassword"></button>
-        <button class="primary-button" type="submit" id="savePassword"></button>
+        <button class="secondary-button" type="button" data-close="passwordDialog" id="cancelPassword">Annuler</button>
+        <button class="primary-button" type="submit" id="savePassword">Enregistrer</button>
       </div>
     </form>
   </dialog>
@@ -158,6 +158,6 @@
     <option value="Électricité"><option value="Plomberie"><option value="Climatisation"><option value="Chauffage et ventilation"><option value="Froid industriel et chambres froides"><option value="Piscine et traitement des eaux"><option value="Menuiserie"><option value="Peinture et finition"><option value="Systèmes incendie"><option value="Vidéosurveillance et caméras"><option value="Sonorisation et audiovisuel"><option value="Courant fort / TGBT"><option value="Courant faible / CFA"><option value="Groupe électrogène"><option value="Poste transformateur"><option value="Gaz"><option value="Assainissement et eaux usées"><option value="Cuisine et équipements de restauration"><option value="Maintenance générale">
   </datalist>
 </div>
-<script src="assets/js/mia-session.js?v=2" defer></script><script src="assets/js/chat-unread.js?v=2" defer></script><script src="assets/js/employees.js?v=20261230-quick" defer></script>
+<script src="assets/js/mia-session.js?v=2" defer></script><script src="assets/js/chat-unread.js?v=20270102-fixes" defer></script><script src="assets/js/employees.js?v=20270102-fixes" defer></script>
 </body>
 </html>

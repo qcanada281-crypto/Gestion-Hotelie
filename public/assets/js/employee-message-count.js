@@ -15,6 +15,6 @@
       badge.setAttribute('aria-label', `${count} ${label} en attente de confirmation`);
     } catch (_) { /* Keep the last value and retry. */ }
   }
-  refresh();
+  void refresh();
   if (!manual) setInterval(refresh, 30000);
 })();

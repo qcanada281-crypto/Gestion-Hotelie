@@ -6,7 +6,7 @@ const deleted = [];
 const offlineUrl = 'https://example.test/hotel/public/offline.html';
 const offlineResponse = { page: 'offline' };
 const cache = { add: async url => assert.equal(url, offlineUrl), match: async url => url === offlineUrl ? offlineResponse : undefined };
-let network = async () => ({ page: 'network' });
+let offline = false;
 const context = {
   URL, Response, Promise,
   self: {
@@ -20,7 +20,10 @@ const context = {
     keys: async () => ['mia-hotels-shell-v8', 'mia-hotels-shell-v9', 'other-application'],
     delete: async key => { deleted.push(key); }
   },
-  fetch: (...args) => network(...args)
+  async fetch(request) {
+    if (offline) throw new Error('offline');
+    return { page: 'network', url: request.url };
+  }
 };
 useBrowser(context);
 require('../public/sw.js');
@@ -39,8 +42,9 @@ function dispatch(url, mode = 'navigate', method = 'GET') {
   await lifecycle('install');
   await lifecycle('activate');
   assert.deepEqual(deleted, ['mia-hotels-shell-v8']);
-  assert.equal((await dispatch('https://example.test/hotel/public/home.html')).page, 'network');
-  network = async () => { throw new Error('offline'); };
+  const home = 'https://example.test/hotel/public/home.html';
+  assert.deepEqual(await dispatch(home), { page: 'network', url: home });
+  offline = true;
   assert.equal(await dispatch('https://example.test/hotel/public/home.html'), offlineResponse);
   assert.equal(dispatch('https://example.test/hotel/public/api/mia_media.php'), undefined);
   assert.equal(dispatch('https://example.test/hotel/public/uploads/private.jpg'), undefined);

@@ -119,8 +119,8 @@ function Get-RemoteComparison($localFiles, [bool]$saveBaseline, [bool]$showPlan,
                     $pos = $_.LastIndexOf('/'); $parent = if ($pos -lt 0) { '' } else { $_.Substring(0, $pos) }
                     $parent -ceq $dir
                 } | ForEach-Object { $_.Substring($_.LastIndexOf('/') + 1) })
-                $matches = @($entries | Where-Object { $entryName = $_; @($expected | Where-Object { $_ -ceq $entryName }).Count -gt 0 })
-                if ($matches.Count -eq 0) { throw 'Directory listing could not be verified against known local filenames.' }
+                $matchingEntries = @($entries | Where-Object { $entryName = $_; @($expected | Where-Object { $_ -ceq $entryName }).Count -gt 0 })
+                if ($matchingEntries.Count -eq 0) { throw 'Directory listing could not be verified against known local filenames.' }
                 $directoryCache[$dir] = $entries
             } catch {
                 throw "Cannot safely list remote directory '$dir'. Check the connection and path; no files were changed."

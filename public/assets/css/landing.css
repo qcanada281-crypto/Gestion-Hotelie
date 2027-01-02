@@ -171,7 +171,6 @@
 
 .landing-page .hero-grid {
   display: grid;
-  grid-template-columns: 50% 50%;
   align-items: stretch;
   width: min(1240px, calc(100% - 48px)) !important;
   min-height: 684px !important;
@@ -189,7 +188,6 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
 }
 
 .landing-page .hero-kicker {
@@ -834,7 +832,6 @@ html[dir="rtl"] .landing-page .phone {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  justify-content: center;
 }
 
 .landing-page .hero-kicker {

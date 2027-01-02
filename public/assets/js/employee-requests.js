@@ -30,12 +30,21 @@ function render(item){
   const role=document.createElement('select');role.setAttribute('aria-label',t('Rôle attribué','الدور المحدد'));roles.forEach(([value,label,ar])=>{const opt=new Option(label,value);opt.dataset.rtl=ar;role.add(opt)});card.append(role);
   const hotel=document.createElement('select');hotel.setAttribute('aria-label',t('Établissement attribué','المؤسسة المحددة'));hotels.forEach(entry=>hotel.add(new Option(entry.name,entry.id)));hotel.value=String(item.establishment_id);card.append(hotel);
   const approve=text(card,'button','Approuver');approve.dataset.rtl='قبول';approve.type='button';approve.addEventListener('click',()=>decide(item.id,'approve',{role:role.value,establishment_id:Number(hotel.value)},card));
-  const reject=text(card,'button','Refuser');reject.dataset.rtl='رفض';reject.type='button';reject.addEventListener('click',()=>{const reason=prompt(t('Motif du refus :','سبب الرفض'));if(reason!==null&&reason.trim().length>=3)decide(item.id,'reject',{reason:reason.trim()},card);else if(reason!==null)message.textContent=t('Le motif doit contenir au moins 3 caractères.','يجب أن يتضمن السبب ثلاثة أحرف على الأقل.');});list.append(card);
+  const reject=text(card,'button','Refuser');reject.dataset.rtl='رفض';reject.type='button';reject.addEventListener('click',async()=>{
+    const reason = prompt(t('Motif du refus :','سبب الرفض'))?.trim();
+    if (reason === undefined) return;
+    if (reason.length < 3) {
+      message.textContent=t('Le motif doit contenir au moins 3 caractères.','يجب أن يتضمن السبب ثلاثة أحرف على الأقل.');
+      return;
+    }
+    await decide(item.id,'reject',{reason},card);
+  });
+  list.append(card);
 }
 async function decide(id,action,extra,card){
   card.querySelectorAll('button').forEach(button=>button.disabled=true);message.textContent='';
   try{const response=await fetch('api/mia_employee_requests.php',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:JSON.stringify({id,action,...extra})});const result=await response.json();if(!response.ok)throw new Error(result.error||t('Action impossible.','تعذر تنفيذ الإجراء.'));message.className='success';message.textContent=action==='approve'?t('Compte approuvé.','تم قبول الحساب.'):t('Demande refusée.','تم رفض الطلب.');await load();}
   catch(error){message.className='';message.textContent=error.message;card.querySelectorAll('button').forEach(button=>button.disabled=false);}
 }
-load();
+void load();
 })();

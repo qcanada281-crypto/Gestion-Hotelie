@@ -227,7 +227,7 @@
       preview.textContent = `${t('warnLower')} (${prevRaw})`;
       preview.className = 'ops-preview warn';
     } else {
-      preview.textContent = `${t('calcPreview')} : +${diff.toFixed(3).replace(/\.?0+$/, '')} ${inp.dataset.unit}`;
+      preview.textContent = `${t('calcPreview')} : +${Number(diff.toFixed(3))} ${inp.dataset.unit}`;
       preview.className = 'ops-preview ok';
     }
   });

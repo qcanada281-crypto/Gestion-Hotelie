@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0f243d">
   <title>MIA HOTELS — بلاغ عطل سريع</title>
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
-  <link rel="stylesheet" href="assets/css/quick-report.css?v=1">
-  <script src="assets/js/quick-report.js?v=1" defer></script>
+  <link rel="stylesheet" href="assets/css/quick-report.css?v=20270102-fixes">
+  <script src="assets/js/quick-report.js?v=20270102-fixes" defer></script>
 </head>
 <body>
   <main class="qr-app">
@@ -25,8 +25,8 @@
 
       <div class="qr-step">
         <span class="qr-num">2</span>
-        <label id="lblType">اختر نوع العطل (ضغطة وحدة)</label>
-        <div class="qr-grid" id="qrTypes" role="radiogroup"></div>
+        <span id="lblType">اختر نوع العطل (ضغطة وحدة)</span>
+        <div class="qr-grid" id="qrTypes" role="group" aria-labelledby="lblType"></div>
       </div>
 
       <div class="qr-step">

@@ -19,13 +19,18 @@
     lang = t('ar', 'fr');
     localStorage.setItem('miaLanguage', lang);
     applyLang();
-    refreshOfflineBadge();
+    void refreshOfflineBadge();
   };
 
   async function refreshOfflineBadge() {
-    const queued = await window.MiaOfflineQueue.listAll();
+    const status = $('#offlineStatus');
     const state = navigator.onLine ? t('En ligne', 'متصل') : t('Hors ligne', 'غير متصل');
-    $('#offlineStatus').textContent = `${state} · ${queued.length} ${t('en attente', 'في الانتظار')}`;
+    try {
+      const queued = await window.MiaOfflineQueue.listAll();
+      status.textContent = `${state} · ${queued.length} ${t('en attente', 'في الانتظار')}`;
+    } catch {
+      status.textContent = `${state} · ${t('Stockage local indisponible', 'التخزين المحلي غير متاح')}`;
+    }
   }
 
   async function sendOrQueue(kind, payload) {
@@ -52,12 +57,13 @@
       if (j.data?.is_out_of_range) {
         $('#message').textContent = t('Valeur hors norme. Un ordre de travail a été créé automatiquement.', 'القيمة خارج النطاق. تم إنشاء أمر عمل تلقائيًا.');
       }
-      load();
     } catch (err) {
       await window.MiaOfflineQueue.enqueue(full);
       await refreshOfflineBadge();
       $('#message').textContent = t('Enregistré localement en attente de synchronisation.', 'تم الحفظ محليًا في انتظار المزامنة.');
+      return;
     }
+    await load();
   }
 
   function render() {
@@ -118,26 +124,36 @@
   $('#newRoundBtn').onclick = () => { $('#roundForm').elements.round_date.value = new Date().toISOString().slice(0, 10); $('#roundDialog').showModal(); };
   $('#newReadingBtn').onclick = () => $('#readingDialog').showModal();
 
-  $('#roundForm').onsubmit = async e => {
-    e.preventDefault();
-    const f = Object.fromEntries(new FormData(e.target));
-    $('#roundDialog').close();
-    e.target.reset();
-    await sendOrQueue('round', f);
-  };
-  $('#readingForm').onsubmit = async e => {
-    e.preventDefault();
-    const f = Object.fromEntries(new FormData(e.target));
-    $('#readingDialog').close();
-    e.target.reset();
-    await sendOrQueue('reading', f);
-  };
+  for (const kind of ['round', 'reading']) {
+    const form = $(`#${kind}Form`);
+    const dialog = $(`#${kind}Dialog`);
+    const saveError = form.querySelector('[data-save-error]');
+    dialog.addEventListener('close', () => { saveError.textContent = ''; });
+    form.onsubmit = async event => {
+      event.preventDefault();
+      saveError.textContent = '';
+      const submit = event.submitter;
+      if (submit?.disabled) return;
+      const payload = Object.fromEntries(new FormData(form));
+      if (submit) submit.disabled = true;
+      try {
+        await sendOrQueue(kind, payload);
+        dialog.close();
+        form.reset();
+      } catch (error) {
+        const feedback = dialog.open ? saveError : $('#message');
+        feedback.textContent = error.message || t('Enregistrement impossible.', 'تعذر الحفظ.');
+      } finally {
+        if (submit) submit.disabled = false;
+      }
+    };
+  }
 
   $('#syncBtn').onclick = async () => {
     try {
       const res = await window.MiaOfflineQueue.flush(csrf);
       $('#message').textContent = t(`${res.synced} élément(s) synchronisé(s).`, `عدد العناصر التي تمت مزامنتها ${res.synced}`);
-      load();
+      await load();
     } catch (err) {
       $('#message').textContent = err.message;
     }
@@ -146,11 +162,13 @@
   window.addEventListener('online', () => {
     window.MiaOfflineQueue.flush(csrf).then(res => {
       if (res.synced > 0) $('#message').textContent = t(`${res.synced} élément(s) hors ligne synchronisé(s).`, `عدد العناصر التي تمت مزامنتها ${res.synced}`);
-      load();
-    }).catch(() => {});
+      return load();
+    }).catch(() => {
+      $('#message').textContent = t('Synchronisation impossible.', 'تعذرت المزامنة.');
+    });
   });
   window.addEventListener('offline', refreshOfflineBadge);
 
   applyLang();
-  load();
+  void load();
 })();

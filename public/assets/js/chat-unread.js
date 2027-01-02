@@ -85,12 +85,12 @@
   window.addEventListener('storage', event => {
     if (event.key === 'mia-session-revision') { stopped = true; setBadge(0); }
   });
-  if (!manual) document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  if (!manual) document.addEventListener('visibilitychange', () => { if (!document.hidden) void refresh(); });
   const observer = new MutationObserver(() => {
-    if (target()) { observer.disconnect(); refresh(); }
+    if (target()) { observer.disconnect(); void refresh(); }
   });
   if (!target()) observer.observe(document.body, { childList: true, subtree: true });
-  else refresh();
+  else void refresh();
   if (!manual) timer = setInterval(refresh, 10000);
   window.addEventListener('pagehide', event => { if (!event.persisted) { clearInterval(timer); observer.disconnect(); } });
 })();

@@ -95,13 +95,13 @@
     waitDialog.querySelector('.iw-close').addEventListener('click', () => waitDialog.close());
     resolveDialog.querySelector('.iw-close').addEventListener('click', () => resolveDialog.close());
 
-    bar.addEventListener('click', e => {
+    bar.addEventListener('click', async e => {
       const btn = e.target.closest('[data-iw]');
       if (!btn || !currentConv) return;
       const mode = btn.dataset.iw;
-      if (mode === 'start') submitProgress({ status: 'in_progress' }, btn);
+      if (mode === 'start') await submitProgress({ status: 'in_progress' }, btn);
       if (mode === 'wait') openWait();
-      if (mode === 'resolve') openResolve();
+      if (mode === 'resolve') await openResolve();
     });
 
     waitDialog.querySelector('.iw-reasons').addEventListener('click', async e => {

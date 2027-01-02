@@ -107,17 +107,24 @@
   };
 
   document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+  $('#equipmentDialog').addEventListener('close', () => { $('#equipmentError').textContent = ''; });
   $('#equipmentForm').onsubmit = async e => {
     e.preventDefault();
-    const r = await fetch('api/mia_equipment.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
-      body: JSON.stringify(Object.fromEntries(new FormData(e.target)))
-    });
-    const j = await r.json();
-    if (!r.ok) { $('#message').textContent = j.error; return; }
-    $('#equipmentDialog').close();
-    load();
+    $('#equipmentError').textContent = '';
+    try {
+      const r = await fetch('api/mia_equipment.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+        body: JSON.stringify(Object.fromEntries(new FormData(e.target)))
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || 'Enregistrement impossible.');
+      $('#equipmentDialog').close();
+      await load();
+    } catch (error) {
+      const feedback = $('#equipmentDialog').open ? $('#equipmentError') : $('#message');
+      feedback.textContent = error.message;
+    }
   };
   load().then(()=>{
     const url=new URL(location.href);

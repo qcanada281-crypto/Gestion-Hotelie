@@ -32,7 +32,7 @@
     $('#qrSubmit').textContent = tr('🚨 إرسال للإدارة الآن', '🚨 Envoyer à l’administration');
     $('#doneTitle').textContent = tr('تم إرسال البلاغ بنجاح!', 'Signalement envoyé !');
     $('#qrAgain').textContent = tr('إرسال بلاغ جديد', 'Nouveau signalement');
-    $('#qrTypes').innerHTML = TYPES.map(t => `<button type="button" class="qr-type${selectedType === t.key ? ' active' : ''}" data-type="${t.key}"><span>${t.icon}</span><b>${lang === 'ar' ? t.ar : t.fr}</b></button>`).join('');
+    $('#qrTypes').innerHTML = TYPES.map(t => `<button type="button" class="qr-type${selectedType === t.key ? ' active' : ''}" data-type="${t.key}" aria-pressed="${selectedType === t.key}"><span aria-hidden="true">${t.icon}</span><b>${lang === 'ar' ? t.ar : t.fr}</b></button>`).join('');
   }
 
   $('#qrLang').addEventListener('click', () => { lang = lang === 'ar' ? 'fr' : 'ar'; localStorage.setItem('mia-public-lang', lang); render(); });
@@ -41,7 +41,11 @@
     if (!btn) return;
     selectedType = btn.dataset.type;
     $('#qrError').textContent = '';
-    render();
+    for (const option of e.currentTarget.querySelectorAll('.qr-type')) {
+      const selected = option === btn;
+      option.classList.toggle('active', selected);
+      option.setAttribute('aria-pressed', String(selected));
+    }
   });
 
   $('#qrPhoto').addEventListener('change', e => {

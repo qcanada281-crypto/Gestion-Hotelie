@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="assets/css/ops-premium.css?v=20261230-admin">
 
 <link rel="stylesheet" href="assets/css/admin-shell.css?v=1">
-<script src="assets/js/admin-shell.js?v=1" defer></script>
+<script src="assets/js/admin-shell.js?v=20270102-fixes" defer></script>
 </head>
 <body>
   <main class="ops-page">
@@ -53,6 +53,7 @@
       </label>
       <label><span data-ar="التاريخ">Date</span><input name="round_date" type="date" required></label>
       <label><span data-ar="ملاحظات">Notes</span><textarea name="notes"></textarea></label>
+      <p role="alert" data-save-error></p>
       <menu><button type="button" data-close data-ar="إلغاء">Annuler</button><button type="submit" data-ar="حفظ">Enregistrer</button></menu>
     </form>
   </dialog>
@@ -71,6 +72,7 @@
       </label>
       <label><span data-ar="القيمة المقاسة">Valeur mesurée</span><input name="measured_value" type="number" step="0.001" required></label>
       <label><span data-ar="الموقع">Localisation</span><select name="location_id" id="readingLocation"><option value="" data-ar="بدون">Aucune</option></select></label>
+      <p role="alert" data-save-error></p>
       <menu><button type="button" data-close data-ar="إلغاء">Annuler</button><button type="submit" data-ar="حفظ">Enregistrer</button></menu>
     </form>
   </dialog>
@@ -79,6 +81,6 @@
   <script src="assets/js/ops-feedback.js"></script>
   <script src="assets/js/offline-queue.js"></script>
   <script src="assets/js/client-id.js?v=20270102"></script>
-  <script src="assets/js/compliance.js?v=20270102"></script>
+  <script src="assets/js/compliance.js?v=20270102-fixes"></script>
 </body>
 </html>
