@@ -26,6 +26,15 @@
   let resolveDialog = null;
   let afterPhotoData = '';
 
+  const useProxy = !!window.location.hostname && !['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
+  const chatUrl = (query = '') => useProxy
+    ? `api/mia_guest_assignment.php?resource=messages${query ? '&' + query : ''}`
+    : `api/mia_incident_chat.php${query ? '?' + query : ''}`;
+  const reqHeaders = extra => ({
+    ...(currentViewer ? { 'X-MIA-Expected-User': String(currentViewer.id) } : {}),
+    ...extra,
+  });
+
   const tr = (fr, ar) => currentLang === 'ar' ? ar : fr;
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -188,7 +197,10 @@
     resolveDialog.querySelector('.iw-chips').innerHTML = QUICK_ACTIONS.map(a => `<button type="button" class="iw-chip">${esc(tr(a.fr, a.ar))}</button>`).join('');
 
     try {
-      const r = await fetch(`api/mia_incident_chat.php?id=${encodeURIComponent(currentConv.id)}&action=parts`, { cache: 'no-store' });
+      const r = await fetch(chatUrl(`id=${encodeURIComponent(currentConv.id)}&action=parts`), {
+        cache: 'no-store',
+        headers: reqHeaders({}),
+      });
       const j = await r.json();
       partsCache = Array.isArray(j.data?.parts) ? j.data.parts : [];
     } catch { partsCache = []; }
@@ -200,9 +212,9 @@
     if (!currentConv) return false;
     if (btn) btn.disabled = true;
     try {
-      const r = await fetch('api/mia_incident_chat.php', {
+      const r = await fetch(chatUrl(''), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: reqHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({ action: 'update_progress', id: Number(currentConv.id), ...payload }),
       });
       const j = await r.json().catch(() => ({}));
@@ -214,8 +226,10 @@
       }
       location.reload();
       return true;
-    } catch {
-      const msg = tr('Erreur réseau.', 'خطأ في الاتصال.');
+    } catch (ex) {
+      const msg = (ex && ex.message && !/fetch/i.test(ex.message))
+        ? ex.message
+        : tr('Erreur réseau.', 'خطأ في الاتصال.');
       if (errEl) errEl.textContent = msg;
       else alert(msg);
       return false;
