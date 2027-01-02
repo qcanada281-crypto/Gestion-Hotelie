@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0f243d">
+  <title>MIA HOTELS — بلاغ عطل سريع</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="stylesheet" href="assets/css/quick-report.css?v=1">
+  <script src="assets/js/quick-report.js?v=1" defer></script>
+</head>
+<body>
+  <main class="qr-app">
+    <header class="qr-head">
+      <div class="qr-brand"><img src="assets/mia-premium-192.png" alt="MIA" width="40" height="40"><div><strong>MIA HOTELS</strong><small id="qrSub">بلاغ عطل سريع</small></div></div>
+      <button type="button" class="qr-lang" id="qrLang">FR</button>
+    </header>
+
+    <form id="qrForm" class="qr-card">
+      <div class="qr-step">
+        <span class="qr-num">1</span>
+        <label for="qrRoom" id="lblRoom">رقم الغرفة / المكان</label>
+        <input id="qrRoom" name="room_number" type="text" inputmode="text" required maxlength="40" placeholder="مثال: 204">
+      </div>
+
+      <div class="qr-step">
+        <span class="qr-num">2</span>
+        <label id="lblType">اختر نوع العطل (ضغطة وحدة)</label>
+        <div class="qr-grid" id="qrTypes" role="radiogroup"></div>
+      </div>
+
+      <div class="qr-step">
+        <span class="qr-num">3</span>
+        <label for="qrPhone" id="lblPhone">رقم الهاتف (للتواصل السريع)</label>
+        <input id="qrPhone" name="requester_phone" type="tel" required maxlength="30" placeholder="06...">
+        <label class="qr-camera" for="qrPhoto">
+          <span id="lblCamera">📸 التقط صورة العطل (اختياري)</span>
+          <input id="qrPhoto" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden>
+        </label>
+        <img id="qrPreview" class="qr-preview" alt="" hidden>
+      </div>
+
+      <p id="qrError" class="qr-error" role="alert"></p>
+      <button type="submit" id="qrSubmit" class="qr-submit">🚨 إرسال للإدارة الآن</button>
+    </form>
+
+    <section id="qrDone" class="qr-done" hidden>
+      <div class="qr-ok">✓</div>
+      <h2 id="doneTitle">تم إرسال البلاغ بنجاح!</h2>
+      <p id="doneRef"></p>
+      <button type="button" id="qrAgain" class="qr-again">إرسال بلاغ جديد</button>
+    </section>
+  </main>
+</body>
+</html>

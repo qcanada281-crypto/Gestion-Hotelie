@@ -1,0 +1,254 @@
+(() => {
+  'use strict';
+
+  const QUICK_ACTIONS = [
+    { fr: 'Robinet remplacé', ar: 'بدّلت روبيني' },
+    { fr: 'Joint changé', ar: 'بدّلت جْوان' },
+    { fr: 'Débouchage effectué', ar: 'سلّكت' },
+    { fr: 'Électricité réparée', ar: 'صوّبت الضو' },
+    { fr: 'Ampoule remplacée', ar: 'بدّلت لامبا' },
+    { fr: 'Climatisation réparée', ar: 'صوّبت التكييف' },
+  ];
+
+  const WAIT_REASONS = [
+    { key: 'missing_part', fr: '🔩 En attente de pièce', ar: '🔩 ناقص بياسة (قطعة غيار)' },
+    { key: 'external_contractor', fr: '🏢 Prestataire externe', ar: '🏢 في انتظار الشركة الخارجية' },
+    { key: 'room_occupied', fr: '🚪 Chambre occupée / accès refusé', ar: '🚪 الغرفة مشغولة / ممنوع الدخول' },
+  ];
+
+  let currentConv = null;
+  let currentViewer = null;
+  let currentLang = 'fr';
+  let partsCache = [];
+  let bar = null;
+  let doneBadge = null;
+  let waitDialog = null;
+  let resolveDialog = null;
+  let afterPhotoData = '';
+
+  const tr = (fr, ar) => currentLang === 'ar' ? ar : fr;
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function ensureUI() {
+    const task = document.querySelector('#task');
+    if (!task || bar) return;
+
+    bar = document.createElement('div');
+    bar.className = 'iw-bar';
+    bar.hidden = true;
+    bar.innerHTML = `
+      <button type="button" class="iw-btn iw-start" data-iw="start"></button>
+      <button type="button" class="iw-btn iw-wait" data-iw="wait"></button>
+      <button type="button" class="iw-btn iw-resolve" data-iw="resolve"></button>
+    `;
+    task.append(bar);
+
+    doneBadge = document.createElement('div');
+    doneBadge.className = 'iw-done';
+    doneBadge.hidden = true;
+    task.append(doneBadge);
+
+    waitDialog = document.createElement('dialog');
+    waitDialog.className = 'iw-dialog';
+    waitDialog.innerHTML = `
+      <div class="iw-head"><h3></h3><button type="button" class="iw-close" aria-label="Fermer">×</button></div>
+      <div class="iw-reasons"></div>
+      <p class="iw-msg" role="alert"></p>
+    `;
+    document.body.append(waitDialog);
+
+    resolveDialog = document.createElement('dialog');
+    resolveDialog.className = 'iw-dialog';
+    resolveDialog.innerHTML = `
+      <form id="iwResolveForm">
+        <div class="iw-head"><h3></h3><button type="button" class="iw-close" aria-label="Fermer">×</button></div>
+        <div class="iw-field">
+          <span data-lbl="action"></span>
+          <div class="iw-chips"></div>
+          <textarea name="action_done" rows="2" maxlength="1000" required></textarea>
+        </div>
+        <div class="iw-field">
+          <span data-lbl="parts"></span>
+          <div id="iwPartsList"></div>
+          <button type="button" class="iw-add-part" id="iwAddPart"></button>
+        </div>
+        <div class="iw-field">
+          <span data-lbl="photo"></span>
+          <input id="iwPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
+        </div>
+        <label class="iw-check"><input type="checkbox" name="zone_cleaned" checked><span data-lbl="clean"></span></label>
+        <p class="iw-msg" role="alert"></p>
+        <button type="submit" class="iw-submit"></button>
+      </form>
+    `;
+    document.body.append(resolveDialog);
+
+    waitDialog.querySelector('.iw-close').addEventListener('click', () => waitDialog.close());
+    resolveDialog.querySelector('.iw-close').addEventListener('click', () => resolveDialog.close());
+
+    bar.addEventListener('click', e => {
+      const btn = e.target.closest('[data-iw]');
+      if (!btn || !currentConv) return;
+      const mode = btn.dataset.iw;
+      if (mode === 'start') submitProgress({ status: 'in_progress' }, btn);
+      if (mode === 'wait') openWait();
+      if (mode === 'resolve') openResolve();
+    });
+
+    waitDialog.querySelector('.iw-reasons').addEventListener('click', async e => {
+      const btn = e.target.closest('[data-reason]');
+      if (!btn) return;
+      const ok = await submitProgress({ status: 'waiting', waiting_reason: btn.dataset.reason }, btn, waitDialog.querySelector('.iw-msg'));
+      if (ok) waitDialog.close();
+    });
+
+    resolveDialog.querySelector('.iw-chips').addEventListener('click', e => {
+      const chip = e.target.closest('.iw-chip');
+      if (!chip) return;
+      resolveDialog.querySelectorAll('.iw-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      resolveDialog.querySelector('[name="action_done"]').value = chip.textContent;
+    });
+
+    resolveDialog.querySelector('#iwAddPart').addEventListener('click', () => addPartRow());
+
+    resolveDialog.querySelector('#iwPartsList').addEventListener('click', e => {
+      if (e.target.closest('.iw-part-remove')) e.target.closest('.iw-part-row').remove();
+    });
+
+    resolveDialog.querySelector('#iwPhotoInput').addEventListener('change', e => {
+      afterPhotoData = '';
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+        e.target.value = '';
+        resolveDialog.querySelector('.iw-msg').textContent = tr('Photo JPG/PNG/WebP max 5 Mo.', 'صورة JPG/PNG/WebP بحد أقصى 5 ميغابايت.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => { afterPhotoData = String(reader.result || ''); };
+      reader.readAsDataURL(file);
+    });
+
+    resolveDialog.querySelector('#iwResolveForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const msg = resolveDialog.querySelector('.iw-msg');
+      msg.textContent = '';
+      const actionDone = form.elements.action_done.value.trim();
+      if (actionDone.length < 2) {
+        msg.textContent = tr('Indiquez le travail effectué.', 'حدد العمل المنجز.');
+        return;
+      }
+      const parts = [...resolveDialog.querySelectorAll('.iw-part-row')].map(row => ({
+        item_id: Number(row.querySelector('select').value),
+        quantity: Number(row.querySelector('input').value),
+      })).filter(p => p.item_id > 0 && p.quantity > 0);
+      const ok = await submitProgress({
+        status: 'resolved',
+        action_done: actionDone,
+        parts,
+        zone_cleaned: form.elements.zone_cleaned.checked,
+        after_photo: afterPhotoData,
+      }, form.querySelector('.iw-submit'), msg);
+      if (ok) resolveDialog.close();
+    });
+  }
+
+  function addPartRow() {
+    const list = resolveDialog.querySelector('#iwPartsList');
+    const row = document.createElement('div');
+    row.className = 'iw-part-row';
+    const opts = partsCache.map(p => `<option value="${Number(p.id)}">${esc(p.name)} (${Number(p.quantity)} ${esc(p.unit)})</option>`).join('');
+    row.innerHTML = `<select><option value="">${tr('Choisir une pièce…', 'اختر قطعة…')}</option>${opts}</select><input type="number" min="0.1" step="0.1" value="1" aria-label="Quantité"><button type="button" class="iw-part-remove" aria-label="Retirer">×</button>`;
+    list.append(row);
+  }
+
+  function openWait() {
+    waitDialog.querySelector('h3').textContent = tr('Motif d’attente', 'سبب الانتظار');
+    waitDialog.querySelector('.iw-msg').textContent = '';
+    waitDialog.querySelector('.iw-reasons').innerHTML = WAIT_REASONS.map(r => `<button type="button" class="iw-reason-btn" data-reason="${r.key}">${esc(tr(r.fr, r.ar))}</button>`).join('');
+    waitDialog.showModal();
+  }
+
+  async function openResolve() {
+    resolveDialog.querySelector('h3').textContent = tr('Terminer l’intervention', 'تأكيد إنجاز التدخل');
+    resolveDialog.querySelector('[data-lbl="action"]').textContent = tr('Travail effectué', 'شنو درتي؟ (العمل المنجز)');
+    resolveDialog.querySelector('[data-lbl="parts"]').textContent = tr('Pièces utilisées (stock)', 'قطع الغيار المستعملة (من المخزون)');
+    resolveDialog.querySelector('#iwAddPart').textContent = tr('+ Ajouter une pièce', '+ إضافة قطعة غيار');
+    resolveDialog.querySelector('[data-lbl="photo"]').textContent = tr('Photo après réparation (optionnel)', 'صورة بعد الإصلاح (اختياري)');
+    resolveDialog.querySelector('[data-lbl="clean"]').textContent = tr('Zone nettoyée', 'تم تنظيف المكان');
+    resolveDialog.querySelector('.iw-submit').textContent = tr('Confirmer la fin ✓', 'تأكيد الإنجاز ✓');
+    resolveDialog.querySelector('[name="action_done"]').value = '';
+    resolveDialog.querySelector('[name="action_done"]').placeholder = tr('Ex. joint changé...', 'مثال: بدّلت جْوان...');
+    resolveDialog.querySelector('#iwPartsList').innerHTML = '';
+    resolveDialog.querySelector('#iwPhotoInput').value = '';
+    resolveDialog.querySelector('.iw-msg').textContent = '';
+    afterPhotoData = '';
+    resolveDialog.querySelector('.iw-chips').innerHTML = QUICK_ACTIONS.map(a => `<button type="button" class="iw-chip">${esc(tr(a.fr, a.ar))}</button>`).join('');
+
+    try {
+      const r = await fetch(`api/mia_incident_chat.php?id=${encodeURIComponent(currentConv.id)}&action=parts`, { cache: 'no-store' });
+      const j = await r.json();
+      partsCache = Array.isArray(j.data?.parts) ? j.data.parts : [];
+    } catch { partsCache = []; }
+    resolveDialog.querySelector('#iwAddPart').hidden = partsCache.length === 0;
+    resolveDialog.showModal();
+  }
+
+  async function submitProgress(payload, btn, errEl) {
+    if (!currentConv) return false;
+    if (btn) btn.disabled = true;
+    try {
+      const r = await fetch('api/mia_incident_chat.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'update_progress', id: Number(currentConv.id), ...payload }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.success) {
+        const msg = j.error || tr('Action impossible.', 'تعذر تنفيذ العملية.');
+        if (errEl) errEl.textContent = msg;
+        else alert(msg);
+        return false;
+      }
+      location.reload();
+      return true;
+    } catch {
+      const msg = tr('Erreur réseau.', 'خطأ في الاتصال.');
+      if (errEl) errEl.textContent = msg;
+      else alert(msg);
+      return false;
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function renderBar() {
+    ensureUI();
+    if (!bar || !currentConv || !currentViewer) return;
+    const isManager = ['super_admin', 'general_manager', 'group_admin', 'tech_manager', 'technical_responsible'].includes(currentViewer.role);
+    const isAssignee = Number(currentConv.assigned_user_id) === Number(currentViewer.id);
+    const reqStatus = currentConv.request_status || 'new';
+    const closed = ['resolved', 'cancelled'].includes(reqStatus);
+
+    doneBadge.hidden = reqStatus !== 'resolved';
+    doneBadge.textContent = tr('✓ Intervention terminée', '✓ تم إنجاز التدخل');
+
+    const canAct = (isAssignee || isManager) && !closed && (!!currentConv.acknowledged_at || isManager);
+    bar.hidden = !canAct;
+    if (!canAct) return;
+
+    bar.querySelector('[data-iw="start"]').hidden = reqStatus === 'in_progress';
+    bar.querySelector('[data-iw="start"]').textContent = tr('🟡 Démarrer', '🟡 بدأ العمل');
+    bar.querySelector('[data-iw="wait"]').textContent = tr('🟠 En attente', '🟠 في الانتظار');
+    bar.querySelector('[data-iw="resolve"]').textContent = tr('🟢 Terminé ✓', '🟢 تم الإنجاز ✓');
+  }
+
+  document.addEventListener('mia:conversation-rendered', e => {
+    currentConv = e.detail?.conversation || null;
+    currentViewer = e.detail?.viewer || null;
+    currentLang = e.detail?.language === 'ar' ? 'ar' : 'fr';
+    renderBar();
+  });
+})();

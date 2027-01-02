@@ -7,6 +7,7 @@ require_once dirname(__DIR__) . '/app/Core/Csrf.php';
 require_once dirname(__DIR__) . '/app/Core/MiaAccess.php';
 require_once dirname(__DIR__) . '/app/Core/IncidentAcknowledgement.php';
 require_once dirname(__DIR__) . '/app/Core/ChatAttachment.php';
+require_once dirname(__DIR__) . '/app/Core/IncidentWorkflow.php';
 
 require_once dirname(__DIR__) . '/app/Core/UnreadMessages.php';
 
@@ -29,7 +30,7 @@ try {
     }
 
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && !isset($_GET['id'])) {
-        $query = $pdo->prepare('SELECT c.id,c.guest_request_id,c.assigned_user_id,c.assigned_by,c.assigned_at,c.acknowledged_at,g.room_number,g.incident_type,g.description,u.name AS technician_name,
+        $query = $pdo->prepare('SELECT c.id,c.guest_request_id,c.assigned_user_id,c.assigned_by,c.assigned_at,c.acknowledged_at,g.room_number,g.incident_type,g.description,g.status AS request_status,u.name AS technician_name,
             a.name AS assigned_by_name,a.admin_profile AS assigned_by_admin_profile,
             (SELECT LEFT(m.body, 200) FROM incident_messages m WHERE m.conversation_id=c.id ORDER BY m.id DESC LIMIT 1) AS last_message,
             (SELECT attachment.original_name FROM incident_messages m LEFT JOIN incident_message_attachments attachment ON attachment.message_id=m.id WHERE m.conversation_id=c.id ORDER BY m.id DESC LIMIT 1) AS last_attachment_name,
@@ -52,10 +53,17 @@ try {
     }
     $body = $_SERVER['REQUEST_METHOD'] === 'POST' ? ($multipart ? $_POST : (json_decode(file_get_contents('php://input'),true) ?: [])) : [];
     $id = (int)($_GET['id'] ?? $body['id'] ?? 0);
-    $query = $pdo->prepare('SELECT c.id,c.guest_request_id,c.assigned_user_id,c.assigned_by,c.acknowledged_at,g.room_number,g.incident_type,g.description,u.name AS technician_name,a.name AS assigned_by_name,a.admin_profile AS assigned_by_admin_profile FROM incident_conversations c JOIN guest_emergency_requests g ON g.id=c.guest_request_id AND g.establishment_id=c.establishment_id JOIN users u ON u.id=c.assigned_user_id LEFT JOIN users a ON a.id=c.assigned_by WHERE c.id=? AND c.establishment_id=? AND (?=1 OR c.assigned_user_id=?)');
+    $query = $pdo->prepare('SELECT c.id,c.guest_request_id,c.assigned_user_id,c.assigned_by,c.assigned_at,c.acknowledged_at,g.room_number,g.incident_type,g.description,g.status AS request_status,u.name AS technician_name,a.name AS assigned_by_name,a.admin_profile AS assigned_by_admin_profile FROM incident_conversations c JOIN guest_emergency_requests g ON g.id=c.guest_request_id AND g.establishment_id=c.establishment_id JOIN users u ON u.id=c.assigned_user_id LEFT JOIN users a ON a.id=c.assigned_by WHERE c.id=? AND c.establishment_id=? AND (?=1 OR c.assigned_user_id=?)');
     $query->execute([$id,$eid,(int)$manager,$uid]);
     $conversation = $query->fetch();
     if (!$conversation) Response::error('Conversation introuvable',404);
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['action'] ?? '') === 'parts') {
+        try {
+            Response::json(['success'=>true,'data'=>['parts'=>IncidentWorkflow::availableParts($pdo,$eid)]]);
+        } catch (PDOException) {
+            Response::json(['success'=>true,'data'=>['parts'=>[]]]);
+        }
+    }
     if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['action'] ?? '') === 'profile') {
         if ($user['role'] !== 'super_admin') Response::error('Accès interdit',403);
         $profile = $pdo->prepare('SELECT u.id,u.name,u.email,u.phone,u.city,u.specialty,u.status,
@@ -134,6 +142,15 @@ try {
         $confirmedAt = IncidentAcknowledgement::confirm($pdo, $id, $eid, $uid, $_SERVER['REMOTE_ADDR'] ?? null);
         if ($confirmedAt === null) Response::error('Conversation introuvable',404);
         Response::json(['success'=>true, 'data'=>['acknowledged_at'=>$confirmedAt]]);
+    }
+    if ($action === 'update_progress') {
+        if ((int)$conversation['assigned_user_id'] !== $uid && !$manager) Response::error('Réservé au technicien affecté ou au responsable',403);
+        try {
+            $result = IncidentWorkflow::updateProgress($pdo, $conversation, $user, (string)($body['status'] ?? ''), $body);
+            Response::json(['success'=>true,'data'=>$result]);
+        } catch (InvalidArgumentException $error) {
+            Response::error($error->getMessage(), 422);
+        }
     }
     Response::error('Action invalide',422);
 } catch (Throwable $e) {

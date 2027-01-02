@@ -250,6 +250,9 @@
     $('#taskDetails').textContent = c.description;
     $('#ack').hidden = Number(c.assigned_user_id) !== viewer.id || !!c.acknowledged_at;
     $('#ackStatus').textContent = c.acknowledged_at ? tr('Prise en charge confirmée', 'تم تأكيد الاستلام') : tr('En attente de confirmation', 'في انتظار تأكيد الاستلام');
+    if (typeof CustomEvent === 'function' && typeof document.dispatchEvent === 'function') {
+      document.dispatchEvent(new CustomEvent('mia:conversation-rendered', { detail: { conversation: c, viewer, language } }));
+    }
     $('#info').innerHTML = `<small>${escapeHtml(person.role)}</small><strong>${escapeHtml(person.name)}</strong><small>${tr('Référence', 'رقم البلاغ')}</small><strong>${escapeHtml(requestLabel(c.guest_request_id))}</strong><small>${tr('Localisation', 'الموقع')}</small><strong>${tr('Chambre', 'الغرفة')} ${escapeHtml(c.room_number)}</strong><small>${tr('Incident', 'العطل')}</small><strong>${escapeHtml(c.incident_type)}</strong>`;
     const signature = JSON.stringify([language, viewer.id, detail.messages]);
     if ($('#messages').dataset.signature !== signature) {
