@@ -46,6 +46,7 @@ function sidebar(){
  ['Opérations','العمليات',[
  ['orders','Ordres de travail','أوامر العمل','dashboard.html#work-orders',data.orders.filter(open).length],
  ['alert','Incidents clients','بلاغات النزلاء','#guests',data.guests?.length],
+ ['plus','Signalement rapide','بلاغ عطل سريع','quick-report.html'],
  ['calendar','Planning préventif','الصيانة الوقائية','planning.html'],
  ['shield','Rondes & conformité','الجولات والمطابقة','compliance.html']]],
  ['Maintenance','الصيانة',[
