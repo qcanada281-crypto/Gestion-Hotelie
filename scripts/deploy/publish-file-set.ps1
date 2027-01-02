@@ -164,30 +164,38 @@ $curlConfig = 'user = "' + $auth.Replace('\', '\\').Replace('"', '\"') + '"'
 $curlExe = Join-Path ([Environment]::SystemDirectory) 'curl.exe'
 
 function Invoke-CurlFtps([string]$arguments) {
-    $info = New-Object Diagnostics.ProcessStartInfo
-    $info.FileName = $curlExe
-    $info.Arguments = "-q --config - --ssl-reqd --tlsv1.2 --tls-max 1.2 --silent --show-error --noproxy * --max-time 120 $arguments"
-    $info.RedirectStandardInput = $true
-    $info.RedirectStandardOutput = $true
-    $info.RedirectStandardError = $true
-    $info.UseShellExecute = $false
-    $info.CreateNoWindow = $true
-    $enc = [Console]::InputEncoding
-    try {
-        [Console]::InputEncoding = New-Object Text.UTF8Encoding($false)
-        $proc = [Diagnostics.Process]::Start($info)
+    $maxAttempts = 3
+    for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
+        $info = New-Object Diagnostics.ProcessStartInfo
+        $info.FileName = $curlExe
+        $info.Arguments = "-q --config - --ssl-reqd --tlsv1.2 --tls-max 1.2 --disable-epsv --connect-timeout 25 --silent --show-error --noproxy * --max-time 120 $arguments"
+        $info.RedirectStandardInput = $true
+        $info.RedirectStandardOutput = $true
+        $info.RedirectStandardError = $true
+        $info.UseShellExecute = $false
+        $info.CreateNoWindow = $true
+        $enc = [Console]::InputEncoding
         try {
-            $proc.StandardInput.WriteLine($curlConfig)
-            $proc.StandardInput.Close()
-            $stdout = $proc.StandardOutput.ReadToEnd()
-            $stderr = $proc.StandardError.ReadToEnd()
-            $proc.WaitForExit()
-            if ($proc.ExitCode -ne 0) {
+            [Console]::InputEncoding = New-Object Text.UTF8Encoding($false)
+            $proc = [Diagnostics.Process]::Start($info)
+            try {
+                $proc.StandardInput.WriteLine($curlConfig)
+                $proc.StandardInput.Close()
+                $stdout = $proc.StandardOutput.ReadToEnd()
+                $stderr = $proc.StandardError.ReadToEnd()
+                $proc.WaitForExit()
+                if ($proc.ExitCode -eq 0) {
+                    return $stdout
+                }
+                if ($attempt -lt $maxAttempts -and $proc.ExitCode -in 7, 28, 56) {
+                    Write-Host "  [Retry $attempt/$maxAttempts] curl exit $($proc.ExitCode), retrying in 2s..." -ForegroundColor Yellow
+                    Start-Sleep -Seconds 2
+                    continue
+                }
                 throw "curl exit $($proc.ExitCode): $($stderr.Trim())"
-            }
-            return $stdout
-        } finally { $proc.Dispose() }
-    } finally { [Console]::InputEncoding = $enc }
+            } finally { $proc.Dispose() }
+        } finally { [Console]::InputEncoding = $enc }
+    }
 }
 
 function Assert-FtpsContent([string]$url, [string]$hash, [string]$description) {
