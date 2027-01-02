@@ -2,18 +2,18 @@
   'use strict';
 
   const QUICK_ACTIONS = [
-    { fr: 'Robinet remplacé', ar: 'بدّلت روبيني' },
-    { fr: 'Joint changé', ar: 'بدّلت جْوان' },
-    { fr: 'Débouchage effectué', ar: 'سلّكت' },
-    { fr: 'Électricité réparée', ar: 'صوّبت الضو' },
-    { fr: 'Ampoule remplacée', ar: 'بدّلت لامبا' },
-    { fr: 'Climatisation réparée', ar: 'صوّبت التكييف' },
+    { fr: 'Robinet remplacé', ar: 'تم استبدال الصنبور' },
+    { fr: 'Joint changé', ar: 'تم استبدال مانع التسرب' },
+    { fr: 'Débouchage effectué', ar: 'تم تسليك المجاري' },
+    { fr: 'Électricité réparée', ar: 'تم إصلاح الكهرباء' },
+    { fr: 'Ampoule remplacée', ar: 'تم استبدال المصباح' },
+    { fr: 'Climatisation réparée', ar: 'تم إصلاح التكييف' },
   ];
 
   const WAIT_REASONS = [
-    { key: 'missing_part', fr: '🔩 En attente de pièce', ar: '🔩 ناقص بياسة (قطعة غيار)' },
-    { key: 'external_contractor', fr: '🏢 Prestataire externe', ar: '🏢 في انتظار الشركة الخارجية' },
-    { key: 'room_occupied', fr: '🚪 Chambre occupée / accès refusé', ar: '🚪 الغرفة مشغولة / ممنوع الدخول' },
+    { key: 'missing_part', fr: '🔩 En attente de pièce', ar: '🔩 بانتظار قطعة غيار' },
+    { key: 'external_contractor', fr: '🏢 Prestataire externe', ar: '🏢 بانتظار الشركة المتعاقدة' },
+    { key: 'room_occupied', fr: '🚪 Chambre occupée / accès refusé', ar: '🚪 الغرفة مشغولة / تعذّر الدخول' },
   ];
 
   let currentConv = null;
@@ -173,14 +173,14 @@
 
   async function openResolve() {
     resolveDialog.querySelector('h3').textContent = tr('Terminer l’intervention', 'تأكيد إنجاز التدخل');
-    resolveDialog.querySelector('[data-lbl="action"]').textContent = tr('Travail effectué', 'شنو درتي؟ (العمل المنجز)');
+    resolveDialog.querySelector('[data-lbl="action"]').textContent = tr('Travail effectué', 'العمل المنجز');
     resolveDialog.querySelector('[data-lbl="parts"]').textContent = tr('Pièces utilisées (stock)', 'قطع الغيار المستعملة (من المخزون)');
     resolveDialog.querySelector('#iwAddPart').textContent = tr('+ Ajouter une pièce', '+ إضافة قطعة غيار');
     resolveDialog.querySelector('[data-lbl="photo"]').textContent = tr('Photo après réparation (optionnel)', 'صورة بعد الإصلاح (اختياري)');
     resolveDialog.querySelector('[data-lbl="clean"]').textContent = tr('Zone nettoyée', 'تم تنظيف المكان');
     resolveDialog.querySelector('.iw-submit').textContent = tr('Confirmer la fin ✓', 'تأكيد الإنجاز ✓');
     resolveDialog.querySelector('[name="action_done"]').value = '';
-    resolveDialog.querySelector('[name="action_done"]').placeholder = tr('Ex. joint changé...', 'مثال: بدّلت جْوان...');
+    resolveDialog.querySelector('[name="action_done"]').placeholder = tr('Ex. joint changé...', 'مثال: تم استبدال الصنبور...');
     resolveDialog.querySelector('#iwPartsList').innerHTML = '';
     resolveDialog.querySelector('#iwPhotoInput').value = '';
     resolveDialog.querySelector('.iw-msg').textContent = '';
