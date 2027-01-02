@@ -28,10 +28,17 @@ if ($confirm -cne 'DEPLOY') {
     exit 0
 }
 
-$credential = Get-Credential -UserName $DefaultUser -Message "FTPS credentials for $FtpHost (NOT MySQL/login)"
-if (-not $credential) { throw 'No credentials provided.' }
-$net = $credential.GetNetworkCredential()
-$auth = $net.UserName + ':' + $net.Password
+$user = Read-Host "FTP Username [$DefaultUser]"
+if ([string]::IsNullOrWhiteSpace($user)) { $user = $DefaultUser }
+$securePass = Read-Host "FTP Password for $user (input hidden)" -AsSecureString
+$bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePass)
+try {
+    $plainPass = [Runtime.InteropServices.Marshal]::PtrToStringAuto($bstr)
+} finally {
+    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
+}
+if ([string]::IsNullOrEmpty($plainPass)) { throw 'No password provided.' }
+$auth = $user + ':' + $plainPass
 if ($auth -match '[\r\n\x00]') { throw 'Invalid FTP credentials.' }
 $curlConfig = 'user = "' + $auth.Replace('\', '\\').Replace('"', '\"') + '"'
 $curlExe = Join-Path ([Environment]::SystemDirectory) 'curl.exe'

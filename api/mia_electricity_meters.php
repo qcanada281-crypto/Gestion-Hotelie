@@ -210,4 +210,8 @@ try {
     $action=$body['action']??'';
     if(in_array($action,['create_meter','update_meter','toggle_meter','correct_reading'],true)&&!$canManage)ee('Accès interdit',403);
     match($action){'create_meter'=>ecreateMeter($pdo,$user,$body),'update_meter'=>eupdateMeter($pdo,$user,$body),'toggle_meter'=>etoggle($pdo,$user,$body),'create_reading'=>ereading($pdo,$user,$body),'correct_reading'=>ereading($pdo,$user,$body,true),default=>ee('Action inconnue')};
-} catch(Throwable $e) { Response::error('Impossible de traiter la demande',500); }
+} catch(Throwable $e) {
+    error_log('MIA electricity meters: ' . get_class($e) . ' [' . $e->getCode() . '] ' . $e->getMessage());
+    $suffix = (isset($user) && ($user['role'] ?? '') === 'super_admin') ? ' (' . (new ReflectionClass($e))->getShortName() . ':' . $e->getCode() . ')' : '';
+    Response::error('Impossible de traiter la demande' . $suffix, 500);
+}
