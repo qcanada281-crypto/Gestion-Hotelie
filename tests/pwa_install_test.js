@@ -1,8 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const vm = require('node:vm');
+const useBrowser = require('./helpers/browser');
 
-const source = fs.readFileSync('public/assets/js/pwa-install.js', 'utf8');
 function setup({ ua = 'Android Chrome', secure = true, standalone = false, lang = 'fr', loading = false, install } = {}) {
   const events = {};
   const language = { addEventListener: (name, fn) => { language[name] = fn; } };
@@ -11,7 +10,9 @@ function setup({ ua = 'Android Chrome', secure = true, standalone = false, lang 
   const document = { readyState: loading ? 'loading' : 'complete', documentElement: { lang }, addEventListener(name, fn) { this[name] = fn; }, querySelector: selector => selector === '#installAppButton' ? button : help, querySelectorAll: () => [language] };
   const window = { isSecureContext: secure, matchMedia: () => ({ matches: standalone }), addEventListener: (name, fn) => { events[name] = fn; } };
   const context = { document, window, navigator: { userAgent: ua, install }, setTimeout: fn => fn() };
-  vm.runInNewContext(source, context);
+  useBrowser(context);
+  delete require.cache[require.resolve('../public/assets/js/pwa-install.js')];
+  require('../public/assets/js/pwa-install.js');
   return { events, button, help, document, language };
 }
 

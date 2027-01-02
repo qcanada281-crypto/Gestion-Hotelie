@@ -1,8 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
+const useBrowser = require('./helpers/browser');
 
 async function testHome() {
   const calls = [], notices = [], events = [];
@@ -30,7 +29,8 @@ async function testHome() {
       return { ok: true, json: () => payload };
     }
   };
-  vm.runInNewContext(fs.readFileSync('public/assets/js/home-data.js', 'utf8'), page);
+  useBrowser(page);
+  require('../public/assets/js/home-data.js');
   assert.equal((await page.window.MiaHome.load()).unread, 4);
   assert.deepEqual(calls, ['api/mia_home.php']);
   assert.equal(notices.length, 0);

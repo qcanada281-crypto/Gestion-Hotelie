@@ -22,10 +22,9 @@ final class MiaAccess
     public static function user(PDO $pdo): array
     {
         Auth::start();
-        if (!empty($_SESSION['mia_local_admin']) && (
-            !in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)
-            || !in_array(strtolower((string) ($_SERVER['HTTP_HOST'] ?? '')), ['localhost:8080', '127.0.0.1:8080', '[::1]:8080'], true)
-        )) Response::error('Accès local uniquement', 403);
+        if (!empty($_SESSION['mia_local_admin']) && !Auth::isLocalAdminRequest()) {
+            Response::error('Accès local uniquement', 403);
+        }
         $session = $_SESSION['mia_user'] ?? null;
         if (!is_array($session) || empty($session['id']) || empty($session['establishment_id'])) {
             Response::error('Authentification requise', 401);

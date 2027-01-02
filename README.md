@@ -38,8 +38,11 @@ The service worker caches only a generic offline message. Hotel pages and API
 responses require the server and are not cached by the service worker. The
 existing compliance offline queue is a separate feature and is not a general
 offline mode for the application. Test installation and sign-in on real devices
-after deployment. For production, serve only `public/`, use HTTPS and set
-`SESSION_SECURE=true` for secure session cookies.
+after deployment. For production, serve only `public/` over HTTPS. Session
+cookies always use `Secure`, `HttpOnly` and `SameSite=Lax`. The old
+`SESSION_SECURE` setting no longer overrides them. Use HTTPS for local
+testing if your browser rejects secure cookies on loopback HTTP. The
+local-admin shortcut requires direct HTTPS on a loopback host on port 8080.
 
 ## MIA operations: database safety
 

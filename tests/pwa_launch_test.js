@@ -1,9 +1,8 @@
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const vm = require('node:vm');
+const useBrowser = require('./helpers/browser');
 
-const source = fs.readFileSync('public/assets/js/pwa-launch.js', 'utf8');
 const html = fs.readFileSync('public/landing.html', 'utf8');
 
 function open({ mode = '', reduced = false, ios = false, overlay = false, storage, storageBlocked = false, referrer = '', hidden = false, hostname = 'example.test', pathname = '/landing.html', deferFrames = false, cssUnavailable = false } = {}) {
@@ -42,7 +41,9 @@ function open({ mode = '', reduced = false, ios = false, overlay = false, storag
       setTimeout(callback, delay) { timers.push({ callback, delay }); }
     }
   };
-  vm.runInNewContext(source, context);
+  useBrowser(context);
+  delete require.cache[require.resolve('../public/assets/js/pwa-launch.js')];
+  require('../public/assets/js/pwa-launch.js');
   return { document, events, elements, timers, frames, session, advance(ms) { now += ms; } };
 }
 
@@ -115,7 +116,7 @@ interruptedPaint.frames.shift()();
 assert.ok(interruptedPaint.elements[1].classList.values.includes('is-animating'));
 assert.deepEqual(interruptedPaint.timers.map(timer => timer.delay), [2100, 2450]);
 assert.match(html, /href="https:\/\/gestion-hoteliers\.vercel\.app\/"/);
-assert.match(html, /data-i18n="officialSite"/);
+assert.match(html, /data-i18n="appSite"/);
 for (const page of ['landing.html', 'login.html', 'home.html']) {
   const markup = fs.readFileSync(`public/${page}`, 'utf8');
   assert.equal((markup.match(/assets\/js\/pwa-launch\.js/g) || []).length, 1, `${page} must load one shared entrance`);

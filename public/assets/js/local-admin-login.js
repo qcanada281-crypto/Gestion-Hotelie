@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const button=document.getElementById('localAdminButton');
 const message=document.getElementById('loginError');
-const allowed=location.protocol==='http:'&&location.port==='8080'&&['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+const allowed=location.protocol==='https:'&&location.port==='8080'&&['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 if(!allowed){button.hidden=true;return;}
 button.addEventListener('click',async()=>{
   button.disabled=true;message.textContent='';

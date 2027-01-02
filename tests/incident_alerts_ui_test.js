@@ -1,6 +1,5 @@
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
+const useBrowser = require('./helpers/browser');
 
 class Element {
   constructor(tag) { this.tag = tag; this.children = []; this.hidden = false; this.attributes = {}; this.textContent = ''; }
@@ -25,7 +24,8 @@ const context = {
   requestAnimationFrame: fn => fn(),
   encodeURIComponent
 };
-vm.runInNewContext(fs.readFileSync('public/assets/js/incident-alerts.js', 'utf8'), context);
+useBrowser(context);
+require('../public/assets/js/incident-alerts.js');
 const flush = () => new Promise(resolve => setImmediate(resolve));
 (async () => {
   await flush();

@@ -1,7 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
+const useBrowser = require('./helpers/browser');
 
 const nodes = new Map(), handlers = {};
 function node(id) {
@@ -48,10 +47,11 @@ async function fetch(url, options = {}) {
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
 (async () => {
-  vm.runInNewContext(fs.readFileSync('public/assets/js/messages.js', 'utf8'), {
+  useBrowser({
     document, window, localStorage, fetch, Headers, URLSearchParams, AbortController, setTimeout, clearTimeout,
     setInterval(fn) { timer = fn; }, encodeURIComponent
   });
+  require('../public/assets/js/messages.js');
   await flush();
   assert.equal(node('unreadSummary').hidden, false);
   assert.match(node('list').innerHTML, /conversation-unread/);

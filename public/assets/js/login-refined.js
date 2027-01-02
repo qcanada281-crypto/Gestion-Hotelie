@@ -68,7 +68,7 @@
       const result=await response.json();
       if(response.status>=500)throw new Error('Authentication service unavailable');
       if(response.ok&&result.success){
-        try{localStorage.setItem('mia-session-revision',`${Date.now()}-${Math.random()}`);}catch(_){}
+        try{localStorage.setItem('mia-session-revision',window.miaClientId());}catch(_){}
         location.assign(result.user?.role==='super_admin'?'home.html':'employee-profile.html');return;
       }
       error.textContent=result.message||copy[language()].invalid;

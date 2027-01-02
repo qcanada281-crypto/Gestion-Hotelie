@@ -2,7 +2,6 @@
   let csrf = '', tab = 'readings', data = {};
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const uuid = () => (crypto?.randomUUID ? crypto.randomUUID() : 'cli-' + Date.now() + '-' + Math.random().toString(16).slice(2));
 
   let lang = localStorage.getItem('miaLanguage') === 'ar' ? 'ar' : 'fr';
   const t = (fr, ar) => lang === 'ar' ? ar : fr;
@@ -30,7 +29,7 @@
   }
 
   async function sendOrQueue(kind, payload) {
-    const clientUuid = uuid();
+    const clientUuid = window.miaClientId();
     const full = { ...payload, kind, client_uuid: clientUuid };
     if (!navigator.onLine) {
       await window.MiaOfflineQueue.enqueue(full);

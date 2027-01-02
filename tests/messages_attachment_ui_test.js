@@ -1,7 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
+const useBrowser = require('./helpers/browser');
 const nodes = new Map(), handlers = {};
 function node(id) {
   if (!nodes.has(id)) nodes.set(id, {
@@ -41,9 +40,10 @@ const flush=()=>new Promise(resolve=>setImmediate(resolve));
 const select=id=>handlers['list:click']({target:{closest:()=>({dataset:{id:String(id)}})}});
 
 (async()=>{
-  vm.runInNewContext(fs.readFileSync('public/assets/js/messages.js','utf8'),{
+  useBrowser({
     document,window,localStorage,fetch,Headers,URL,URLSearchParams,FormData,AbortController,setTimeout,clearTimeout,setInterval(){},encodeURIComponent
   });
+  require('../public/assets/js/messages.js');
   await flush();
   assert.match(node('currentAccount').textContent,/Admin Principal/);
   assert.equal(node('currentEmail').textContent,'manager@example.test');

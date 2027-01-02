@@ -1,8 +1,7 @@
 (() => {
   'use strict';
   const $ = selector => document.querySelector(selector);
-  const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const state = { lang: localStorage.getItem('miaLanguage') || 'fr', data: null, details: new Map(), pages: { security: 1, changes: 1, operations: 1, system: 1 }, filters: null, busy: false, category: null };
+  const state = { lang: localStorage.getItem('miaLanguage') === 'ar' ? 'ar' : 'fr', data: null, details: new Map(), pages: { security: 1, changes: 1, operations: 1, system: 1 }, filters: null, busy: false, category: null };
   const copy = {
     fr: { title:'Centre de contrôle',back:'← Vue générale',home:'Accueil',kicker:'ADMINISTRATION SÉCURISÉE',heading:'Centre de contrôle d’activité',intro:'Les accès, modifications et opérations sont séparés pour une lecture immédiate.',lock:'Journal protégé',lockCopy:'Lecture seule · Super admin',from:'Du',to:'Au',actor:'Utilisateur',search:'Rechercher',searchPlace:'Action, référence…',refresh:'Actualiser',all:'Tous',security:'Accès & sécurité',changes:'Modifications',operations:'Opérations terrain',system:'Clients & système',securityDesc:'Connexions, sorties et événements de sécurité.',changesDesc:'Créations, mises à jour et changements de statut.',operationsDesc:'Maintenance, stock, relevés et opérations de terrain.',systemDesc:'Demandes clients et événements système.',time:'Date & heure',person:'Utilisateur',event:'Événement',target:'Cible / référence',result:'Résultat',origin:'Origine',detail:'Détail',more:'Afficher plus',empty:'Aucune activité dans cette section.',success:'Réussi',failed:'Échec',limited:'Information limitée',detailKicker:'DÉTAIL DE L’ÉVÉNEMENT',actorDetail:'Exécuté par',reference:'Référence',raw:'Code système',metadata:'Informations',close:'Fermer',unknown:'Système' },
     ar: { title:'مركز التحكم',back:'الرئيسية ←',home:'الرئيسية',kicker:'إدارة محمية',heading:'مركز مراقبة النشاط',intro:'تم فصل الولوج والتعديلات والعمليات لقراءة واضحة وفورية.',lock:'سجل محمي',lockCopy:'للقراءة فقط · مسؤول رئيسي',from:'من',to:'إلى',actor:'المستخدم',search:'بحث',searchPlace:'عملية أو مرجع…',refresh:'تحديث',all:'الكل',security:'الدخول والأمان',changes:'التعديلات',operations:'العمليات الميدانية',system:'العملاء والنظام',securityDesc:'الدخول والخروج وأحداث الأمان.',changesDesc:'الإنشاء والتحديث وتغيير الحالة.',operationsDesc:'الصيانة والمخزون والقراءات والعمليات الميدانية.',systemDesc:'طلبات الضيوف وأحداث النظام.',time:'التاريخ والوقت',person:'المستخدم',event:'الحدث',target:'العنصر / المرجع',result:'النتيجة',origin:'المصدر',detail:'التفاصيل',more:'إظهار المزيد',empty:'لا يوجد نشاط في هذا القسم.',success:'ناجح',failed:'فشل',limited:'معلومات محدودة',detailKicker:'تفاصيل الحدث',actorDetail:'تم بواسطة',reference:'المرجع',raw:'رمز النظام',metadata:'معلومات',close:'إغلاق',unknown:'النظام' }
@@ -43,19 +42,82 @@
   function result(item) { if (item.action === 'auth.login_failed') return t('failed'); if (item.action === 'auth.login_succeeded') return t('success'); return state.lang === 'ar' ? 'مسجّل' : 'Journalisé'; }
   function target(item) { return item.entity_id ? `${item.entity_type || '—'} #${item.entity_id}` : (item.entity_type || '—'); }
   function time(value) { try { return new Intl.DateTimeFormat(state.lang==='ar'?'ar-MA':'fr-FR',{dateStyle:'short',timeStyle:'medium'}).format(new Date(value)); } catch { return value || '—'; } }
-  function renderSection(category, items) {
-    const key = category;
-    const mark = $('.summary-card.' + key + ' .summary-icon').innerHTML; const count=state.data.totals[category]; const visible=items; const signal='';
-    const columns = category === 'security' ? `<th>${t('time')}</th><th>${t('person')}</th><th>${t('event')}</th><th>${t('origin')}</th><th>${t('result')}</th><th class="sr-only">${t('detail')}</th>` : `<th>${t('time')}</th><th>${t('person')}</th><th>${t('event')}</th><th>${t('target')}</th><th>${t('result')}</th><th class="sr-only">${t('detail')}</th>`;
-    const body = visible.length ? visible.map(item => `<tr data-detail-id="${esc(item.id)}"><td>${esc(time(item.created_at))}</td><td>${esc(item.actor_name || t('unknown'))}</td><td class="event-main"><b>${esc(label(item.action))}</b><small>${esc(item.action)}</small></td><td>${category==='security'?esc(item.ip_address || '—'):esc(target(item))}</td><td><span class="event-result ${item.action==='auth.login_failed'?'failed':''}">${esc(result(item))}</span></td><td><button class="event-detail" type="button" data-detail-id="${esc(item.id)}">${t('detail')}</button></td></tr>`).join('') : `<tr><td class="panel-empty" colspan="6">${t('empty')}</td></tr>`;
-    return `<article class="activity-panel panel-${category}" id="panel-${category}"><header class="panel-heading"><span class="category-mark category-${key}" aria-hidden="true">${mark}</span><div><h2>${t(key)}</h2><p>${t(`${key}Desc`)}</p></div>${signal}<span class="category-count">${count}</span></header><div class="activity-table-wrap"><table class="activity-table"><thead><tr>${columns}</tr></thead><tbody>${body}</tbody></table></div>${count>items.length?`<button class="panel-more" type="button" data-more="${category}">${t('more')} (${count-items.length})</button>`:''}</article>`;
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+  function activityRow(item, security) {
+    const row = element('tr');
+    row.dataset.detailId = item.id;
+    const event = element('td', null, 'event-main');
+    event.append(element('b', label(item.action)), element('small', item.action));
+    const outcome = element('td');
+    const failed = item.action === 'auth.login_failed';
+    outcome.append(element('span', result(item), failed ? 'event-result failed' : 'event-result'));
+    const detail = element('td');
+    const button = element('button', t('detail'), 'event-detail');
+    button.type = 'button';
+    button.dataset.detailId = item.id;
+    detail.append(button);
+    row.append(element('td', time(item.created_at)), element('td', item.actor_name || t('unknown')),
+      event, element('td', security ? item.ip_address || '—' : target(item)), outcome, detail);
+    return row;
+  }
+  function activityTable(items, security) {
+    const table = element('table', null, 'activity-table');
+    const columns = ['time', 'person', 'event', security ? 'origin' : 'target', 'result', 'detail'];
+    const headings = element('tr');
+    headings.append(...columns.map(key => element('th', t(key), key === 'detail' ? 'sr-only' : '')));
+    const head = element('thead');
+    head.append(headings);
+    const body = element('tbody');
+    if (items.length) {
+      for (const item of items) body.append(activityRow(item, security));
+    } else {
+      const row = element('tr');
+      const empty = element('td', t('empty'), 'panel-empty');
+      empty.colSpan = columns.length;
+      row.append(empty);
+      body.append(row);
+    }
+    table.append(head, body);
+    return table;
+  }
+  function renderSection(card) {
+    const { category } = card.dataset;
+    const items = state.data.categories[category] || [];
+    const count = Number(state.data.totals[category]) || 0;
+    const panel = element('article', null, `activity-panel panel-${category}`);
+    panel.id = `panel-${category}`;
+    const header = element('header', null, 'panel-heading');
+    const mark = card.querySelector('.summary-icon').cloneNode(true);
+    mark.className = `category-mark category-${category}`;
+    const title = element('div');
+    title.append(element('h2', t(category)), element('p', t(`${category}Desc`)));
+    header.append(mark, title, element('span', count, 'category-count'));
+    const wrap = element('div', null, 'activity-table-wrap');
+    wrap.append(activityTable(items, category === 'security'));
+    panel.append(header, wrap);
+    if (count > items.length) {
+      const more = element('button', `${t('more')} (${count - items.length})`, 'panel-more');
+      more.type = 'button';
+      more.dataset.more = category;
+      panel.append(more);
+    }
+    return panel;
   }
   function render() {
-    if(!state.data) return; const categories={};
-    state.details=new Map(); Object.entries(state.data.categories).forEach(([key,items])=>{categories[key]=items;items.forEach(item=>state.details.set(String(item.id),item));});
-    ['security','changes','operations','system'].forEach(key=>{ $(`#${key}Total`).textContent=state.data.totals[key]; });
-    $('#activitySections').innerHTML=cards.map(({dataset:{category}})=>renderSection(category,categories[category])).join('');
-    cards.forEach(card=>card.disabled=false);
+    if (!state.data) return;
+    state.details.clear();
+    for (const card of cards) {
+      const { category } = card.dataset;
+      for (const item of state.data.categories[category] || []) state.details.set(String(item.id), item);
+      $(`#${category}Total`).textContent = Number(state.data.totals[category]) || 0;
+      card.disabled = false;
+    }
+    $('#activitySections').replaceChildren(...cards.map(renderSection));
     selectCategory(state.category);
   }
   function openDetail(id) {
@@ -63,12 +125,21 @@
     const info=[[t('time'),time(item.created_at)],[t('actorDetail'),item.actor_name||t('unknown')],[t('reference'),target(item)],[t('raw'),item.action]];
     if(item.ip_address)info.push([t('origin'),item.ip_address]); const metadata=Object.entries(item.metadata||{}).filter(([key])=>!['password','token','csrf'].includes(key));
     if(metadata.length)metadata.forEach(([key,value])=>info.push([key.replace(/[_-]/g,' '),typeof value==='object'?JSON.stringify(value):String(value)])); else info.push([t('metadata'),t('limited')]);
-    $('#detailBody').innerHTML=info.map(([key,value])=>`<div><dt>${esc(key)}</dt><dd>${esc(value)}</dd></div>`).join(''); $('#activityDetail').showModal();
+    $('#detailBody').replaceChildren(...info.map(([key, value]) => {
+      const pair = element('div');
+      pair.append(element('dt', key), element('dd', value));
+      return pair;
+    }));
+    $('#activityDetail').showModal();
   }
   async function load() {
     $('#message').textContent=''; const query=new URLSearchParams({view:'grouped',limit:'20'}); ['from','to','actor','search'].forEach(key=>{const value=$(`#${key}`).value.trim();if(value)query.set(key==='actor'?'actor_id':key,value);});
     const response=await fetch(`api/mia_audit.php?${query}`); const json=await response.json(); if(!response.ok)throw new Error(json.error||'Audit indisponible'); state.data=json.data;state.filters=query;state.pages={security:1,changes:1,operations:1,system:1};
-    const actor=$('#actor'), selected=actor.value; actor.innerHTML=`<option value="">${esc(t('all'))}</option>`+(json.data.actors||[]).map(person=>`<option value="${person.id}">${esc(person.name)}</option>`).join(''); actor.value=selected; render();
+    const actor = $('#actor'), selected = actor.value;
+    actor.replaceChildren(new Option(t('all'), ''), ...(json.data.actors || []).map(person =>
+      new Option(person.name ?? '', String(person.id))));
+    actor.value = selected;
+    render();
   }
   $('#activityFilters').addEventListener('submit', event=>{event.preventDefault();load().catch(error=>$('#message').textContent=error.message);});
   $('#langButton').addEventListener('click',()=>{state.lang=state.lang==='ar'?'fr':'ar';localStorage.setItem('miaLanguage',state.lang);setLanguage();render();});

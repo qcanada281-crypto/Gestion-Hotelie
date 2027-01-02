@@ -1,6 +1,5 @@
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
+const useBrowser = require('./helpers/browser');
 
 let tick;
 let calls = 0;
@@ -19,7 +18,9 @@ const context = {
   fetch: async () => { calls++; return { ok: true, json: async () => ({ data: { assignment: { acknowledged_at: '2026-12-25 15:00:00' } } }) }; },
   encodeURIComponent
 };
-vm.runInNewContext(fs.readFileSync('public/assets/js/guest-assignment.js', 'utf8'), context);
+useBrowser(context);
+delete require.cache[require.resolve('../public/assets/js/guest-assignment.js')];
+require('../public/assets/js/guest-assignment.js');
 (async () => {
   await tick();
   assert.equal(status.textContent, 'Mission confirmée par le technicien');
@@ -43,7 +44,9 @@ vm.runInNewContext(fs.readFileSync('public/assets/js/guest-assignment.js', 'utf8
     setInterval() {}, encodeURIComponent,
     fetch: async () => ({ ok: true, status: 200, json: async () => ({ data: { assignment: { id: 42, name: 'Tech', specialty: 'Plomberie' } } }) })
   };
-  vm.runInNewContext(fs.readFileSync('public/assets/js/guest-assignment.js', 'utf8'), linkContext);
+  useBrowser(linkContext);
+  delete require.cache[require.resolve('../public/assets/js/guest-assignment.js')];
+  require('../public/assets/js/guest-assignment.js');
   observer();
   await new Promise(resolve => setImmediate(resolve));
   assert.match(created.innerHTML, /href="messages\.html\?conversation=42"/, 'The assignment must open its own conversation');

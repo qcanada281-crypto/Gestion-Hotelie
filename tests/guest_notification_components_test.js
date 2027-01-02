@@ -1,6 +1,5 @@
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
+const useBrowser = require('./helpers/browser');
 
 class Element {
   constructor(tag) { this.tag = tag; this.children = []; this.attributes = {}; this.hidden = false; this.textContent = ''; }
@@ -22,9 +21,10 @@ const window = { addEventListener: (name, fn) => { windowEvents[name] = fn; } };
 const context = { document, window, console, encodeURIComponent,
   setInterval: (fn, ms) => { assert.equal(ms, 3000); interval = fn; },
   setTimeout: fn => { delayed = fn; return 1; }, clearTimeout() {} };
-vm.createContext(context);
-vm.runInContext(fs.readFileSync('public/assets/js/guest-notification-toast.js', 'utf8'), context);
-vm.runInContext(fs.readFileSync('public/assets/js/guest-notification-poller.js', 'utf8'), context);
+
+useBrowser(context);
+require('../public/assets/js/guest-notification-toast.js');
+require('../public/assets/js/guest-notification-poller.js');
 
 (async () => {
   window.showGuestNotificationToast([{id: 5, room_number: '<script>', incident_type: 'Plomberie'}], 'fr');

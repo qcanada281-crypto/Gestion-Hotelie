@@ -5,7 +5,6 @@
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const uuid = () => (crypto?.randomUUID ? crypto.randomUUID() : 'u-' + Date.now() + '-' + Math.random().toString(16).slice(2));
 
   const I18N = {
     brandSub: ['Service Technique', 'الخدمة الفنية'],
@@ -248,7 +247,7 @@
         meter_id: meterId,
         reading_date: new Date().toISOString().slice(0, 10),
         index_value: Number(inp.value),
-        client_uuid: uuid(),
+        client_uuid: window.miaClientId(),
         photo
       });
       showBanner(`${t('msgReadingSaved')} (+${res.data.consumption}).`);

@@ -1,14 +1,14 @@
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
+const useBrowser = require('./helpers/browser');
 const badge = { hidden: true, textContent: '', attributes: {}, setAttribute(name, value) { this.attributes[name] = value; } };
 const context = {
   document: { querySelector: () => badge },
   fetch: async () => ({ ok: true, json: async () => ({ data: { conversations: [{ acknowledged_at: null }, { acknowledged_at: 'now' }] } }) }),
   setInterval() {}
 };
-vm.runInNewContext(fs.readFileSync('public/assets/js/employee-message-count.js', 'utf8'), context);
+useBrowser(context);
+require('../public/assets/js/employee-message-count.js');
 setImmediate(() => {
   try {
     assert.equal(badge.hidden, false);

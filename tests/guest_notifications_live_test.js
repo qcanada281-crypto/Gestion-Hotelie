@@ -1,6 +1,5 @@
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
+const useBrowser = require('./helpers/browser');
 
 function createBrowser(page) {
   const elements = new Map();
@@ -40,9 +39,12 @@ function createBrowser(page) {
       throw Error('Unexpected request: ' + url);
     }
   };
-  vm.createContext(context);
-  vm.runInContext(fs.readFileSync('public/assets/js/guest-notification-poller.js', 'utf8'), context);
-  vm.runInContext(fs.readFileSync(`public/assets/js/${page === 'home' ? 'home' : 'app'}.js`, 'utf8'), context);
+
+  useBrowser(context);
+  delete require.cache[require.resolve('../public/assets/js/guest-notification-poller.js')];
+  require('../public/assets/js/guest-notification-poller.js');
+  if (page === 'home') require('../public/assets/js/home.js');
+  else require('../public/assets/js/app.js');
   return { elements, timers, documentEvents, windowEvents, toastCount: () => toasts, setRequests: value => { requests = value; }, setOffline: value => { offline = value; } };
 }
 

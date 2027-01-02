@@ -1,8 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
+const useBrowser = require('./helpers/browser');
 
 const handlers = {};
 const nodes = new Map();
@@ -53,9 +52,11 @@ function completeDetail(index) {
 }
 
 (async () => {
-  vm.runInNewContext(fs.readFileSync('public/assets/js/messages.js', 'utf8'), {
+  useBrowser({
     document, window, localStorage, fetch, Headers, URLSearchParams, AbortController, setTimeout, clearTimeout, setInterval(fn) { timer = fn; }, encodeURIComponent
   });
+  delete require.cache[require.resolve('../public/assets/js/messages.js')];
+  require('../public/assets/js/messages.js');
   await flush();
   assert.match(node('currentAccount').textContent, /Tech/);
   assert.match(node('list').innerHTML, /URG-000005/);
@@ -153,9 +154,11 @@ function completeDetail(index) {
     // The linked conversation can be older than the first page of the list.
     return response({ data: { conversations: [conversations[0]], user_id: 1 } });
   }
-  vm.runInNewContext(fs.readFileSync('public/assets/js/messages.js', 'utf8'), {
+  useBrowser({
     document: managerDocument, window: managerWindow, localStorage, fetch: managerFetch, Headers, URLSearchParams, AbortController, setTimeout, clearTimeout, setInterval() {}, encodeURIComponent
   });
+  delete require.cache[require.resolve('../public/assets/js/messages.js')];
+  require('../public/assets/js/messages.js');
   await flush();
   await flush();
   assert.equal(managerNode('chatTitle').textContent, 'Tech', 'Managers should see the assigned technician');

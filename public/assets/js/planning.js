@@ -1,8 +1,51 @@
 (() => {
-  let csrf = '', people = [], canManage = false;
+  let csrf = '', canManage = false;
   const $ = s => document.querySelector(s);
   const tr = v => window.opsI18n?.label(v) || v;
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function setOptions(selector, placeholder, items = [], label = item => item.name) {
+    $(selector).replaceChildren(new Option(placeholder, ''),
+      ...items.map(item => new Option(label(item) ?? '', String(item.id))));
+  }
+
+  function planRow(item) {
+    const row = document.createElement('article');
+    row.className = 'ops-row';
+    const date = document.createElement('time');
+    date.textContent = item.scheduled_date;
+    const details = document.createElement('div');
+    const title = document.createElement('strong');
+    title.textContent = item.title;
+    const summary = document.createElement('small');
+    const parts = [item.assigned_name || tr('Non assigné'), item.location_name || item.equipment_name || tr('Sans localisation')];
+    if (item.work_order_number) parts.push(`OT: ${item.work_order_number}`);
+    if (item.postpone_reason) parts.push(`Report (${item.postponed_to || ''}): ${item.postpone_reason}`);
+    summary.textContent = parts.join(' · ');
+    details.append(title, summary);
+
+    const actions = document.createElement('div');
+    Object.assign(actions.style, { display: 'flex', gap: '6px', alignItems: 'center' });
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.textContent = tr(item.status);
+    actions.append(tag);
+    if (item.status === 'scheduled' || item.status === 'in_progress') {
+      const complete = document.createElement('button');
+      complete.type = 'button';
+      complete.textContent = 'Terminer';
+      complete.dataset.id = item.id;
+      complete.dataset.status = 'completed';
+      actions.append(complete);
+      if (canManage) {
+        const postpone = document.createElement('button');
+        postpone.type = 'button';
+        postpone.textContent = 'Reporter';
+        postpone.dataset.postpone = item.id;
+        actions.append(postpone);
+      }
+    }
+    row.append(date, details, actions);
+    return row;
+  }
 
   function dates() {
     const n = new Date(), e = new Date(n);
@@ -16,36 +59,26 @@
     const r = await fetch(u), j = await r.json();
     if (!r.ok) throw Error(j.error);
     csrf = j.data.csrf;
-    people = j.data.people || [];
     canManage = Boolean(j.data.can_manage);
     $('#newPlan').hidden = !canManage;
     $('#generateDue').hidden = !canManage;
-    $('#assignee').innerHTML = '<option value="">Non assigné</option>' + people.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
-    $('#planEquipment').innerHTML = '<option value="">Aucun</option>' + (j.data.equipment || []).map(eq => `<option value="${eq.id}">${esc(eq.internal_code)} — ${esc(eq.name)}</option>`).join('');
-    $('#planLocation').innerHTML = '<option value="">Aucune</option>' + (j.data.locations || []).map(l => `<option value="${l.id}">${esc(l.name)}</option>`).join('');
+    setOptions('#assignee', 'Non assigné', j.data.people || []);
+    setOptions('#planEquipment', 'Aucun', j.data.equipment || [], eq => `${eq.internal_code ?? ''} — ${eq.name ?? ''}`);
+    setOptions('#planLocation', 'Aucune', j.data.locations || []);
 
     const st = j.data.stats;
     if (st) {
       $('#message').textContent = `Taux de réalisation : ${st.completion_rate}% (${st.completed}/${st.total}) · Reportées : ${st.postponed}`;
     }
 
-    $('#planningList').innerHTML = j.data.items.length ? j.data.items.map(x => `
-      <article class="ops-row">
-        <time>${esc(x.scheduled_date)}</time>
-        <div>
-          <strong>${esc(x.title)}</strong>
-          <small>
-            ${esc(x.assigned_name || tr('Non assigné'))} · ${esc(x.location_name || x.equipment_name || tr('Sans localisation'))}
-            ${x.work_order_number ? ` · OT: ${esc(x.work_order_number)}` : ''}
-            ${x.postpone_reason ? ` · Report (${esc(x.postponed_to || '')}): ${esc(x.postpone_reason)}` : ''}
-          </small>
-        </div>
-        <div style="display:flex;gap:6px;align-items:center">
-          <span class="tag">${esc(tr(x.status))}</span>
-          ${(x.status === 'scheduled' || x.status === 'in_progress') ? `<button type="button" data-id="${x.id}" data-status="completed">Terminer</button>` : ''}
-          ${(canManage && (x.status === 'scheduled' || x.status === 'in_progress')) ? `<button type="button" data-postpone="${x.id}">Reporter</button>` : ''}
-        </div>
-      </article>`).join('') : '<p>Aucune maintenance planifiée sur cette période.</p>';
+    const list = $('#planningList');
+    if (j.data.items.length) {
+      list.replaceChildren(...j.data.items.map(planRow));
+    } else {
+      const empty = document.createElement('p');
+      empty.textContent = 'Aucune maintenance planifiée sur cette période.';
+      list.replaceChildren(empty);
+    }
   }
 
   async function post(b) {

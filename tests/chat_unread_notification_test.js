@@ -1,8 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
-const code = fs.readFileSync('public/assets/js/chat-unread.js', 'utf8');
+const useBrowser = require('./helpers/browser');
 const flush = () => new Promise(resolve => setImmediate(resolve));
 
 function setup(employee = false) {
@@ -31,11 +29,13 @@ function setup(employee = false) {
     assert.equal(options.headers['X-MIA-Expected-User'], '7');
     return { ok: true, status: 200, json: async () => ({ data: { ...summary } }) };
   }
-  vm.runInNewContext(code, {
+  useBrowser({
     document, window, fetch, MutationObserver: class { observe() {} disconnect() {} },
     setInterval(fn) { timer = fn; return 1; }, clearInterval() {},
     setTimeout(fn) { timeouts.push(fn); return timeouts.length; }, clearTimeout() {}
   });
+  delete require.cache[require.resolve('../public/assets/js/chat-unread.js')];
+  require('../public/assets/js/chat-unread.js');
   return { link, handlers, calls, nodes, tick: () => timer(), setSummary: value => { summary = { ...summary, ...value }; } };
 }
 

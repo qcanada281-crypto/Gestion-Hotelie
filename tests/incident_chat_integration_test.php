@@ -108,7 +108,14 @@ try {
     foreach (['api','public/api','app/Core','config','sessions','scripts'] as $dir) {
         if (!mkdir($stage . '/' . $dir, 0700, true) && !is_dir($stage . '/' . $dir)) throw new RuntimeException('Unable to create staging directory');
     }
-    foreach (['api/mia_auth.php','api/mia_guest_assignment.php','api/mia_incident_chat.php','api/mia_incident_attachment.php','api/mia_incident_alerts.php','scripts/check_incident_escalations.php','app/Core/Response.php','app/Core/Auth.php','app/Core/Csrf.php','app/Core/MiaAccess.php','app/Core/OnDutyStaff.php','app/Core/IncidentAcknowledgement.php','app/Core/ChatAttachment.php','app/Core/UnreadMessages.php'] as $file) {
+    foreach ([
+        'api/mia_auth.php', 'api/mia_guest_assignment.php', 'api/mia_incident_chat.php',
+        'api/mia_incident_attachment.php', 'api/mia_incident_alerts.php', 'scripts/check_incident_escalations.php',
+        'app/Core/Response.php', 'app/Core/Auth.php', 'app/Core/Csrf.php', 'app/Core/MiaAccess.php',
+        'app/Core/OnDutyStaff.php', 'app/Core/IncidentAcknowledgement.php', 'app/Core/ChatAttachment.php',
+        'app/Core/UnreadMessages.php', 'app/Core/IncidentWorkflow.php', 'app/Core/InventoryService.php',
+        'app/Core/EstablishmentScope.php', 'app/Core/WorkOrderLifecycle.php',
+    ] as $file) {
         if (!copy($root . '/' . $file, $stage . '/' . $file)) throw new RuntimeException('Unable to stage ' . $file);
     }
     $config = file_get_contents($root . '/config/database.php');

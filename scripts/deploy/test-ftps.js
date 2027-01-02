@@ -9,6 +9,8 @@ const crypto = require('crypto');
 const { execFileSync, execFile } = require('child_process');
 const { promisify } = require('util');
 const exec = promisify(execFile);
+const traceCommands = ['AUTH', 'USER', 'PASS', 'PBSZ', 'PROT', 'TYPE', 'OPTS', 'RNFR', 'RNTO',
+  'DELE', 'PWD', 'CWD', 'SYST', 'FEAT', 'EPSV', 'PASV', 'STOR', 'RETR', 'NLST', 'SIZE', 'QUIT'];
 
 async function main() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mia-ftps-test-'));
@@ -65,7 +67,10 @@ async function main() {
         const end = buffer.indexOf('\r\n'); if (end < 0) break;
         const line = buffer.slice(0, end); buffer = buffer.slice(end + 2);
         const cmd = line.split(' ')[0].toUpperCase();
-        if (process.env.MIA_TEST_FTPS_TRACE === '1') console.error(`LAB FTP: ${cmd}`);
+        if (process.env.MIA_TEST_FTPS_TRACE === '1') {
+          const name = traceCommands.find(known => known === cmd);
+          console.error('LAB FTP:', name ?? 'UNKNOWN');
+        }
         if (cmd === 'AUTH') {
           send('234 Proceed with TLS'); control.removeListener('data', parse);
           control = new tls.TLSSocket(socket, { isServer: true, secureContext: context });

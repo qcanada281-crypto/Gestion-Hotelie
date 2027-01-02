@@ -1,6 +1,5 @@
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
+const useBrowser = require('./helpers/browser');
 
 const handlers = {};
 const deleted = [];
@@ -23,7 +22,8 @@ const context = {
   },
   fetch: (...args) => network(...args)
 };
-vm.runInNewContext(fs.readFileSync('public/sw.js', 'utf8'), context);
+useBrowser(context);
+require('../public/sw.js');
 
 async function lifecycle(name) {
   let promise;

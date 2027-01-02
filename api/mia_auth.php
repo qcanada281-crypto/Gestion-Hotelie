@@ -42,12 +42,10 @@ function maskedLoginIdentifier(string $email): string
 $action = $_GET['action'] ?? '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $action === 'local_admin') {
-    $localAddresses = ['127.0.0.1', '::1'];
     $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? ''));
     $origin = strtolower((string) ($_SERVER['HTTP_ORIGIN'] ?? ''));
-    if (!in_array($_SERVER['REMOTE_ADDR'] ?? '', $localAddresses, true)
-        || !in_array($host, ['localhost:8080', '127.0.0.1:8080', '[::1]:8080'], true)
-        || $origin !== 'http://' . $host
+    if (!Auth::isLocalAdminRequest()
+        || $origin !== 'https://' . $host
         || ($_SERVER['HTTP_X_MIA_LOCAL_ACCESS'] ?? '') !== '1') {
         Response::error('Accès local uniquement', 403);
     }
